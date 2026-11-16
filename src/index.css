@@ -1,0 +1,314 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'Helvetica Neue Medium';
+  src: url('/fonts/HelveticaNeueMedium.otf') format('opentype'),
+       local('Helvetica Neue Medium'),
+       local('HelveticaNeue-Medium'),
+       local('HelveticaNeueMedium');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Helvetica Neue';
+  src: url('/fonts/HelveticaNeueMedium.otf') format('opentype'),
+       local('Helvetica Neue Medium'),
+       local('HelveticaNeue-Medium'),
+       local('HelveticaNeueMedium');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Playfair Display font definitions for highlighted texts / accents */
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/fonts/PlayfairDisplay-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/fonts/PlayfairDisplay-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/fonts/PlayfairDisplay-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/fonts/PlayfairDisplay-MediumItalic.ttf') format('truetype');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/fonts/PlayfairDisplay-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/fonts/PlayfairDisplay-SemiBoldItalic.ttf') format('truetype');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/fonts/PlayfairDisplay-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/fonts/PlayfairDisplay-BoldItalic.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/fonts/PlayfairDisplay-Black.ttf') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/fonts/PlayfairDisplay-BlackItalic.ttf') format('truetype');
+  font-weight: 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --font-primary: 'Helvetica Neue Medium', 'Helvetica Neue', Helvetica, Arial, system-ui, -apple-system, sans-serif;
+  --font-secondary: 'Playfair Display', Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-primary);
+}
+
+body {
+  font-family: var(--font-primary) !important;
+  font-weight: 500;
+  background-color: #fafafa;
+  color: #11141a;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+@media (min-width: 1024px) {
+  body {
+    font-size: 18px;
+    line-height: 1.6;
+  }
+}
+
+h1 {
+  font-family: var(--font-primary) !important;
+  font-size: 36px;
+  line-height: 1.2;
+}
+
+h2, h3, h4 {
+  font-family: var(--font-primary) !important;
+  font-size: 28px;
+  line-height: 1.3;
+}
+
+/* Explicitly enforce Helvetica Neue on all subheadings, subtitles, and paragraphs */
+p,
+span,
+div,
+li,
+a,
+button,
+input,
+label,
+.subtitle,
+section p,
+p.text-neutral-600,
+p.text-neutral-500,
+p.text-neutral-400 {
+  font-family: var(--font-primary) !important;
+}
+
+@media (min-width: 768px) {
+  h1 {
+    font-size: 48px;
+    line-height: 1.2;
+  }
+  h2, h3, h4 {
+    font-size: 32px;
+    line-height: 1.3;
+  }
+}
+
+@media (min-width: 1024px) {
+  h1 {
+    font-size: 64px;
+    line-height: 1.2;
+  }
+  h2, h3, h4 {
+    font-size: 40px;
+    line-height: 1.3;
+  }
+}
+
+/* Playfair Display strictly reserved for highlighted accent text - always brand red */
+.font-playfair,
+.font-garamond,
+.font-secondary,
+.highlight-text,
+mark,
+em {
+  font-family: var(--font-secondary) !important;
+  color: #FF184C !important;
+}
+
+.bg-clip-text {
+  font-family: var(--font-secondary) !important;
+  font-style: italic;
+  font-weight: 700;
+}
+
+/* Custom animations */
+@keyframes moveGridLeft {
+  0% {
+    background-position: 0px 0px;
+  }
+  100% {
+    background-position: -48px 0px;
+  }
+}
+
+.animate-grid-left {
+  animation: moveGridLeft 4s linear infinite;
+  will-change: background-position;
+}
+
+@keyframes moveGridDiagonalLeft {
+  0% {
+    background-position: 0px 0px;
+  }
+  100% {
+    background-position: -48px 24px;
+  }
+}
+
+.animate-grid-diagonal-left {
+  animation: moveGridDiagonalLeft 4s linear infinite;
+  will-change: background-position;
+}
+
+@keyframes moveGridLeftSlow {
+  0% {
+    background-position: 0px 0px;
+  }
+  100% {
+    background-position: -48px 0px;
+  }
+}
+
+.animate-grid-left-slow {
+  animation: moveGridLeftSlow 8s linear infinite;
+  will-change: background-position;
+}
+
+@keyframes marqueeLeft {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes marqueeRight {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0%); }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.05); }
+}
+
+.animate-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeft 38s linear infinite;
+}
+
+.animate-marquee-left:hover {
+  animation-play-state: paused;
+}
+
+.animate-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: marqueeRight 38s linear infinite;
+}
+
+.animate-marquee-right:hover {
+  animation-play-state: paused;
+}
+
+.animate-float {
+  animation: floatSlow 5s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 8s ease-in-out infinite;
+}
+
+/* Hide scrollbar for clean carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle glassmorphism */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.glass-panel-dark {
+  background: rgba(18, 20, 29, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
