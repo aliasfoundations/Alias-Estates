@@ -1,0 +1,18 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Serve existing files and directories directly
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # CRM Admin App SPA fallback
+  RewriteRule ^crm-admin(/.*)?$ /crm-admin/admin.html [L]
+
+  # CRM Client App SPA fallback
+  RewriteRule ^crm(/.*)?$ /crm/index.html [L]
+
+  # Main Website & Strategy Board SPA fallback
+  RewriteRule ^ /index.html [L]
+</IfModule>
