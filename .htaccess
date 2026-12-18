@@ -1,14 +1,19 @@
+DirectoryIndex index.html admin.html
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
-  # Serve existing files and directories directly
-  RewriteCond %{REQUEST_FILENAME} -f [OR]
-  RewriteCond %{REQUEST_FILENAME} -d
+  # Handle directory requests for /crm-admin and /crm directly
+  RewriteRule ^crm-admin/?$ /crm-admin/index.html [L]
+  RewriteRule ^crm/?$ /crm/index.html [L]
+
+  # Serve existing files directly
+  RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
 
   # CRM Admin App SPA fallback
-  RewriteRule ^crm-admin(/.*)?$ /crm-admin/admin.html [L]
+  RewriteRule ^crm-admin(/.*)?$ /crm-admin/index.html [L]
 
   # CRM Client App SPA fallback
   RewriteRule ^crm(/.*)?$ /crm/index.html [L]
