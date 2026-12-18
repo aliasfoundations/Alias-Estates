@@ -41,18 +41,18 @@ export default function Navbar({ onOpenAudit }) {
           </a>
 
           {/* Center Navigation Links */}
-          <nav className="hidden md:flex items-center gap-8 text-[14px] leading-[1.4] font-medium text-neutral-600">
-            <a href="#content" className="hover:text-black transition-colors">
-              Content
+          <nav className="hidden md:flex items-center gap-7 text-[14px] leading-[1.4] font-medium text-neutral-600">
+            <a href="#dashboard" className="hover:text-black transition-colors">
+              Our dashboard
             </a>
-            <a href="#how-it-works" className="hover:text-black transition-colors">
-              How it works
-            </a>
-            <a href="#features" className="hover:text-black transition-colors">
-              Features
+            <a href="#testimonials" className="hover:text-black transition-colors">
+              Testimonials
             </a>
             <a href="#faq" className="hover:text-black transition-colors">
               FAQ
+            </a>
+            <a href="#connect" className="hover:text-black transition-colors">
+              Connect
             </a>
           </nav>
 
@@ -83,25 +83,18 @@ export default function Navbar({ onOpenAudit }) {
       {mobileMenuOpen && (
         <div className="fixed inset-x-4 top-20 z-50 p-6 bg-white/95 backdrop-blur-xl border-0 outline-none rounded-3xl shadow-2xl flex flex-col gap-4 md:hidden">
           <a
-            href="#content"
+            href="#dashboard"
             onClick={() => setMobileMenuOpen(false)}
             className="text-[16px] leading-[1.6] font-medium text-neutral-700 py-1"
           >
-            Content
+            Our dashboard
           </a>
           <a
-            href="#how-it-works"
+            href="#testimonials"
             onClick={() => setMobileMenuOpen(false)}
             className="text-[16px] leading-[1.6] font-medium text-neutral-700 py-1"
           >
-            How it works
-          </a>
-          <a
-            href="#features"
-            onClick={() => setMobileMenuOpen(false)}
-            className="text-[16px] leading-[1.6] font-medium text-neutral-700 py-1"
-          >
-            Features
+            Testimonials
           </a>
           <a
             href="#faq"
@@ -109,6 +102,13 @@ export default function Navbar({ onOpenAudit }) {
             className="text-[16px] leading-[1.6] font-medium text-neutral-700 py-1"
           >
             FAQ
+          </a>
+          <a
+            href="#connect"
+            onClick={() => setMobileMenuOpen(false)}
+            className="text-[16px] leading-[1.6] font-medium text-neutral-700 py-1"
+          >
+            Connect
           </a>
           <div className="h-px bg-black/5 my-1" />
           <div className="flex flex-col gap-2 pt-2">

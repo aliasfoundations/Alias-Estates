@@ -1,33 +1,47 @@
 import React, { useState } from 'react';
-import { X, Sparkles, Check, ArrowRight, Globe, MapPin } from 'lucide-react';
+import { X, Check, Send, Loader2 } from 'lucide-react';
 import { InstagramIcon } from './BrandIcons';
+import { submitToGoogleForm } from '../lib/googleFormSubmit';
 
-export default function AuditModal({ isOpen, onClose, onOpenClientDashboard, initialContext }) {
-  const [step, setStep] = useState('form'); // 'form' | 'analyzing' | 'complete'
+export default function AuditModal({ isOpen, onClose }) {
+  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
+    email: '',
+    phone: '',
     handle: '',
     city: '',
-    email: ''
+    message: ''
   });
-  const [analyzingStep, setAnalyzingStep] = useState(0);
 
   if (!isOpen) return null;
 
-  const handleStartAnalysis = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setStep('analyzing');
-
-    // Simulate real AI analysis steps
-    setTimeout(() => setAnalyzingStep(1), 1000);
-    setTimeout(() => setAnalyzingStep(2), 2200);
-    setTimeout(() => setAnalyzingStep(3), 3400);
-    setTimeout(() => setStep('complete'), 4500);
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      await submitToGoogleForm(formData);
+      setSubmitted(true);
+    } catch (err) {
+      console.error('Google Form submission error:', err);
+      setSubmitted(true);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleReset = () => {
-    setStep('form');
-    setAnalyzingStep(0);
+    setSubmitted(false);
+    setFormData({
+      name: '',
+      email: '',
+      phone: '',
+      handle: '',
+      city: '',
+      message: ''
+    });
     onClose();
   };
 
@@ -36,12 +50,13 @@ export default function AuditModal({ isOpen, onClose, onOpenClientDashboard, ini
       <div className="bg-white rounded-2xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-8 text-neutral-900 shadow-2xl relative animate-in fade-in zoom-in duration-200 max-h-[92vh] overflow-y-auto">
         <button
           onClick={handleReset}
+          aria-label="Close modal"
           className="absolute top-5 right-5 p-2 rounded-full hover:bg-neutral-100 text-neutral-400 hover:text-black cursor-pointer transition-colors"
         >
           <X size={18} />
         </button>
 
-        {step === 'form' && (
+        {!submitted ? (
           <div>
             <div className="flex items-center gap-2 mb-4">
               <img
@@ -49,35 +64,78 @@ export default function AuditModal({ isOpen, onClose, onOpenClientDashboard, ini
                 alt="ALIAS"
                 className="h-6 w-auto object-contain"
               />
-              <span className="px-2 py-0.5 rounded-full text-[14px] leading-[1.4] font-bold bg-rose-50 text-[#E11D48] border border-lime-200">
-                Free 30-Day Audit
+              <span className="px-2.5 py-0.5 rounded-full text-[13px] leading-[1.4] font-bold bg-rose-50 text-[#FF184C] border border-rose-200/80">
+                Connect with me
               </span>
             </div>
 
-            <h2 className="text-[28px] md:text-[32px] lg:text-[40px] leading-[1.3] font-bold text-neutral-900 mb-2">
-              Get your custom content calendar
+            <h2 className="text-[26px] md:text-[32px] leading-[1.25] font-bold text-neutral-900 mb-2">
+              Let’s grow your real estate brand
             </h2>
-            <p className="text-[16px] md:text-[16px] lg:text-[18px] leading-[1.6] text-neutral-500 mb-6">
-              Enter your real estate details. ALIAS will analyze your market and build your next 30 days of posts.
+            <p className="text-[15px] leading-[1.6] text-neutral-500 mb-5">
+              Fill out your details below and I’ll personally reach out with ideas tailored to your market.
             </p>
 
-            <form onSubmit={handleStartAnalysis} className="space-y-4 text-left">
-              <div>
-                <label className="block text-[14px] leading-[1.4] font-semibold text-neutral-700 mb-1">
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Sarah Mitchell"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-[16px] lg:text-[18px] leading-[1.6] focus:outline-none focus:ring-2 focus:ring-black"
-                />
+            <form onSubmit={handleSubmit} className="space-y-3.5 text-left">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[13px] leading-[1.4] font-semibold text-neutral-700 mb-1">
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Sarah Mitchell"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-[15px] focus:outline-none focus:ring-2 focus:ring-[#FF184C]/30 focus:border-[#FF184C]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[13px] leading-[1.4] font-semibold text-neutral-700 mb-1">
+                    Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="sarah@realty.com"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-[15px] focus:outline-none focus:ring-2 focus:ring-[#FF184C]/30 focus:border-[#FF184C]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[13px] leading-[1.4] font-semibold text-neutral-700 mb-1">
+                    Phone / WhatsApp
+                  </label>
+                  <input
+                    type="tel"
+                    placeholder="+1 (512) 555-0194"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-[15px] focus:outline-none focus:ring-2 focus:ring-[#FF184C]/30 focus:border-[#FF184C]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[13px] leading-[1.4] font-semibold text-neutral-700 mb-1">
+                    City / Target Market *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Austin, TX"
+                    value={formData.city}
+                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-[15px] focus:outline-none focus:ring-2 focus:ring-[#FF184C]/30 focus:border-[#FF184C]"
+                  />
+                </div>
               </div>
 
               <div>
-                <label className="block text-[14px] leading-[1.4] font-semibold text-neutral-700 mb-1">
+                <label className="block text-[13px] leading-[1.4] font-semibold text-neutral-700 mb-1">
                   Instagram Handle or Website
                 </label>
                 <div className="relative">
@@ -86,139 +144,66 @@ export default function AuditModal({ isOpen, onClose, onOpenClientDashboard, ini
                   </span>
                   <input
                     type="text"
-                    required
                     placeholder="@sarah.sells.austin or website.com"
                     value={formData.handle}
                     onChange={(e) => setFormData({ ...formData, handle: e.target.value })}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-neutral-300 text-[16px] lg:text-[18px] leading-[1.6] focus:outline-none focus:ring-2 focus:ring-black"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-neutral-300 text-[15px] focus:outline-none focus:ring-2 focus:ring-[#FF184C]/30 focus:border-[#FF184C]"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[14px] leading-[1.4] font-semibold text-neutral-700 mb-1">
-                    City / Target Market
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Austin, TX"
-                    value={formData.city}
-                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-[16px] lg:text-[18px] leading-[1.6] focus:outline-none focus:ring-2 focus:ring-black"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[14px] leading-[1.4] font-semibold text-neutral-700 mb-1">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    placeholder="sarah@realty.com"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-[16px] lg:text-[18px] leading-[1.6] focus:outline-none focus:ring-2 focus:ring-black"
-                  />
-                </div>
+              <div>
+                <label className="block text-[13px] leading-[1.4] font-semibold text-neutral-700 mb-1">
+                  Message
+                </label>
+                <textarea
+                  rows={2}
+                  placeholder="Tell me what you're looking to achieve..."
+                  value={formData.message}
+                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  className="w-full px-3.5 py-2 rounded-xl border border-neutral-300 text-[15px] focus:outline-none focus:ring-2 focus:ring-[#FF184C]/30 focus:border-[#FF184C] resize-none"
+                />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-full bg-[#FF184C] hover:bg-[#E01442] text-white font-bold text-[16px] lg:text-[18px] leading-[1.4] shadow-md shadow-[#FF184C]/25 transition-all cursor-pointer mt-2"
+                disabled={submitting}
+                className="w-full py-3 rounded-full bg-[#FF184C] hover:bg-[#E01442] disabled:opacity-70 text-white font-bold text-[16px] leading-[1.4] shadow-md shadow-[#FF184C]/25 transition-all cursor-pointer flex items-center justify-center gap-2 mt-1"
               >
-                Generate My Free Content Audit
+                {submitting ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    <span>Sending...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send size={16} />
+                    <span>Connect with me</span>
+                  </>
+                )}
               </button>
-
-              <div className="text-center text-[14px] leading-[1.4] text-neutral-400">
-                🔒 No credit card required • Instant live preview
-              </div>
             </form>
           </div>
-        )}
-
-        {step === 'analyzing' && (
-          <div className="py-8 text-center space-y-6">
-            <div className="relative w-16 h-16 mx-auto">
-              <div className="absolute inset-0 rounded-full border-4 border-neutral-200 border-t-lime-500 animate-spin" />
-              <div className="absolute inset-0 flex items-center justify-center text-[#FF184C]">
-                <Sparkles size={22} className="animate-pulse" />
-              </div>
-            </div>
-
-            <div>
-              <h2 className="text-[28px] md:text-[32px] lg:text-[40px] leading-[1.3] font-bold text-neutral-900 mb-1">
-                ALIAS is building your real estate calendar
-              </h2>
-              <p className="text-[14px] leading-[1.4] text-neutral-500">
-                Analyzing profile for {formData.handle || '@sarah.sells.austin'} in {formData.city || 'Austin'}...
-              </p>
-            </div>
-
-            <div className="space-y-3 max-w-xs mx-auto text-left text-[14px] leading-[1.4]">
-              <div className="flex items-center gap-2 text-neutral-800">
-                <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] shrink-0 ${analyzingStep >= 1 ? 'bg-rose-500 text-white' : 'bg-neutral-200 text-neutral-400'}`}>
-                  ✓
-                </span>
-                <span>Extracting brand identity and typography</span>
-              </div>
-              <div className="flex items-center gap-2 text-neutral-800">
-                <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] shrink-0 ${analyzingStep >= 2 ? 'bg-rose-500 text-white' : 'bg-neutral-200 text-neutral-400'}`}>
-                  ✓
-                </span>
-                <span>Calculating {formData.city || 'local'} MLS market comps & trends</span>
-              </div>
-              <div className="flex items-center gap-2 text-neutral-800">
-                <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] shrink-0 ${analyzingStep >= 3 ? 'bg-rose-500 text-white' : 'bg-neutral-200 text-neutral-400'}`}>
-                  ✓
-                </span>
-                <span>Generating 30 custom carousels & video scripts</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {step === 'complete' && (
-          <div className="text-center py-4">
+        ) : (
+          <div className="text-center py-6">
             <div className="w-14 h-14 rounded-full bg-rose-100 text-[#FF184C] flex items-center justify-center mx-auto mb-4">
               <Check size={28} />
             </div>
 
-            <h2 className="text-[28px] md:text-[32px] lg:text-[40px] leading-[1.3] font-bold text-neutral-900 mb-2">
-              Your 30-Day Calendar is Ready!
+            <h2 className="text-[26px] md:text-[32px] leading-[1.3] font-bold text-neutral-900 mb-2">
+              Thanks, {formData.name.split(' ')[0] || 'friend'}!
             </h2>
-            <p className="text-[16px] md:text-[16px] lg:text-[18px] leading-[1.6] text-neutral-600 mb-6 max-w-sm mx-auto">
-              We generated 30 tailored posts for <span className="font-semibold text-neutral-900">{formData.name || 'Sarah Mitchell'}</span> in <span className="font-semibold text-neutral-900">{formData.city || 'Austin, TX'}</span>.
+            <p className="text-[15px] leading-[1.6] text-neutral-600 mb-6 max-w-sm mx-auto">
+              Your details are in. I’ll reach out to{' '}
+              <span className="font-semibold text-neutral-900">{formData.email}</span> shortly.
             </p>
 
-            <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200 mb-6 text-left">
-              <div className="flex items-center justify-between text-[14px] leading-[1.4] font-semibold pb-2 border-b border-neutral-200 mb-3">
-                <span>Summary Breakdown</span>
-                <span className="text-[#FF184C]">30 Posts Scheduled</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-[14px] leading-[1.4] text-neutral-600">
-                <div>• 12 Local Market Carousels</div>
-                <div>• 8 Video Tour Scripts</div>
-                <div>• 6 Buyer & Seller Guides</div>
-                <div>• 4 Just Listed / Sold Features</div>
-              </div>
-            </div>
-
             <button
-              onClick={() => {
-                setStep('form');
-                setAnalyzingStep(0);
-                if (onOpenClientDashboard) {
-                  onOpenClientDashboard();
-                } else {
-                  onClose();
-                }
-              }}
-              className="w-full py-3 rounded-full bg-[#FF184C] hover:bg-[#E01442] text-white font-bold text-[16px] lg:text-[18px] leading-[1.4] shadow-md shadow-[#FF184C]/25 transition-all cursor-pointer"
+              type="button"
+              onClick={handleReset}
+              className="w-full py-3 rounded-full bg-[#FF184C] hover:bg-[#E01442] text-white font-bold text-[15px] shadow-md shadow-[#FF184C]/25 transition-all cursor-pointer"
             >
-              Access Your Calendar Dashboard →
+              Back to website
             </button>
           </div>
         )}

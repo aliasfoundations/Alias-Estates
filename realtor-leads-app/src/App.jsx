@@ -1,0 +1,263 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { MessageSquare, X } from 'lucide-react';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { api } from './lib/apiClient';
+import { playNotificationChime } from './lib/notificationSound';
+import LoginPage from './components/Auth/LoginPage';
+import ForgotPasswordPage from './components/Auth/ForgotPasswordPage';
+import ResetPasswordPage from './components/Auth/ResetPasswordPage';
+import AppShell from './components/Layout/AppShell';
+import DashboardPage from './components/Leads/DashboardPage';
+import ContentCalendarPage from './components/Crm/ContentCalendarPage';
+import ProposalPage from './components/Crm/ProposalPage';
+import ContentForYouPage from './components/Crm/ContentForYouPage';
+import ContentRequestModal from './components/Crm/ContentRequestModal';
+import InboxPage from './components/Crm/InboxPage';
+import ProfileSettings from './components/Settings/ProfileSettings';
+
+function ProtectedClientApp() {
+  const { realtor, loading } = useAuth();
+  const navigate = useNavigate();
+  const [requestOpen, setRequestOpen] = useState(false);
+  const [liveToast, setLiveToast] = useState(null);
+
+  const [calendarPosts, setCalendarPosts] = useState([]);
+  const [contentItems, setContentItems] = useState([]);
+  const [documents, setDocuments] = useState([]);
+  const [messages, setMessages] = useState([]);
+
+  const fetchOverview = useCallback(async () => {
+    if (!realtor) return;
+    const data = await api.crm.overview();
+    setCalendarPosts(data.calendarPosts || []);
+    setContentItems(data.contentItems || []);
+    setDocuments(data.documents || []);
+    setMessages(data.messages || []);
+  }, [realtor]);
+
+  useEffect(() => {
+    if (realtor && realtor.role !== 'ADMIN') {
+      fetchOverview();
+    }
+  }, [realtor, fetchOverview]);
+
+  // Real-time SSE sync + 10s fallback so client portal updates automatically without refresh
+  useEffect(() => {
+    if (!realtor || realtor.role === 'ADMIN') return;
+    const es = new EventSource('/api/crm/stream', { withCredentials: true });
+    es.onmessage = (ev) => {
+      try {
+        const evt = JSON.parse(ev.data);
+        if (evt.type === 'connected') return;
+        fetchOverview();
+        if (evt.type === 'new_message' && evt.senderRole === 'ADMIN' && evt.message) {
+          playNotificationChime();
+          setLiveToast({
+            sender: evt.message.sender_name || 'ALIAS Estates',
+            body: evt.message.body,
+          });
+          setTimeout(() => setLiveToast(null), 6000);
+        }
+      } catch {}
+    };
+    const fallback = setInterval(fetchOverview, 10000);
+    return () => {
+      es.close();
+      clearInterval(fallback);
+    };
+  }, [realtor, fetchOverview]);
+
+  const updateCalendarStatus = async (postId, status) => {
+    const res = await api.crm.updateCalendarStatus(postId, status);
+    setCalendarPosts((prev) => prev.map((p) => (p.id === postId ? res.post : p)));
+  };
+
+  const approveAllCalendar = async () => {
+    const res = await api.crm.approveAllCalendar();
+    setCalendarPosts(res.calendarPosts || []);
+  };
+
+  const updateContentStatus = async (itemId, status) => {
+    const res = await api.crm.updateContentStatus(itemId, status);
+    setContentItems((prev) => prev.map((i) => (i.id === itemId ? res.item : i)));
+  };
+
+  const handleCreateRequest = async (newItem) => {
+    const res = await api.crm.createContentRequest({
+      format: newItem.format,
+      title: newItem.title,
+      hook: newItem.hook,
+      caption: newItem.caption,
+      duration: newItem.duration,
+      target_date: newItem.targetDate,
+    });
+    setContentItems((prev) => [res.item, ...prev]);
+  };
+
+  const handleUpdateDocStatus = async (docId, status) => {
+    const res = await api.crm.updateDocumentStatus(docId, status);
+    setDocuments((prev) => prev.map((d) => (d.id === docId ? res.document : d)));
+  };
+
+  const handleSendMessage = async (body) => {
+    const res = await api.crm.sendMessage(body);
+    setMessages((prev) => [...prev, res.message]);
+  };
+
+  const handleMarkMessagesRead = useCallback(async () => {
+    await api.crm.markMessagesRead().catch(() => {});
+    setMessages((prev) =>
+      prev.map((m) => (m.sender_role === 'ADMIN' ? { ...m, is_read: 1 } : m))
+    );
+  }, []);
+
+  const unreadCount = messages.filter((m) => m.sender_role === 'ADMIN' && !m.is_read).length;
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center text-sm text-gray-500">
+        Loading Client CRM...
+      </div>
+    );
+  }
+
+  if (!realtor) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (realtor.role === 'ADMIN') {
+    return (
+      <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center p-4 text-center">
+        <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 max-w-sm space-y-3">
+          <h2 className="text-lg font-bold text-gray-900">Client CRM Only</h2>
+          <p className="text-xs text-gray-500">
+            You are signed in as an Admin. Please open the separate CRM Admin app at{' '}
+            <span className="font-semibold text-[#FF184C]">/crm-admin</span>.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <Routes>
+        <Route
+          element={
+            <AppShell
+              onOpenAddLead={() => setRequestOpen(true)}
+              unreadCount={unreadCount}
+            />
+          }
+        >
+          <Route
+            index
+            element={
+              <DashboardPage
+                calendarPosts={calendarPosts}
+                contentItems={contentItems}
+                documents={documents}
+                messages={messages}
+              />
+            }
+          />
+          <Route
+            path="calendar"
+            element={
+              <ContentCalendarPage
+                posts={calendarPosts}
+                onUpdateStatus={updateCalendarStatus}
+                onApproveAll={approveAllCalendar}
+                onOpenRequest={() => setRequestOpen(true)}
+              />
+            }
+          />
+          <Route
+            path="proposal"
+            element={
+              <ProposalPage
+                documents={documents}
+                onUpdateDocStatus={handleUpdateDocStatus}
+              />
+            }
+          />
+          <Route
+            path="content"
+            element={
+              <ContentForYouPage
+                items={contentItems}
+                onUpdateStatus={updateContentStatus}
+                onOpenRequest={() => setRequestOpen(true)}
+              />
+            }
+          />
+          <Route
+            path="inbox"
+            element={
+              <InboxPage
+                messages={messages}
+                onSendMessage={handleSendMessage}
+                onMarkRead={handleMarkMessagesRead}
+              />
+            }
+          />
+          <Route path="settings" element={<ProfileSettings />} />
+          <Route path="*" element={<Navigate to="/app" replace />} />
+        </Route>
+      </Routes>
+
+      <ContentRequestModal
+        open={requestOpen}
+        onClose={() => setRequestOpen(false)}
+        onCreate={handleCreateRequest}
+      />
+
+      {/* Live Notification Banner when Admin sends a message */}
+      {liveToast && (
+        <div className="fixed bottom-24 lg:bottom-6 right-4 z-50 max-w-sm w-[calc(100vw-2rem)] bg-gray-900 text-white rounded-2xl p-4 shadow-2xl border border-white/10 flex items-start gap-3 animate-in fade-in slide-in-from-bottom-4">
+          <div className="w-8 h-8 rounded-full bg-[#FF184C] flex items-center justify-center shrink-0 mt-0.5">
+            <MessageSquare className="w-4 h-4 text-white" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-xs font-bold text-white">New message from {liveToast.sender}</div>
+            <p className="text-xs text-gray-300 line-clamp-2 mt-0.5">{liveToast.body}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setLiveToast(null);
+                navigate('/app/inbox');
+              }}
+              className="mt-2 text-[11px] font-semibold text-[#FF184C] hover:underline cursor-pointer"
+            >
+              Open Inbox →
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => setLiveToast(null)}
+            className="text-gray-400 hover:text-white cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter basename="/crm">
+        <Routes>
+          <Route path="/login" element={<LoginPage mode="client" />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/app/*" element={<ProtectedClientApp />} />
+          <Route path="*" element={<Navigate to="/app" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}

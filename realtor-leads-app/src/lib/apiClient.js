@@ -1,0 +1,114 @@
+const API_BASE = '';
+
+async function request(path, options = {}) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || `Request failed (${res.status})`);
+  }
+  return data;
+}
+
+export const api = {
+  auth: {
+    me: () => request('/api/auth/me'),
+    login: (payload) => request('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
+    register: (payload) => request('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
+    logout: () => request('/api/auth/logout', { method: 'POST' }),
+    updateMe: (payload) => request('/api/auth/me', { method: 'PATCH', body: JSON.stringify(payload) }),
+    forgotPassword: (email) =>
+      request('/api/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),
+    resetPassword: (payload) =>
+      request('/api/auth/reset-password', { method: 'POST', body: JSON.stringify(payload) }),
+  },
+  leads: {
+    list: (params = {}) => {
+      const qs = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '' && v !== 'All') {
+          qs.set(k, String(v));
+        }
+      });
+      const query = qs.toString();
+      return request(`/api/leads${query ? `?${query}` : ''}`);
+    },
+    get: (id) => request(`/api/leads/${id}`),
+    create: (payload) => request('/api/leads', { method: 'POST', body: JSON.stringify(payload) }),
+    update: (id, payload) => request(`/api/leads/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+    remove: (id) => request(`/api/leads/${id}`, { method: 'DELETE' }),
+    addActivity: (id, payload) =>
+      request(`/api/leads/${id}/activities`, { method: 'POST', body: JSON.stringify(payload) }),
+    importBatch: (leads) =>
+      request('/api/leads/import', { method: 'POST', body: JSON.stringify({ leads }) }),
+  },
+  webhooks: {
+    testLead: (apiKey, payload) =>
+      request('/api/webhooks/leads', {
+        method: 'POST',
+        headers: { 'x-api-key': apiKey },
+        body: JSON.stringify(payload),
+      }),
+  },
+  crm: {
+    overview: () => request('/api/crm/overview'),
+    approveAllCalendar: () => request('/api/crm/calendar/approve-all', { method: 'POST' }),
+    updateCalendarStatus: (id, status) =>
+      request(`/api/crm/calendar/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+    createContentRequest: (payload) =>
+      request('/api/crm/content', { method: 'POST', body: JSON.stringify(payload) }),
+    updateContentStatus: (id, status) =>
+      request(`/api/crm/content/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+    updateDocumentStatus: (id, status) =>
+      request(`/api/crm/documents/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+    sendMessage: (body) =>
+      request('/api/crm/messages', { method: 'POST', body: JSON.stringify({ body }) }),
+    markMessagesRead: () => request('/api/crm/messages/mark-read', { method: 'POST' }),
+  },
+  admin: {
+    listClients: () => request('/api/crm/admin/clients'),
+    createClient: (payload) =>
+      request('/api/crm/admin/clients', { method: 'POST', body: JSON.stringify(payload) }),
+    getClient: (clientId) => request(`/api/crm/admin/clients/${clientId}`),
+    updateClient: (clientId, payload) =>
+      request(`/api/crm/admin/clients/${clientId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      }),
+    addCalendarPost: (clientId, payload) =>
+      request(`/api/crm/admin/clients/${clientId}/calendar`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    updateCalendarPost: (id, payload) =>
+      request(`/api/crm/admin/calendar/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+    deleteCalendarPost: (id) => request(`/api/crm/admin/calendar/${id}`, { method: 'DELETE' }),
+    addContentItem: (clientId, payload) =>
+      request(`/api/crm/admin/clients/${clientId}/content`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    updateContentItem: (id, payload) =>
+      request(`/api/crm/admin/content/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+    deleteContentItem: (id) => request(`/api/crm/admin/content/${id}`, { method: 'DELETE' }),
+    saveDocument: (clientId, docType, payload) =>
+      request(`/api/crm/admin/clients/${clientId}/documents/${docType}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      }),
+    sendMessage: (clientId, body) =>
+      request(`/api/crm/admin/clients/${clientId}/messages`, {
+        method: 'POST',
+        body: JSON.stringify({ body }),
+      }),
+    listBoards: () => request('/api/crm/admin/boards'),
+    deleteBoard: (id) => request(`/api/crm/admin/boards/${id}`, { method: 'DELETE' }),
+  },
+};

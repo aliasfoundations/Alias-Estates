@@ -1,43 +1,10 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
 
 export default function CtaFooterSection({ onOpenAudit }) {
   return (
-    <footer className="relative pt-24 pb-12 overflow-hidden bg-gradient-to-b from-white via-sky-50/40 to-sky-100/60">
+    <footer className="relative pt-10 pb-10 md:pt-16 md:pb-12 overflow-hidden bg-gradient-to-b from-white via-sky-50/40 to-sky-100/60">
       {/* Background Soft Pastel Aurora Glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[750px] h-[450px] bg-gradient-to-tr from-rose-200/35 via-emerald-100/25 to-rose-100/20 blur-3xl pointer-events-none -z-10" />
-
-      {/* Pre-footer Call to Action matching screenshot 9 */}
-      <div className="max-w-4xl mx-auto px-4 text-center mb-12 sm:mb-24 relative z-10">
-        <h2 className="text-[28px] md:text-[32px] lg:text-[40px] font-bold tracking-tight text-neutral-900 leading-[1.3] mb-3 sm:mb-5 px-1">
-          Your next month of content <br />
-          can be ready today
-        </h2>
-
-        <p className="text-[16px] md:text-[16px] lg:text-[18px] text-neutral-600 max-w-xl mx-auto mb-6 sm:mb-9 leading-[1.6] font-normal px-2">
-          Create your account and see your first posts, tailored to your business, your market and your brand.
-        </p>
-
-        {/* CTA Button */}
-        <div className="flex flex-col items-center gap-2.5 sm:gap-3">
-          <button
-            onClick={() => onOpenAudit('pre-footer')}
-            className="inline-flex items-center gap-1.5 sm:gap-2 px-6 sm:px-8 py-2.5 sm:py-3.5 rounded-full text-[16px] lg:text-[18px] leading-[1.4] font-bold text-white bg-[#FF184C] hover:bg-[#E01442] shadow-lg shadow-[#FF184C]/25 hover:shadow-xl hover:shadow-[#FF184C]/35 transition-all cursor-pointer group"
-          >
-            <span>Start for free</span>
-            <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-xs group-hover:translate-x-0.5 transition-transform text-white">
-              →
-            </span>
-          </button>
-          <div className="text-[14px] leading-[1.4] text-neutral-500 flex flex-wrap justify-center items-center gap-1.5 sm:gap-2 mt-0.5 sm:mt-1">
-            <span>Free audit</span>
-            <span>•</span>
-            <span>30% off your first month</span>
-            <span>•</span>
-            <span>Cancel anytime</span>
-          </div>
-        </div>
-      </div>
 
       {/* Giant Typography Watermark matching screenshot 9 */}
       <div className="relative max-w-6xl mx-auto px-4 overflow-hidden">
@@ -76,13 +43,13 @@ export default function CtaFooterSection({ onOpenAudit }) {
                   </a>
                 </li>
                 <li>
-                  <a href="#how-it-works" className="hover:text-black transition-colors">
-                    How it works
+                  <a href="#dashboard" className="hover:text-black transition-colors">
+                    Our dashboard
                   </a>
                 </li>
                 <li>
-                  <a href="#features" className="hover:text-black transition-colors">
-                    Features
+                  <a href="#testimonials" className="hover:text-black transition-colors">
+                    Testimonials
                   </a>
                 </li>
                 <li>
@@ -99,19 +66,21 @@ export default function CtaFooterSection({ onOpenAudit }) {
               <ul className="space-y-2 text-[14px] leading-[1.4] text-neutral-600 font-medium">
                 <li>
                   <button
-                    onClick={() => onOpenAudit('free-audit')}
-                    className="hover:text-black transition-colors cursor-pointer"
-                  >
-                    Free audit
-                  </button>
-                </li>
-                <li>
-                  <button
-                    onClick={() => onOpenAudit('signup')}
+                    onClick={() => onOpenAudit('get-started')}
                     className="hover:text-black transition-colors cursor-pointer"
                   >
                     Get started
                   </button>
+                </li>
+                <li>
+                  <a href="#connect" className="hover:text-black transition-colors">
+                    Connect with us
+                  </a>
+                </li>
+                <li>
+                  <a href="#calendly" className="hover:text-black transition-colors">
+                    Book a call
+                  </a>
                 </li>
               </ul>
             </div>

@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'Kyrilla Sans Serif Bold';
+  src: url('/crm/fonts/KyrillaSansSerif-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Helvetica Neue';
+  src: url('/crm/fonts/HelveticaNeueRoman.otf') format('opentype'),
+       local('Helvetica Neue'),
+       local('HelveticaNeue');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Helvetica Neue';
+  src: url('/crm/fonts/HelveticaNeueMedium.otf') format('opentype'),
+       local('Helvetica Neue Medium'),
+       local('HelveticaNeue-Medium');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Helvetica Neue';
+  src: url('/crm/fonts/HelveticaNeueBold.otf') format('opentype'),
+       local('Helvetica Neue Bold'),
+       local('HelveticaNeue-Bold');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/crm/fonts/PlayfairDisplay-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('/crm/fonts/PlayfairDisplay-BoldItalic.ttf') format('truetype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@layer utilities {
+  .font-kyrilla {
+    font-family: 'Kyrilla Sans Serif Bold', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+}
+
+@layer base {
+  html,
+  body {
+    touch-action: pan-x pan-y;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (max-width: 1023px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+:root {
+  --alias-red: #FF184C;
+  --alias-red-hover: #E01442;
+  --alias-canvas: #FAFAFA;
+  --alias-card: #FFFFFF;
+  --alias-border: #E5E7EB;
+  --safe-top: max(0.75rem, env(safe-area-inset-top, 0px));
+}
+
+@media (display-mode: standalone) {
+  @layer utilities {
+  .font-kyrilla {
+    font-family: 'Kyrilla Sans Serif Bold', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+}
+
+@layer base {
+  html,
+  body {
+    touch-action: pan-x pan-y;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (max-width: 1023px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+:root {
+    --safe-top: max(3.25rem, env(safe-area-inset-top, 0px));
+  }
+}
+
+body {
+  font-family: 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: #FAFAFA;
+  color: #111827;
+}
+
+.font-playfair-accent {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: #FF184C;
+}

@@ -5,7 +5,7 @@ export default function HowItWorksSection({ onOpenAudit }) {
   const [activeStep, setActiveStep] = useState(1);
 
   return (
-    <section id="how-it-works" className="relative py-28 overflow-hidden bg-white">
+    <section id="how-it-works" className="relative py-14 md:py-28 overflow-hidden bg-white">
       <div className="max-w-6xl mx-auto px-4 text-center">
         {/* Pill Badge matching screenshot 5 */}
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-100 border border-neutral-200 text-[14px] leading-[1.4] font-semibold text-neutral-700 mb-6">
@@ -29,17 +29,17 @@ export default function HowItWorksSection({ onOpenAudit }) {
             onClick={() => onOpenAudit('how-it-works')}
             className="inline-flex items-center gap-1.5 sm:gap-2 px-5 sm:px-7 py-2.5 sm:py-3 rounded-full text-[16px] lg:text-[18px] leading-[1.4] font-bold text-white bg-[#FF184C] hover:bg-[#E01442] shadow-md shadow-[#FF184C]/25 hover:shadow-lg hover:shadow-[#FF184C]/35 transition-all cursor-pointer group"
           >
-            <span>Start for free</span>
+            <span>Get started</span>
             <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-xs group-hover:translate-x-0.5 transition-transform text-white">
               →
             </span>
           </button>
           <div className="text-[14px] leading-[1.4] text-neutral-400 flex flex-wrap justify-center items-center gap-1.5 sm:gap-2">
-            <span>Free audit</span>
+            <span>Done-for-you content</span>
             <span>•</span>
-            <span>30% off your first month</span>
+            <span>Custom CRM &amp; systems</span>
             <span>•</span>
-            <span>Cancel anytime</span>
+            <span>Built for real estate</span>
           </div>
         </div>
 
@@ -273,32 +273,73 @@ export default function HowItWorksSection({ onOpenAudit }) {
             )}
 
             {activeStep === 2 && (
-              <div className="rounded-2xl bg-white border border-neutral-200/90 shadow-xl p-5 text-neutral-900 text-[14px] leading-[1.4]">
-                <div className="flex items-center justify-between pb-3 border-b border-neutral-100 mb-4">
-                  <div className="flex items-center gap-2">
-                    <Sparkles size={16} className="text-indigo-600" />
-                    <h2 className="font-bold text-[28px] md:text-[32px] lg:text-[40px] leading-[1.3]">30-Day Strategy Generated</h2>
+              <div className="rounded-3xl bg-[#0e1017] border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.28)] p-6 text-white relative overflow-hidden">
+                <div className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-[#FF184C]/20 blur-3xl" />
+
+                <div className="relative flex items-center justify-between gap-3 pb-4 border-b border-white/10 mb-5">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-[#FF184C]/15 border border-[#FF184C]/30 flex items-center justify-center shrink-0">
+                      <Sparkles size={16} className="text-[#FF184C]" />
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                        ALIAS Content Engine
+                      </div>
+                      <div className="text-base sm:text-lg font-bold text-white leading-tight">
+                        30-Day Strategy Generated
+                      </div>
+                    </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full text-[14px] leading-[1.4] font-semibold bg-indigo-50 text-indigo-600">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     Ready for Review
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-3 mb-4">
-                  <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-100 text-center">
-                    <div className="text-[28px] md:text-[32px] lg:text-[40px] leading-[1.3] font-bold text-neutral-900">12</div>
-                    <div className="text-[14px] leading-[1.4] text-neutral-500">Carousel Guides</div>
+
+                <div className="relative grid grid-cols-3 gap-3 mb-5">
+                  <div className="p-3.5 rounded-2xl bg-white/[0.05] border border-white/10 text-center">
+                    <div className="text-2xl sm:text-3xl font-bold text-[#FF184C] leading-none">
+                      12
+                    </div>
+                    <div className="text-xs text-neutral-300 mt-1.5 font-medium">
+                      Carousel Guides
+                    </div>
+                    <div className="mt-2.5 h-1 w-full rounded-full bg-white/10 overflow-hidden">
+                      <div className="h-full w-4/5 rounded-full bg-[#FF184C]" />
+                    </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-100 text-center">
-                    <div className="text-[28px] md:text-[32px] lg:text-[40px] leading-[1.3] font-bold text-neutral-900">8</div>
-                    <div className="text-[14px] leading-[1.4] text-neutral-500">Reels & Videos</div>
+
+                  <div className="p-3.5 rounded-2xl bg-white/[0.05] border border-white/10 text-center">
+                    <div className="text-2xl sm:text-3xl font-bold text-white leading-none">
+                      8
+                    </div>
+                    <div className="text-xs text-neutral-300 mt-1.5 font-medium">
+                      Reels &amp; Videos
+                    </div>
+                    <div className="mt-2.5 h-1 w-full rounded-full bg-white/10 overflow-hidden">
+                      <div className="h-full w-3/5 rounded-full bg-emerald-400" />
+                    </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-100 text-center">
-                    <div className="text-[28px] md:text-[32px] lg:text-[40px] leading-[1.3] font-bold text-neutral-900">10</div>
-                    <div className="text-[14px] leading-[1.4] text-neutral-500">Market Intel & Proof</div>
+
+                  <div className="p-3.5 rounded-2xl bg-white/[0.05] border border-white/10 text-center">
+                    <div className="text-2xl sm:text-3xl font-bold text-white leading-none">
+                      10
+                    </div>
+                    <div className="text-xs text-neutral-300 mt-1.5 font-medium">
+                      Market Intel &amp; Proof
+                    </div>
+                    <div className="mt-2.5 h-1 w-full rounded-full bg-white/10 overflow-hidden">
+                      <div className="h-full w-3/4 rounded-full bg-amber-400" />
+                    </div>
                   </div>
                 </div>
-                <div className="p-3 rounded-xl bg-indigo-50/60 border border-indigo-100 text-[14px] leading-[1.4] text-indigo-900">
-                  ⚡ All posts are formatted with proven hooks, custom captions, regional hashtags, and your exact brand color palette.
+
+                <div className="relative p-3.5 rounded-2xl bg-white/[0.06] border border-white/10 text-xs sm:text-[13px] leading-relaxed text-neutral-200 flex items-start gap-2.5">
+                  <span className="text-[#FF184C] font-bold">⚡</span>
+                  <span>
+                    All posts are formatted with proven hooks, custom captions, regional hashtags,
+                    and your exact brand color palette.
+                  </span>
                 </div>
               </div>
             )}

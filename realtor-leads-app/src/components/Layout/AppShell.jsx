@@ -1,0 +1,210 @@
+import React, { useState } from 'react';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  CalendarDays,
+  FileText,
+  Sparkles,
+  MessageSquare,
+  Settings,
+  LogOut,
+  Plus,
+  Menu,
+  X,
+  MapPin,
+} from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+
+const navItems = [
+  { to: '/app', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, end: true },
+  { to: '/app/calendar', label: 'Content Calendar', short: 'Calendar', icon: CalendarDays },
+  { to: '/app/proposal', label: 'Proposal & Docs', short: 'Docs', icon: FileText },
+  { to: '/app/content', label: 'Content For You', short: 'Content', icon: Sparkles },
+  { to: '/app/inbox', label: 'Inbox', short: 'Inbox', icon: MessageSquare },
+  { to: '/app/settings', label: 'Profile & Alerts', short: 'Profile', icon: Settings },
+];
+
+export default function AppShell({ onOpenAddLead, unreadCount = 0 }) {
+  const { realtor, logout } = useAuth();
+  const navigate = useNavigate();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
+  };
+
+  const initials = (realtor?.full_name || 'AE')
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  const SidebarContent = (
+    <div className="flex flex-col h-full bg-white border-r border-[#E5E7EB]">
+      <div className="px-6 pb-5 pt-[calc(var(--safe-top)+0.5rem)] lg:pt-5 border-b border-gray-100 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <img src="/crm/assets/alias-logo.png" alt="ALIAS Estates" className="h-7 object-contain" />
+          <span className="font-kyrilla text-base text-gray-800">
+            Vantage
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setMobileOpen(false)}
+          className="lg:hidden text-gray-400 hover:text-gray-700"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+
+      <nav className="flex-1 px-3 py-5 space-y-1">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              onClick={() => setMobileOpen(false)}
+              className={({ isActive }) =>
+                `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+                  isActive
+                    ? 'bg-[#FF184C] text-white shadow-sm'
+                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <span className="flex items-center gap-3">
+                    <Icon className="w-4 h-4 shrink-0" />
+                    {item.label}
+                  </span>
+                  {item.to === '/app/inbox' && unreadCount > 0 && (
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                        isActive ? 'bg-white text-[#FF184C]' : 'bg-[#FF184C] text-white'
+                      }`}
+                    >
+                      {unreadCount}
+                    </span>
+                  )}
+                </>
+              )}
+            </NavLink>
+          );
+        })}
+      </nav>
+
+      <div className="p-4 border-t border-gray-100 space-y-3">
+        <div className="flex items-center gap-3 px-2">
+          <div className="w-9 h-9 rounded-full bg-gray-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
+            {initials}
+          </div>
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-gray-900 truncate">{realtor?.full_name}</div>
+            <div className="text-xs text-gray-500 flex items-center gap-1 truncate">
+              <MapPin className="w-3 h-3 shrink-0 text-[#FF184C]" />
+              {realtor?.city_market || realtor?.brokerage || 'ALIAS Estates'}
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium text-gray-600 hover:bg-red-50 hover:text-[#FF184C] transition cursor-pointer"
+        >
+          <LogOut className="w-4 h-4" />
+          Sign Out
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#FAFAFA] flex">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
+        {SidebarContent}
+      </aside>
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/30 backdrop-blur-xs"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="relative w-64 max-w-[80vw] h-full z-10">{SidebarContent}</div>
+        </div>
+      )}
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header
+          style={{ top: 'max(0.75rem, env(safe-area-inset-top, 0.75rem))' }}
+          className="sticky mt-2 z-30 mx-3 sm:mx-6 rounded-full bg-white/75 backdrop-blur-xl border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.08)] px-3.5 sm:px-6 py-2 flex items-center justify-between gap-4"
+        >
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden p-2 rounded-full border border-gray-200/80 bg-white/60 text-gray-700 hover:bg-white"
+              aria-label="Open menu"
+            >
+              <Menu className="w-4.5 h-4.5" />
+            </button>
+            <div>
+              <span className="text-xs font-medium uppercase tracking-wider text-gray-500">
+                {realtor?.brokerage || 'ALIAS Estates'}
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenAddLead}
+            className="bg-[#FF184C] hover:bg-[#E01442] text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-full inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            New Request
+          </button>
+        </header>
+
+        <main className="flex-1 px-4 sm:px-8 py-6 pb-28 lg:pb-8 max-w-7xl w-full mx-auto">
+          <Outlet />
+        </main>
+
+        {/* Mobile Floating Glassmorphism Navigation Bar */}
+        <nav className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full bg-white/75 backdrop-blur-xl border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.10)] px-1.5 py-1.5 grid grid-cols-6 gap-0.5">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  `relative flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-medium transition ${
+                    isActive
+                      ? 'bg-[#FF184C]/12 text-[#FF184C] font-semibold'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`
+                }
+              >
+                <Icon className="w-4 h-4 mb-0.5" />
+                <span className="truncate">{item.short}</span>
+                {item.to === '/app/inbox' && unreadCount > 0 && (
+                  <span className="absolute top-1 right-2.5 w-2 h-2 rounded-full bg-[#FF184C]" />
+                )}
+              </NavLink>
+            );
+          })}
+        </nav>
+      </div>
+    </div>
+  );
+}

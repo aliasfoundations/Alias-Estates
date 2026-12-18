@@ -259,10 +259,16 @@ export default function CalendarSection({ onOpenAudit }) {
   ];
 
   return (
-    <section id="features" className="relative py-28 bg-[#0b0c10] text-white overflow-hidden rounded-[40px] md:rounded-[56px] mx-2 sm:mx-4 my-8">
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-r from-[#FF184C]/20 via-emerald-400/15 to-rose-400/20 blur-[120px] pointer-events-none" />
+    <section id="dashboard" className="relative py-8 md:py-12 bg-white overflow-hidden">
+      <div className="mx-2 sm:mx-4">
+        <div className="relative py-14 md:py-28 rounded-[28px] md:rounded-[46px] bg-gradient-to-b from-[#14161f] via-[#0b0c10] to-[#060709] text-white overflow-hidden">
+          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-r from-[#FF184C]/20 via-emerald-400/15 to-rose-400/20 blur-[120px] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto px-4 text-center relative z-10">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[14px] leading-[1.4] font-semibold text-neutral-200 mb-5">
+          <span>Our dashboard</span>
+        </div>
+
         <h2 className="text-[28px] md:text-[32px] lg:text-[40px] leading-[1.3] font-bold tracking-tight text-white mb-3 sm:mb-4 px-1">
           Open ALIAS. Your <br className="sm:hidden" />
           month is already there
@@ -333,21 +339,23 @@ export default function CalendarSection({ onOpenAudit }) {
 
           <div className="flex-1 bg-white p-3.5 sm:p-6 text-neutral-900 flex flex-col justify-between overflow-x-auto">
             <div>
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-neutral-100">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-neutral-100">
                 <div>
-                  <h2 className="text-[28px] md:text-[32px] lg:text-[40px] leading-[1.3] font-bold text-neutral-900">October 2026</h2>
-                  <p className="text-[14px] leading-[1.4] text-neutral-500 flex items-center gap-1.5 mt-0.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
-                    <span>27 posts scheduled • auto-publishing on</span>
+                  <h3 className="text-[22px] sm:text-[26px] leading-[1.2] font-bold text-neutral-900">
+                    October 2026
+                  </h3>
+                  <p className="text-[13px] leading-[1.4] text-neutral-500 flex items-center gap-1.5 mt-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span>27 posts scheduled • Auto-publishing on</span>
                   </p>
                 </div>
                 <div className="flex items-center gap-2 w-full sm:w-auto">
-                  <button className="flex-1 sm:flex-initial px-3 py-1.5 rounded-full text-[14px] leading-[1.4] font-medium text-neutral-600 bg-neutral-100 hover:bg-neutral-200 transition-colors">
+                  <button className="flex-1 sm:flex-initial px-3.5 py-2 rounded-full text-[13px] leading-[1.4] font-medium text-neutral-600 bg-neutral-100 hover:bg-neutral-200 transition-colors cursor-pointer">
                     All set
                   </button>
                   <button
                     onClick={() => onOpenAudit('calendar')}
-                    className="flex-1 sm:flex-initial px-4 py-1.5 rounded-full text-[14px] leading-[1.4] font-bold text-white bg-[#FF184C] hover:bg-[#E01442] shadow-sm shadow-[#FF184C]/25 transition-all cursor-pointer whitespace-nowrap text-center"
+                    className="flex-1 sm:flex-initial px-4 py-2 rounded-full text-[13px] leading-[1.4] font-bold text-white bg-[#FF184C] hover:bg-[#E01442] shadow-sm shadow-[#FF184C]/25 transition-all cursor-pointer whitespace-nowrap text-center"
                   >
                     Approve the month
                   </button>
@@ -381,10 +389,10 @@ export default function CalendarSection({ onOpenAudit }) {
                         <div
                           key={`day-${slot.day}`}
                           onClick={() => slot.hasPost && setSelectedPost(slot)}
-                          className={`aspect-[4/5] rounded-xl p-1 sm:p-1.5 flex flex-col justify-between border transition-all relative overflow-hidden ${
+                          className={`aspect-square sm:aspect-[4/4.5] rounded-xl p-1.5 flex flex-col justify-between border transition-all relative overflow-hidden ${
                             slot.hasPost
-                              ? 'bg-neutral-50 border-neutral-200/80 hover:border-neutral-900 hover:shadow-md cursor-pointer group'
-                              : 'bg-white border-neutral-100 text-neutral-300'
+                              ? 'bg-neutral-50/70 border-neutral-200/80 hover:border-[#FF184C] hover:shadow-md cursor-pointer group'
+                              : 'bg-neutral-50/30 border-neutral-100 text-neutral-300'
                           }`}
                         >
                           <div className="flex items-center justify-between text-[10px] font-semibold text-neutral-500">
@@ -392,34 +400,24 @@ export default function CalendarSection({ onOpenAudit }) {
                             {slot.hasPost && (
                               <span
                                 className={`w-1.5 h-1.5 rounded-full ${
-                                  slot.status === 'Posted' ? 'bg-rose-500' : 'bg-blue-500'
+                                  slot.status === 'Posted' ? 'bg-emerald-500' : 'bg-[#FF184C]'
                                 }`}
                               />
                             )}
                           </div>
 
-                          {slot.hasPost ? (
-                            <div className="w-full h-full my-0.5 rounded-lg overflow-hidden relative">
+                          {slot.hasPost && (
+                            <div className="w-full flex-1 mt-1 rounded-lg overflow-hidden relative">
                               <img
                                 src={slot.image}
                                 alt={slot.title}
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                               />
-                              <div className="absolute inset-0 bg-black/30 flex items-end p-1">
-                                <span className="text-[8px] font-bold text-white line-clamp-1 leading-tight">
+                              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent flex items-end p-1.5">
+                                <span className="text-[8px] font-semibold text-white line-clamp-1 leading-tight">
                                   {slot.title}
                                 </span>
                               </div>
-                            </div>
-                          ) : (
-                            <div className="flex-1 flex items-center justify-center text-[10px] text-neutral-300 font-light">
-                              Rest day
-                            </div>
-                          )}
-
-                          {slot.hasPost && (
-                            <div className="flex items-center justify-between text-[8px] font-medium text-neutral-500 mt-0.5">
-                              <span className="truncate">{slot.platform}</span>
                             </div>
                           )}
                         </div>
@@ -513,6 +511,8 @@ export default function CalendarSection({ onOpenAudit }) {
               </div>
             </div>
           </div>
+        </div>
+        </div>
         </div>
       </div>
     </section>

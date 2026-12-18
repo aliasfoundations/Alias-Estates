@@ -15,7 +15,7 @@ export default function FaqSection() {
     },
     {
       q: 'How much does ALIAS cost?',
-      a: 'You can begin with our 100% free social audit to see sample posts built specifically for your brand. Our full membership includes 30 custom monthly posts, automated posting, and lead generation templates—with 30% off your first month and cancel-anytime flexibility.'
+      a: 'Our partnership includes custom monthly content, automated multi-platform publishing, and your dedicated Client CRM & digital growth systems tailored to your market.'
     },
     {
       q: 'Do I have to approve posts before they go live?',
@@ -24,11 +24,15 @@ export default function FaqSection() {
     {
       q: 'Which social media platforms do you support?',
       a: 'ALIAS posts directly to Instagram (Feed posts, Carousels, Stories, and Reels), Facebook Business Pages, LinkedIn, and your Google Business Profile.'
+    },
+    {
+      q: 'How do I get started or book a walkthrough?',
+      a: 'You can either reach out via the Connect form below or grab a 15-minute discovery slot directly on our Calendly.'
     }
   ];
 
   return (
-    <section id="faq" className="relative py-24 bg-white">
+    <section id="faq" className="relative py-14 md:py-24 bg-white">
       <div className="max-w-6xl mx-auto px-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Column matching screenshot 8 */}
@@ -52,16 +56,20 @@ export default function FaqSection() {
                     onClick={() => setOpenIndex(isOpen ? -1 : idx)}
                     className="w-full flex items-center justify-between text-left gap-3 sm:gap-4 group cursor-pointer"
                   >
-                    <h2 className="text-[28px] md:text-[32px] lg:text-[40px] leading-[1.3] font-semibold text-neutral-900 group-hover:text-blue-600 transition-colors">
+                    <span
+                      role="heading"
+                      aria-level={3}
+                      className="text-[16px] sm:text-[18px] leading-[1.4] font-semibold text-neutral-900 group-hover:text-[#FF184C] transition-colors"
+                    >
                       {faq.q}
-                    </h2>
+                    </span>
                     <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-neutral-100 flex items-center justify-center shrink-0 text-neutral-600 group-hover:bg-neutral-200 transition-colors">
                       {isOpen ? <Minus size={12} className="sm:w-3.5 sm:h-3.5" /> : <Plus size={12} className="sm:w-3.5 sm:h-3.5" />}
                     </span>
                   </button>
 
                   {isOpen && (
-                    <div className="mt-3.5 pr-8 text-[16px] md:text-[16px] lg:text-[18px] text-neutral-600 leading-[1.6] font-normal animate-in fade-in duration-200">
+                    <div className="mt-2.5 pr-8 text-[14px] sm:text-[15px] text-neutral-600 leading-[1.6] font-normal animate-in fade-in duration-200">
                       {faq.a}
                     </div>
                   )}

@@ -23,7 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
-# Environment variables
+# Environment variables & local DB
 .env
 .env.local
 .env.*.local
+*.db

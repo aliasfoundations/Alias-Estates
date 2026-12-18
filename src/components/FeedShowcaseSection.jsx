@@ -66,7 +66,7 @@ export default function FeedShowcaseSection({ onOpenAudit }) {
   ];
 
   return (
-    <section className="relative py-28 overflow-hidden bg-neutral-50/50">
+    <section className="relative py-14 md:py-28 overflow-hidden bg-white">
       <div className="max-w-7xl mx-auto px-4">
         {/* Banner with 3D isometric perspective matching screenshot 8 */}
         <div className="relative rounded-3xl md:rounded-[40px] bg-white border border-neutral-200/80 shadow-xl overflow-hidden p-6 sm:p-10 md:p-14 min-h-[460px] sm:min-h-[520px] flex flex-col justify-center">
@@ -91,7 +91,7 @@ export default function FeedShowcaseSection({ onOpenAudit }) {
               onClick={() => onOpenAudit('feed-showcase')}
               className="inline-flex items-center gap-1.5 sm:gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full text-[16px] lg:text-[18px] leading-[1.4] font-bold text-white bg-[#FF184C] hover:bg-[#E01442] shadow-md shadow-[#FF184C]/25 hover:shadow-lg hover:shadow-[#FF184C]/35 transition-all cursor-pointer group"
             >
-              <span>See my content</span>
+              <span>Explore our work</span>
               <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-xs group-hover:translate-x-0.5 transition-transform text-white">
                 →
               </span>
