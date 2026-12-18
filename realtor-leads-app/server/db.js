@@ -552,14 +552,27 @@ export function seedClientCrmData(clientId, fullName = 'Client', cityMarket = 'Y
 }
 
 function ensureAdminAndClientCrmSeed() {
-  const adminEmail = 'admin@aliasestates.com';
-  const existingAdmin = db.prepare('SELECT id FROM realtors WHERE email = ?').get(adminEmail);
-  if (!existingAdmin) {
-    const adminHash = bcrypt.hashSync('AliasAdmin2026!', 12);
-    db.prepare(`
-      INSERT INTO realtors (id, email, password_hash, full_name, phone, brokerage, city_market, role, webhook_key, notify_hot_email, notify_hot_sms)
-      VALUES (?, ?, ?, 'ALIAS Admin', '+1 (512) 555-0100', 'ALIAS Estates HQ', 'Austin & Beverly Hills', 'ADMIN', ?, 1, 0)
-    `).run(crypto.randomUUID(), adminEmail, adminHash, `alias_wk_admin_${crypto.randomBytes(8).toString('hex')}`);
+  const admins = [
+    { email: 'admin@aliasestates.com', pass: 'AliasAdmin2026!', name: 'ALIAS Admin' },
+    { email: 'bruce@aliasestates.com', pass: 'AliasBruce2026!', name: 'Bruce' },
+    { email: 'deja@aliasestates.com', pass: 'AliasDeja2026!', name: 'Deja' },
+  ];
+
+  for (const a of admins) {
+    const existingAdmin = db.prepare('SELECT id FROM realtors WHERE email = ?').get(a.email);
+    if (!existingAdmin) {
+      const adminHash = bcrypt.hashSync(a.pass, 12);
+      db.prepare(`
+        INSERT INTO realtors (id, email, password_hash, full_name, phone, brokerage, city_market, role, webhook_key, notify_hot_email, notify_hot_sms)
+        VALUES (?, ?, ?, ?, '+1 (512) 555-0100', 'ALIAS Estates HQ', 'Austin & Beverly Hills', 'ADMIN', ?, 1, 0)
+      `).run(
+        crypto.randomUUID(),
+        a.email,
+        adminHash,
+        a.name,
+        `alias_wk_admin_${crypto.randomBytes(8).toString('hex')}`
+      );
+    }
   }
 
   const clients = db.prepare("SELECT id, full_name, city_market FROM realtors WHERE role = 'REALTOR'").all();
