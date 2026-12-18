@@ -14,7 +14,7 @@ export default function CtaFooterSection({ onOpenAudit }) {
         </div>
 
         {/* White Rounded Footer Card matching screenshot 9 */}
-        <div className="relative z-10 rounded-2xl sm:rounded-3xl bg-white/95 backdrop-blur-xl border border-neutral-200/90 shadow-[0_15px_45px_rgba(0,0,0,0.04)] p-4 sm:p-10 md:p-12">
+        <div className="relative z-10 rounded-2xl sm:rounded-3xl bg-white/95 backdrop-blur-xl border border-neutral-200/90 p-4 sm:p-10 md:p-12">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
             {/* Column 1: Brand & Bio */}
             <div className="md:col-span-5 space-y-4 text-left">
