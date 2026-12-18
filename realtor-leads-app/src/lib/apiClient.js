@@ -1,14 +1,39 @@
-const API_BASE = '';
+const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '');
+const TOKEN_KEY = 'alias_auth_token';
+
+export function getAuthToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setAuthToken(token) {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 async function request(path, options = {}) {
+  const token = getAuthToken();
   const res = await fetch(`${API_BASE}${path}`, {
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers || {}),
     },
     ...options,
   });
+
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error('Backend API server is not reachable. Check your API URL.');
+  }
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -20,9 +45,23 @@ async function request(path, options = {}) {
 export const api = {
   auth: {
     me: () => request('/api/auth/me'),
-    login: (payload) => request('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) }),
-    register: (payload) => request('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) }),
-    logout: () => request('/api/auth/logout', { method: 'POST' }),
+    login: async (payload) => {
+      const data = await request('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) });
+      if (data.token) setAuthToken(data.token);
+      return data;
+    },
+    register: async (payload) => {
+      const data = await request('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) });
+      if (data.token) setAuthToken(data.token);
+      return data;
+    },
+    logout: async () => {
+      try {
+        return await request('/api/auth/logout', { method: 'POST' });
+      } finally {
+        setAuthToken('');
+      }
+    },
     updateMe: (payload) => request('/api/auth/me', { method: 'PATCH', body: JSON.stringify(payload) }),
     forgotPassword: (email) =>
       request('/api/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),

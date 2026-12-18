@@ -38,10 +38,11 @@ function recordFailedAttempt(key) {
 }
 
 function setSessionCookie(res, token, rememberMe = false) {
+  const isProd = process.env.NODE_ENV === 'production';
   res.cookie('alias_token', token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    secure: isProd,
+    sameSite: isProd ? 'none' : 'lax',
     maxAge: rememberMe ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000,
     path: '/',
   });
@@ -88,7 +89,7 @@ router.post('/register', (req, res) => {
     const token = signToken(id, true);
     setSessionCookie(res, token, true);
 
-    return res.status(201).json({ realtor: sanitizeRealtor(realtor) });
+    return res.status(201).json({ realtor: sanitizeRealtor(realtor), token });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Registration failed' });
   }
@@ -125,7 +126,7 @@ router.post('/login', (req, res) => {
     const token = signToken(realtor.id, Boolean(rememberMe));
     setSessionCookie(res, token, Boolean(rememberMe));
 
-    return res.json({ realtor: sanitizeRealtor(realtor) });
+    return res.json({ realtor: sanitizeRealtor(realtor), token });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Sign in failed' });
   }
