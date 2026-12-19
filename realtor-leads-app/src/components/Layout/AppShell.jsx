@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   MapPin,
+  RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -24,10 +25,22 @@ const navItems = [
   { to: '/app/settings', label: 'Profile & Alerts', short: 'Profile', icon: Settings },
 ];
 
-export default function AppShell({ onOpenAddLead, unreadCount = 0 }) {
+export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) {
   const { realtor, logout } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const handleRefresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      if (onRefresh) await onRefresh();
+      else window.location.reload();
+    } finally {
+      setTimeout(() => setRefreshing(false), 350);
+    }
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -164,14 +177,25 @@ export default function AppShell({ onOpenAddLead, unreadCount = 0 }) {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenAddLead}
-            className="bg-[#FF184C] hover:bg-[#E01442] text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-full inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            New Request
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleRefresh}
+              className="p-2 rounded-full border border-gray-200/80 bg-white/80 text-gray-700 hover:bg-white hover:text-[#FF184C] transition cursor-pointer"
+              aria-label="Refresh app"
+              title="Refresh"
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#FF184C]' : ''}`} />
+            </button>
+            <button
+              type="button"
+              onClick={onOpenAddLead}
+              className="bg-[#FF184C] hover:bg-[#E01442] text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-full inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              New Request
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 px-4 sm:px-8 py-6 pb-28 lg:pb-8 max-w-7xl w-full mx-auto">

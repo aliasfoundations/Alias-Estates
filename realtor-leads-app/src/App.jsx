@@ -147,6 +147,7 @@ function ProtectedClientApp() {
           element={
             <AppShell
               onOpenAddLead={() => setRequestOpen(true)}
+              onRefresh={fetchOverview}
               unreadCount={unreadCount}
             />
           }

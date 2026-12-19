@@ -19,6 +19,7 @@ import {
   Menu,
   X,
   MapPin,
+  RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/apiClient';
@@ -42,6 +43,7 @@ export default function AdminDashboard() {
   const [adminView, setAdminView] = useState('dashboard'); // 'dashboard' | 'clients' | 'boards' | 'inbox' | 'client'
   const [inboxClientId, setInboxClientId] = useState(null);
   const [dmRefreshKey, setDmRefreshKey] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
   const [inboxBundle, setInboxBundle] = useState(null);
   const [inboxDraft, setInboxDraft] = useState('');
   const [adminMessageToast, setAdminMessageToast] = useState(null);
@@ -393,14 +395,39 @@ export default function AdminDashboard() {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setNewClientOpen(true)}
-            className="bg-[#FF184C] hover:bg-[#E01442] text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-full inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            New Client
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={async () => {
+                if (refreshing) return;
+                setRefreshing(true);
+                try {
+                  await Promise.all([
+                    loadClients(),
+                    loadBoards(),
+                    selectedId ? loadClientBundle(selectedId) : Promise.resolve(),
+                  ]);
+                  setDmRefreshKey((k) => k + 1);
+                  showToast('Refreshed');
+                } finally {
+                  setTimeout(() => setRefreshing(false), 350);
+                }
+              }}
+              className="p-2 rounded-full border border-gray-200/80 bg-white/80 text-gray-700 hover:bg-white hover:text-[#FF184C] transition cursor-pointer"
+              aria-label="Refresh app"
+              title="Refresh"
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#FF184C]' : ''}`} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setNewClientOpen(true)}
+              className="bg-[#FF184C] hover:bg-[#E01442] text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-full inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              New Client
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 px-4 sm:px-8 py-6 pb-28 lg:pb-8 max-w-6xl w-full mx-auto space-y-6">
