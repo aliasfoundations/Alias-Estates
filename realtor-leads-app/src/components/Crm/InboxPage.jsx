@@ -97,7 +97,7 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
   );
 
   return (
-    <div className="fixed inset-x-3 top-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+4.25rem)] bottom-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+4.25rem)] flex flex-col gap-2.5 lg:static lg:inset-auto lg:block lg:space-y-4 max-w-5xl z-10">
+    <div className="fixed inset-x-3 top-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.5rem)] bottom-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+4.25rem)] flex flex-col gap-2.5 lg:static lg:inset-auto lg:block lg:space-y-4 max-w-5xl z-10">
       <div className={`${mobileShowChat ? 'hidden lg:block' : 'block'} shrink-0`}>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
           {mode === 'admin' ? 'Admin ' : 'Message '}
