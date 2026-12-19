@@ -33,15 +33,15 @@ export default function CalendlySection() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-[14px] md:text-[15px] text-neutral-200">
                 <div className="flex items-center gap-2.5">
                   <Clock size={17} className="text-[#FF184C] shrink-0" />
-                  <span>15 min • Zero pressure</span>
+                  <span>1-on-1 strategy session</span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Video size={17} className="text-[#FF184C] shrink-0" />
-                  <span>Instant Zoom / Meet link</span>
+                  <span>Choose a timing of your convenience</span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Sparkles size={17} className="text-[#FF184C] shrink-0" />
-                  <span>3 sample post ideas</span>
+                  <span>Free first audit</span>
                 </div>
               </div>
             </div>
