@@ -20,7 +20,7 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [loadingContacts, setLoadingContacts] = useState(true);
-  const bottomRef = useRef(null);
+  const messagesBoxRef = useRef(null);
 
   const loadContacts = useCallback(async () => {
     try {
@@ -64,7 +64,10 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
   }, [selectedId, refreshKey, loadThread]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = messagesBoxRef.current;
+    if (el) {
+      el.scrollTop = el.scrollHeight;
+    }
   }, [messages.length, selectedId]);
 
   const handleSelectContact = (peerId) => {
@@ -223,7 +226,7 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-[#FAFAFA] min-h-0">
+              <div ref={messagesBoxRef} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-[#FAFAFA] min-h-0">
                 {messages.length === 0 ? (
                   <div className="text-center text-xs sm:text-sm text-gray-400 py-12">
                     No messages with {selectedPeer.full_name} yet. Say hello below!
@@ -252,7 +255,6 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
                     );
                   })
                 )}
-                <div ref={bottomRef} />
               </div>
 
               <form

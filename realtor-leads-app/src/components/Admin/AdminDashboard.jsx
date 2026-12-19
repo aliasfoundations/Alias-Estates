@@ -25,6 +25,7 @@ import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/apiClient';
 import { playNotificationChime } from '../../lib/notificationSound';
 import InboxPage from '../Crm/InboxPage';
+import PullToRefresh from '../Layout/PullToRefresh';
 
 const TABS = [
   { key: 'info', label: 'Client Info & Socials', icon: Users },
@@ -430,7 +431,18 @@ export default function AdminDashboard() {
           </div>
         </header>
 
-        <main className="flex-1 px-4 sm:px-8 py-6 pb-28 lg:pb-8 max-w-6xl w-full mx-auto space-y-6">
+        <PullToRefresh
+          onRefresh={async () => {
+            await Promise.all([
+              loadClients(),
+              loadBoards(),
+              selectedId ? loadClientBundle(selectedId) : Promise.resolve(),
+            ]);
+            setDmRefreshKey((k) => k + 1);
+            showToast('Refreshed');
+          }}
+        >
+          <main className="flex-1 px-4 sm:px-8 py-6 pb-28 lg:pb-8 max-w-6xl w-full mx-auto space-y-6">
         {toast && (
           <div className="fixed bottom-6 right-6 z-50 bg-gray-900 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-lg flex items-center gap-2">
             <Check className="w-4 h-4 text-emerald-400" />
@@ -1173,6 +1185,7 @@ export default function AdminDashboard() {
           </>
         )}
         </main>
+        </PullToRefresh>
 
         {/* Admin Live Message Notification Banner */}
         {adminMessageToast && (

@@ -15,6 +15,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import PullToRefresh from './PullToRefresh';
 
 const navItems = [
   { to: '/app', label: 'Dashboard', short: 'Home', icon: LayoutDashboard, end: true },
@@ -198,9 +199,11 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
           </div>
         </header>
 
-        <main className="flex-1 px-4 sm:px-8 py-6 pb-28 lg:pb-8 max-w-7xl w-full mx-auto">
-          <Outlet />
-        </main>
+        <PullToRefresh onRefresh={handleRefresh}>
+          <main className="flex-1 px-4 sm:px-8 py-6 pb-28 lg:pb-8 max-w-7xl w-full mx-auto">
+            <Outlet />
+          </main>
+        </PullToRefresh>
 
         {/* Mobile Floating Glassmorphism Navigation Bar */}
         <nav className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full bg-white/75 backdrop-blur-xl border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.10)] px-1.5 py-1.5 grid grid-cols-6 gap-0.5">
