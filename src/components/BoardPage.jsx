@@ -2142,26 +2142,54 @@ function renderHighlightedText(text) {
 
 function drawRichBoardText(ctx, item) {
   const size = item.fontSize || 24;
-  const lineHeight = Math.round(size * 1.2);
-  const rawLines = String(item.text || '').split('\n');
+  const lineHeight = Math.round(size * 1.22);
+  const maxWidth = Math.max(40, (item.w || 220) - 4);
+  const startX = item.x + 2;
   let curY = item.y + size;
   ctx.fillStyle = item.color || '#111827';
+  if ('letterSpacing' in ctx) {
+    ctx.letterSpacing = '-0.025em';
+  }
 
-  for (const line of rawLines) {
-    let curX = item.x;
-    const parts = line.split(/(\*[^*]+\*)/g);
+  const rawLines = String(item.text || '').split('\n');
+  for (const rawLine of rawLines) {
+    // Tokenize into words/spaces while preserving *highlight* segments
+    const parts = rawLine.split(/(\*[^*]+\*)/g);
+    const tokens = [];
     for (const part of parts) {
       if (!part) continue;
       const isHighlight = part.startsWith('*') && part.endsWith('*') && part.length > 2;
       const clean = isHighlight ? part.slice(1, -1) : part;
       const useInstrument = isHighlight || item.fontFamily === 'instrument';
-      ctx.font = useInstrument
+      const chunks = clean.split(/(\s+)/);
+      for (const ch of chunks) {
+        if (ch) tokens.push({ text: ch, useInstrument });
+      }
+    }
+
+    let curX = startX;
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      ctx.font = tok.useInstrument
         ? `italic 400 ${size}px 'Instrument Serif', serif`
         : `500 ${size}px 'Helvetica Neue', sans-serif`;
-      ctx.fillText(clean, curX, curY);
-      curX += ctx.measureText(clean).width;
+      const w = ctx.measureText(tok.text).width;
+      const isSpace = /^\s+$/.test(tok.text);
+
+      if (!isSpace && curX > startX && curX - startX + w > maxWidth) {
+        curY += lineHeight;
+        curX = startX;
+      }
+      if (isSpace && curX === startX) continue;
+
+      ctx.fillText(tok.text, curX, curY);
+      curX += w;
     }
     curY += lineHeight;
+  }
+
+  if ('letterSpacing' in ctx) {
+    ctx.letterSpacing = '0px';
   }
 }
 
