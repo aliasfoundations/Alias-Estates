@@ -279,10 +279,13 @@ function getDmThreadRows(me, peer) {
 
 router.get('/dm/contacts', (req, res) => {
   const me = req.realtor;
+  const visibleAdminEmails = ['bruce@aliasestates.com', 'deja@aliasestates.com'];
   let contacts = [];
   if (me.role === 'ADMIN') {
     const otherAdmins = db
-      .prepare("SELECT id, full_name, email, role, city_market FROM realtors WHERE role = 'ADMIN' AND id != ? AND is_active = 1 ORDER BY full_name ASC")
+      .prepare(
+        "SELECT id, full_name, email, role, city_market FROM realtors WHERE role = 'ADMIN' AND id != ? AND LOWER(email) IN ('bruce@aliasestates.com', 'deja@aliasestates.com') AND is_active = 1 ORDER BY full_name ASC"
+      )
       .all(me.id);
     const clients = db
       .prepare("SELECT id, full_name, email, role, city_market FROM realtors WHERE role = 'REALTOR' AND is_active = 1 ORDER BY created_at DESC")
@@ -290,7 +293,9 @@ router.get('/dm/contacts', (req, res) => {
     contacts = [...otherAdmins, ...clients];
   } else {
     contacts = db
-      .prepare("SELECT id, full_name, email, role, city_market FROM realtors WHERE role = 'ADMIN' AND is_active = 1 ORDER BY full_name ASC")
+      .prepare(
+        "SELECT id, full_name, email, role, city_market FROM realtors WHERE role = 'ADMIN' AND LOWER(email) IN ('bruce@aliasestates.com', 'deja@aliasestates.com') AND is_active = 1 ORDER BY full_name ASC"
+      )
       .all();
   }
 
