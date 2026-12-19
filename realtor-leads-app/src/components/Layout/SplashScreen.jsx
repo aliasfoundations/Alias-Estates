@@ -78,13 +78,13 @@ export default function SplashScreen({ isAdmin = false, ready = true }) {
         />
 
         <div
-          className="flex items-center gap-1.5 text-sm font-semibold tracking-tight text-gray-800"
+          className="text-lg font-bold tracking-tight text-gray-900 text-center leading-none"
           style={{
             animation: 'aliasSubFade 450ms ease-out 260ms both',
           }}
         >
           <span className="font-kyrilla text-[#FF184C]">Vantage</span>
-          {isAdmin && <span className="text-gray-700 font-bold">Admin</span>}
+          {isAdmin && <span> Admin</span>}
         </div>
       </div>
     </div>
