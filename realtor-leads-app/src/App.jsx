@@ -15,6 +15,7 @@ import ContentForYouPage from './components/Crm/ContentForYouPage';
 import ContentRequestModal from './components/Crm/ContentRequestModal';
 import InboxPage from './components/Crm/InboxPage';
 import ProfileSettings from './components/Settings/ProfileSettings';
+import SplashScreen from './components/Layout/SplashScreen';
 
 function ProtectedClientApp() {
   const { realtor, loading } = useAuth();
@@ -115,11 +116,7 @@ function ProtectedClientApp() {
   const unreadCount = messages.filter((m) => m.sender_role === 'ADMIN' && !m.is_read).length;
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center text-sm text-gray-500">
-        Loading Client CRM...
-      </div>
-    );
+    return <div className="min-h-screen bg-[#FAFAFA]" />;
   }
 
   if (!realtor) {
@@ -246,9 +243,11 @@ function ProtectedClientApp() {
   );
 }
 
-export default function App() {
+function ClientWithSplash() {
+  const { loading } = useAuth();
   return (
-    <AuthProvider>
+    <>
+      <SplashScreen isAdmin={false} ready={!loading} />
       <BrowserRouter basename="/crm">
         <Routes>
           <Route path="/login" element={<LoginPage mode="client" />} />
@@ -258,6 +257,14 @@ export default function App() {
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Routes>
       </BrowserRouter>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <ClientWithSplash />
     </AuthProvider>
   );
 }

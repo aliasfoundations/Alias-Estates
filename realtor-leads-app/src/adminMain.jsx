@@ -8,15 +8,12 @@ import LoginPage from './components/Auth/LoginPage';
 import ForgotPasswordPage from './components/Auth/ForgotPasswordPage';
 import ResetPasswordPage from './components/Auth/ResetPasswordPage';
 import AdminDashboard from './components/Admin/AdminDashboard';
+import SplashScreen from './components/Layout/SplashScreen';
 
 function ProtectedAdminRoot() {
   const { realtor, loading } = useAuth();
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center text-sm text-gray-500">
-        Loading Vantage Admin...
-      </div>
-    );
+    return <div className="min-h-screen bg-[#FAFAFA]" />;
   }
   if (!realtor || realtor.role !== 'ADMIN') {
     return <Navigate to="/login" replace />;
@@ -24,9 +21,11 @@ function ProtectedAdminRoot() {
   return <AdminDashboard />;
 }
 
-function AdminApp() {
+function AdminWithSplash() {
+  const { loading } = useAuth();
   return (
-    <AuthProvider>
+    <>
+      <SplashScreen isAdmin ready={!loading} />
       <BrowserRouter basename="/crm-admin">
         <Routes>
           <Route path="/login" element={<LoginPage mode="admin" />} />
@@ -35,6 +34,14 @@ function AdminApp() {
           <Route path="/*" element={<ProtectedAdminRoot />} />
         </Routes>
       </BrowserRouter>
+    </>
+  );
+}
+
+function AdminApp() {
+  return (
+    <AuthProvider>
+      <AdminWithSplash />
     </AuthProvider>
   );
 }
