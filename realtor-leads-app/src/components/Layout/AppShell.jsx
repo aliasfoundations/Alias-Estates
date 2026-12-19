@@ -178,25 +178,14 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleRefresh}
-              className="p-2 rounded-full border border-gray-200/80 bg-white/80 text-gray-700 hover:bg-white hover:text-[#FF184C] transition cursor-pointer"
-              aria-label="Refresh app"
-              title="Refresh"
-            >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-[#FF184C]' : ''}`} />
-            </button>
-            <button
-              type="button"
-              onClick={onOpenAddLead}
-              className="bg-[#FF184C] hover:bg-[#E01442] text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-full inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              New Request
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onOpenAddLead}
+            className="bg-[#FF184C] hover:bg-[#E01442] text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-full inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            New Request
+          </button>
         </header>
 
         <PullToRefresh onRefresh={handleRefresh}>
