@@ -52,14 +52,14 @@ export default function CalendlySection() {
                 <div className="text-[12px] font-bold uppercase tracking-wider text-neutral-400 mb-3.5">
                   Next available slots
                 </div>
-                <div className="grid grid-cols-3 gap-2.5 text-center">
-                  {['Today • 2 PM', 'Tomorrow • 11 AM', 'Thu • 3:30 PM'].map((slot) => (
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  {['Today • 2 PM', 'Tmrw • 11 AM', 'Thu • 3:30 PM'].map((slot) => (
                     <a
                       key={slot}
                       href={CALENDLY_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-2.5 py-3 rounded-xl bg-white/10 hover:bg-[#FF184C] text-[12px] font-semibold text-white transition-colors leading-tight flex items-center justify-center"
+                      className="px-2 py-3 rounded-xl bg-white/10 hover:bg-[#FF184C] text-[11px] sm:text-[12px] font-semibold text-white transition-colors leading-tight whitespace-nowrap flex items-center justify-center"
                     >
                       {slot}
                     </a>
