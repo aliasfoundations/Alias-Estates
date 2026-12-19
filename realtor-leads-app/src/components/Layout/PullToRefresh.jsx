@@ -18,9 +18,15 @@ export default function PullToRefresh({ onRefresh, children }) {
   const applyTransform = (y, animate) => {
     if (contentRef.current) {
       contentRef.current.style.transition = animate
-        ? 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)'
+        ? 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)'
         : 'none';
-      contentRef.current.style.transform = y > 0 ? `translate3d(0, ${y}px, 0)` : 'translate3d(0, 0, 0)';
+      if (y > 0) {
+        contentRef.current.style.willChange = 'transform';
+        contentRef.current.style.transform = `translate3d(0, ${y}px, 0)`;
+      } else {
+        contentRef.current.style.transform = '';
+        contentRef.current.style.willChange = 'auto';
+      }
     }
     if (indicatorRef.current) {
       const progress = Math.min(1, y / THRESHOLD);
@@ -131,7 +137,7 @@ export default function PullToRefresh({ onRefresh, children }) {
         </div>
       </div>
 
-      <div ref={contentRef} style={{ willChange: 'transform' }} className="flex-1 flex flex-col min-w-0">
+      <div ref={contentRef} className="flex-1 flex flex-col min-w-0">
         {children}
       </div>
     </div>

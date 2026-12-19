@@ -6,7 +6,7 @@ export default function SplashScreen({ isAdmin = false, ready = true }) {
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    const t = setTimeout(() => setMinTimePassed(true), 900);
+    const t = setTimeout(() => setMinTimePassed(true), 550);
     return () => clearTimeout(t);
   }, []);
 

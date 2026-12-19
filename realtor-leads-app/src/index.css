@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+html, body {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a, input, select, textarea {
+  touch-action: manipulation;
+}
+
 @font-face {
   font-family: 'Kyrilla Sans Serif Bold';
   src: url('/crm/fonts/KyrillaSansSerif-Bold.ttf') format('truetype');

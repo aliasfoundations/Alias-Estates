@@ -189,7 +189,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
         </header>
 
         <PullToRefresh onRefresh={handleRefresh}>
-          <main className="flex-1 px-4 sm:px-8 py-6 pb-28 lg:pb-8 max-w-7xl w-full mx-auto">
+          <main className="flex-1 px-4 sm:px-8 pt-3 pb-24 lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto">
             <Outlet />
           </main>
         </PullToRefresh>
