@@ -1,105 +1,288 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Send, MessageSquare } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Search, Send, MessageSquare } from 'lucide-react';
+import { api } from '../../lib/apiClient';
 
-export default function InboxPage({ messages, onSendMessage, onMarkRead }) {
+function getInitials(name = '') {
+  return String(name)
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('') || 'A';
+}
+
+export default function InboxPage({ mode = 'client', initialPeerId = null, refreshKey = 0, onUnreadChange }) {
+  const [contacts, setContacts] = useState([]);
+  const [selectedId, setSelectedId] = useState(initialPeerId || null);
+  const [mobileShowChat, setMobileShowChat] = useState(Boolean(initialPeerId));
+  const [messages, setMessages] = useState([]);
+  const [search, setSearch] = useState('');
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
+  const [loadingContacts, setLoadingContacts] = useState(true);
   const bottomRef = useRef(null);
 
+  const loadContacts = useCallback(async () => {
+    try {
+      const res = await api.dm.contacts();
+      const list = res.contacts || [];
+      setContacts(list);
+      onUnreadChange?.(list.reduce((sum, c) => sum + (c.unreadCount || 0), 0));
+      setSelectedId((prev) => {
+        if (prev && list.some((c) => c.id === prev)) return prev;
+        if (initialPeerId && list.some((c) => c.id === initialPeerId)) return initialPeerId;
+        return list[0]?.id || null;
+      });
+    } catch {
+      // ignore transient errors
+    } finally {
+      setLoadingContacts(false);
+    }
+  }, [initialPeerId, onUnreadChange]);
+
+  const loadThread = useCallback(async (peerId) => {
+    if (!peerId) return;
+    try {
+      const res = await api.dm.getMessages(peerId);
+      setMessages(res.messages || []);
+      setContacts((prev) =>
+        prev.map((c) => (c.id === peerId ? { ...c, unreadCount: 0 } : c))
+      );
+    } catch {
+      // ignore transient errors
+    }
+  }, []);
+
   useEffect(() => {
-    onMarkRead?.();
-  }, [messages.length, onMarkRead]);
+    loadContacts();
+  }, [loadContacts, refreshKey]);
+
+  useEffect(() => {
+    if (selectedId) {
+      loadThread(selectedId);
+    }
+  }, [selectedId, refreshKey, loadThread]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length]);
+  }, [messages.length, selectedId]);
+
+  const handleSelectContact = (peerId) => {
+    setSelectedId(peerId);
+    setMobileShowChat(true);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!draft.trim() || sending) return;
+    if (!selectedId || !draft.trim() || sending) return;
     setSending(true);
     try {
-      await onSendMessage(draft.trim());
+      await api.dm.sendMessage(selectedId, draft.trim());
       setDraft('');
+      await Promise.all([loadThread(selectedId), loadContacts()]);
     } finally {
       setSending(false);
     }
   };
 
+  const selectedPeer = contacts.find((c) => c.id === selectedId) || null;
+  const filteredContacts = contacts.filter((c) =>
+    `${c.full_name} ${c.email} ${c.city_market || ''}`
+      .toLowerCase()
+      .includes(search.trim().toLowerCase())
+  );
+
   return (
-    <div className="space-y-4 max-w-4xl">
-      <div>
+    <div className="space-y-3 sm:space-y-4 max-w-5xl pb-4">
+      <div className={mobileShowChat ? 'hidden lg:block' : 'block'}>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
-          Message <span className="font-playfair-accent">Inbox</span>
+          {mode === 'admin' ? 'Admin ' : 'Message '}
+          <span className="font-playfair-accent">Inbox</span>
         </h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Direct messages between you and your ALIAS Estates team.
+        <p className="mt-1 text-xs sm:text-sm text-gray-500">
+          {mode === 'admin'
+            ? 'Direct messages with clients and team admins.'
+            : 'Choose Bruce or Deja to message directly.'}
         </p>
       </div>
 
-      <div className="bg-white border border-[#E5E7EB] rounded-3xl overflow-hidden flex flex-col h-[540px]">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-[#FF184C] text-white flex items-center justify-center">
-            <MessageSquare className="w-4 h-4" />
-          </div>
-          <div>
-            <div className="text-sm font-bold text-gray-900">ALIAS Estates Team</div>
-            <div className="text-xs text-emerald-600 font-medium">Direct Client Support</div>
-          </div>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-[#FAFAFA]">
-          {messages.length === 0 ? (
-            <div className="text-center text-sm text-gray-400 py-12">
-              No messages yet. Say hello to the ALIAS team below!
+      <div className="bg-white border border-[#E5E7EB] rounded-2xl sm:rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-3 h-[calc(100dvh-13.5rem)] sm:h-[580px] min-h-[420px]">
+        {/* Left: Instagram-style Conversation List */}
+        <div
+          className={`border-r border-gray-100 flex flex-col min-h-0 ${
+            mobileShowChat ? 'hidden lg:flex' : 'flex'
+          }`}
+        >
+          <div className="p-3 border-b border-gray-100">
+            <div className="relative">
+              <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search messages..."
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-gray-100 text-xs sm:text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF184C]/20"
+              />
             </div>
-          ) : (
-            messages.map((msg) => {
-              const isClient = msg.sender_role === 'CLIENT';
-              return (
-                <div
-                  key={msg.id}
-                  className={`flex flex-col ${isClient ? 'items-end' : 'items-start'}`}
-                >
-                  <div className="text-[11px] font-medium text-gray-400 mb-1 px-1">
-                    {isClient ? 'You' : msg.sender_name}
-                  </div>
-                  <div
-                    className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                      isClient
-                        ? 'bg-[#FF184C] text-white rounded-br-sm'
-                        : 'bg-white border border-gray-200 text-gray-800 rounded-bl-sm'
+          </div>
+
+          <div className="flex-1 overflow-y-auto divide-y divide-gray-50">
+            {loadingContacts ? (
+              <div className="p-6 text-center text-xs text-gray-400">Loading conversations...</div>
+            ) : filteredContacts.length === 0 ? (
+              <div className="p-6 text-center text-xs text-gray-400">No contacts found.</div>
+            ) : (
+              filteredContacts.map((c) => {
+                const active = selectedId === c.id;
+                const isAdminContact = c.role === 'ADMIN';
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => handleSelectContact(c.id)}
+                    className={`w-full text-left px-3.5 py-3 flex items-center gap-3 transition cursor-pointer ${
+                      active ? 'bg-rose-50/70' : 'hover:bg-gray-50'
                     }`}
                   >
-                    {msg.body}
-                  </div>
-                </div>
-              );
-            })
-          )}
-          <div ref={bottomRef} />
+                    <div
+                      className={`w-11 h-11 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                        isAdminContact
+                          ? 'bg-gray-900 text-white'
+                          : 'bg-[#FF184C] text-white'
+                      }`}
+                    >
+                      {getInitials(c.full_name)}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-gray-900 truncate">
+                          {c.full_name}
+                        </span>
+                        <span
+                          className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                            isAdminContact
+                              ? 'bg-gray-900 text-white'
+                              : 'bg-gray-100 text-gray-600'
+                          }`}
+                        >
+                          {isAdminContact ? 'Admin' : 'Client'}
+                        </span>
+                      </div>
+                      <div className="text-xs text-gray-500 truncate mt-0.5">
+                        {c.lastMessage || c.city_market || c.email}
+                      </div>
+                    </div>
+                    {c.unreadCount > 0 && (
+                      <span className="w-5 h-5 rounded-full bg-[#FF184C] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+                        {c.unreadCount}
+                      </span>
+                    )}
+                  </button>
+                );
+              })
+            )}
+          </div>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="p-4 bg-white border-t border-gray-100 flex items-center gap-3"
+        {/* Right: Active DM Thread */}
+        <div
+          className={`lg:col-span-2 flex flex-col min-h-0 min-w-0 ${
+            mobileShowChat ? 'flex' : 'hidden lg:flex'
+          }`}
         >
-          <input
-            type="text"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="Write a message to ALIAS Estates..."
-            className="flex-1 px-4 py-2.5 rounded-full border border-gray-200 text-sm focus:outline-none focus:border-[#FF184C]"
-          />
-          <button
-            type="submit"
-            disabled={sending || !draft.trim()}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white disabled:opacity-50 transition cursor-pointer"
-          >
-            <Send className="w-3.5 h-3.5" />
-            Send
-          </button>
-        </form>
+          {selectedPeer ? (
+            <>
+              <div className="px-3.5 sm:px-5 py-3 border-b border-gray-100 flex items-center gap-3 shrink-0 bg-white">
+                <button
+                  type="button"
+                  onClick={() => setMobileShowChat(false)}
+                  className="lg:hidden p-1.5 -ml-1 rounded-full hover:bg-gray-100 text-gray-700 cursor-pointer shrink-0"
+                  aria-label="Back to conversations"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
+                <div
+                  className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                    selectedPeer.role === 'ADMIN'
+                      ? 'bg-gray-900 text-white'
+                      : 'bg-[#FF184C] text-white'
+                  }`}
+                >
+                  {getInitials(selectedPeer.full_name)}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-gray-900 truncate">
+                      {selectedPeer.full_name}
+                    </span>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 shrink-0">
+                      {selectedPeer.role === 'ADMIN' ? 'ALIAS Admin' : 'Client'}
+                    </span>
+                  </div>
+                  <div className="text-xs text-gray-500 truncate">{selectedPeer.email}</div>
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-[#FAFAFA] min-h-0">
+                {messages.length === 0 ? (
+                  <div className="text-center text-xs sm:text-sm text-gray-400 py-12">
+                    No messages with {selectedPeer.full_name} yet. Say hello below!
+                  </div>
+                ) : (
+                  messages.map((msg) => {
+                    const isMine = Boolean(msg.isMine);
+                    return (
+                      <div
+                        key={msg.id}
+                        className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
+                      >
+                        <div className="text-[11px] font-medium text-gray-400 mb-1 px-1">
+                          {isMine ? 'You' : msg.sender_name}
+                        </div>
+                        <div
+                          className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed break-words ${
+                            isMine
+                              ? 'bg-[#FF184C] text-white rounded-br-sm'
+                              : 'bg-white border border-gray-200 text-gray-800 rounded-bl-sm'
+                          }`}
+                        >
+                          {msg.body}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+                <div ref={bottomRef} />
+              </div>
+
+              <form
+                onSubmit={handleSubmit}
+                className="p-2.5 sm:p-4 bg-white border-t border-gray-100 flex items-center gap-2 sm:gap-3 w-full max-w-full shrink-0"
+              >
+                <input
+                  type="text"
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  placeholder={`Message ${selectedPeer.full_name}...`}
+                  className="min-w-0 flex-1 px-3.5 sm:px-4 py-2.5 rounded-full border border-gray-200 text-sm focus:outline-none focus:border-[#FF184C]"
+                />
+                <button
+                  type="submit"
+                  disabled={sending || !draft.trim()}
+                  className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white disabled:opacity-50 transition cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span className="hidden xs:inline sm:inline">Send</span>
+                </button>
+              </form>
+            </>
+          ) : (
+            <div className="flex-1 flex flex-col items-center justify-center text-gray-400 p-6 text-center">
+              <MessageSquare className="w-8 h-8 mb-2 opacity-40" />
+              <div className="text-sm font-medium">Select a conversation</div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

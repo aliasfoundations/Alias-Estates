@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import ScrollArchSection from './components/ScrollArchSection';
@@ -13,7 +13,7 @@ import FaqSection from './components/FaqSection';
 import ConnectSection from './components/ConnectSection';
 import CtaFooterSection from './components/CtaFooterSection';
 import AuditModal from './components/AuditModal';
-import BoardPage from './components/BoardPage';
+const BoardPage = lazy(() => import('./components/BoardPage'));
 
 const resolveViewFromLocation = () => {
   if (typeof window === 'undefined') return 'landing';
@@ -47,7 +47,11 @@ export default function App() {
   };
 
   if (currentView === 'board') {
-    return <BoardPage />;
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#fafafa] flex items-center justify-center text-sm text-neutral-500">Loading Strategy Board...</div>}>
+        <BoardPage />
+      </Suspense>
+    );
   }
 
   return (

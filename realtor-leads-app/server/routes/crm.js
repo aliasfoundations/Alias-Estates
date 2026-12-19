@@ -212,6 +212,186 @@ router.post('/messages/mark-read', (req, res) => {
 });
 
 // ==========================================
+// INSTAGRAM-STYLE 1:1 DIRECT MESSAGES (DM)
+// ==========================================
+
+function parseDmTag(body = '') {
+  const match = String(body).match(/^\[\[to:([^\]]+)\]\]\s*/);
+  if (!match) return { recipientId: null, text: String(body) };
+  return { recipientId: match[1], text: String(body).slice(match[0].length) };
+}
+
+function getPrimaryAdminId() {
+  const bruce = db.prepare("SELECT id FROM realtors WHERE role = 'ADMIN' AND LOWER(full_name) = 'bruce' AND is_active = 1").get();
+  if (bruce) return bruce.id;
+  const first = db.prepare("SELECT id FROM realtors WHERE role = 'ADMIN' AND is_active = 1 ORDER BY created_at ASC").get();
+  return first?.id || null;
+}
+
+function getDmThreadRows(me, peer) {
+  if (me.role === 'ADMIN' && peer.role === 'ADMIN') {
+    return db
+      .prepare(
+        `SELECT * FROM crm_messages
+         WHERE sender_role = 'ADMIN_DM'
+           AND ((client_id = ? AND sender_name = ?) OR (client_id = ? AND sender_name = ?))
+         ORDER BY created_at ASC`
+      )
+      .all(peer.id, me.full_name, me.id, peer.full_name)
+      .map((m) => ({
+        ...m,
+        isMine: m.sender_name === me.full_name,
+        isUnread: m.client_id === me.id && m.sender_name === peer.full_name && !m.is_read,
+      }));
+  }
+
+  const clientRow = me.role === 'ADMIN' ? peer : me;
+  const adminRow = me.role === 'ADMIN' ? me : peer;
+  const primaryAdminId = getPrimaryAdminId();
+  const isPrimaryAdmin = adminRow.id === primaryAdminId;
+
+  const all = db
+    .prepare("SELECT * FROM crm_messages WHERE client_id = ? AND sender_role IN ('ADMIN', 'CLIENT') ORDER BY created_at ASC")
+    .all(clientRow.id);
+
+  return all
+    .filter((m) => {
+      if (m.sender_role === 'ADMIN') {
+        if (m.sender_name === adminRow.full_name) return true;
+        if (isPrimaryAdmin && m.sender_name === 'ALIAS Estates Team') return true;
+        return false;
+      }
+      const { recipientId } = parseDmTag(m.body);
+      if (recipientId) return recipientId === adminRow.id;
+      return isPrimaryAdmin;
+    })
+    .map((m) => {
+      const { text } = parseDmTag(m.body);
+      const isMine = me.role === 'ADMIN' ? m.sender_role === 'ADMIN' : m.sender_role === 'CLIENT';
+      return {
+        ...m,
+        body: text,
+        isMine,
+        isUnread: !isMine && !m.is_read,
+      };
+    });
+}
+
+router.get('/dm/contacts', (req, res) => {
+  const me = req.realtor;
+  let contacts = [];
+  if (me.role === 'ADMIN') {
+    const otherAdmins = db
+      .prepare("SELECT id, full_name, email, role, city_market FROM realtors WHERE role = 'ADMIN' AND id != ? AND is_active = 1 ORDER BY full_name ASC")
+      .all(me.id);
+    const clients = db
+      .prepare("SELECT id, full_name, email, role, city_market FROM realtors WHERE role = 'REALTOR' AND is_active = 1 ORDER BY created_at DESC")
+      .all();
+    contacts = [...otherAdmins, ...clients];
+  } else {
+    contacts = db
+      .prepare("SELECT id, full_name, email, role, city_market FROM realtors WHERE role = 'ADMIN' AND is_active = 1 ORDER BY full_name ASC")
+      .all();
+  }
+
+  const enriched = contacts.map((peer) => {
+    const msgs = getDmThreadRows(me, peer);
+    const last = msgs[msgs.length - 1] || null;
+    const unreadCount = msgs.filter((m) => m.isUnread).length;
+    return {
+      id: peer.id,
+      full_name: peer.full_name,
+      email: peer.email,
+      role: peer.role,
+      city_market: peer.city_market,
+      lastMessage: last ? last.body : '',
+      lastMessageAt: last ? last.created_at : null,
+      unreadCount,
+    };
+  });
+
+  return res.json({ contacts: enriched });
+});
+
+router.get('/dm/:peerId/messages', (req, res) => {
+  const me = req.realtor;
+  const peer = db.prepare('SELECT * FROM realtors WHERE id = ? AND is_active = 1').get(req.params.peerId);
+  if (!peer) return res.status(404).json({ error: 'Contact not found.' });
+  if (me.role !== 'ADMIN' && peer.role !== 'ADMIN') {
+    return res.status(403).json({ error: 'Clients can only message ALIAS Admins (Bruce & Deja).' });
+  }
+
+  const messages = getDmThreadRows(me, peer);
+
+  // Mark unread messages in this thread as read
+  if (me.role === 'ADMIN' && peer.role === 'ADMIN') {
+    db.prepare("UPDATE crm_messages SET is_read = 1 WHERE sender_role = 'ADMIN_DM' AND client_id = ? AND sender_name = ?").run(
+      me.id,
+      peer.full_name
+    );
+  } else {
+    const unreadIds = messages.filter((m) => m.isUnread).map((m) => m.id);
+    if (unreadIds.length > 0) {
+      const stmt = db.prepare('UPDATE crm_messages SET is_read = 1 WHERE id = ?');
+      for (const mid of unreadIds) {
+        stmt.run(mid);
+        const row = db.prepare('SELECT * FROM crm_messages WHERE id = ?').get(mid);
+        if (row) syncRowToSupabase('crm_messages', row);
+      }
+    }
+  }
+
+  return res.json({
+    peer: sanitizeRealtor(peer),
+    messages,
+  });
+});
+
+router.post('/dm/:peerId/messages', (req, res) => {
+  const me = req.realtor;
+  const peer = db.prepare('SELECT * FROM realtors WHERE id = ? AND is_active = 1').get(req.params.peerId);
+  if (!peer) return res.status(404).json({ error: 'Contact not found.' });
+  if (me.role !== 'ADMIN' && peer.role !== 'ADMIN') {
+    return res.status(403).json({ error: 'Clients can only message ALIAS Admins (Bruce & Deja).' });
+  }
+
+  const { body } = req.body || {};
+  const text = String(body || '').trim();
+  if (!text) return res.status(400).json({ error: 'Message text is required.' });
+
+  const id = crypto.randomUUID();
+  let clientId = peer.id;
+  let senderRole = 'ADMIN';
+  let storedBody = text;
+
+  if (me.role === 'ADMIN' && peer.role === 'ADMIN') {
+    clientId = peer.id;
+    senderRole = 'ADMIN_DM';
+    storedBody = text;
+  } else if (me.role === 'ADMIN') {
+    clientId = peer.id;
+    senderRole = 'ADMIN';
+    storedBody = text;
+  } else {
+    clientId = me.id;
+    senderRole = 'CLIENT';
+    storedBody = `[[to:${peer.id}]] ${text}`;
+  }
+
+  db.prepare(`
+    INSERT INTO crm_messages (id, client_id, sender_role, sender_name, body, is_read)
+    VALUES (?, ?, ?, ?, ?, 0)
+  `).run(id, clientId, senderRole, me.full_name, storedBody);
+
+  const inserted = db.prepare('SELECT * FROM crm_messages WHERE id = ?').get(id);
+  syncRowToSupabase('crm_messages', inserted);
+
+  const cleanMessage = { ...inserted, body: text, isMine: true };
+  emitUpdate(clientId, 'new_message', { senderRole, message: cleanMessage });
+  return res.status(201).json({ message: cleanMessage });
+});
+
+// ==========================================
 // ADMIN ENDPOINTS (ALIAS TEAM)
 // ==========================================
 

@@ -110,7 +110,7 @@ export default function Hero({ onOpenAudit }) {
             Let's Build Together
           </button>
           <div className="text-[14px] leading-[1.4] text-neutral-400 flex flex-wrap justify-center items-center gap-1.5 sm:gap-2">
-            <span>Done-for-you content</span>
+            <span>Free business audit when you book a call</span>
             <span>•</span>
             <span>Custom CRM &amp; systems</span>
             <span>•</span>

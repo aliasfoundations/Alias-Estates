@@ -23,6 +23,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/apiClient';
 import { playNotificationChime } from '../../lib/notificationSound';
+import InboxPage from '../Crm/InboxPage';
 
 const TABS = [
   { key: 'info', label: 'Client Info & Socials', icon: Users },
@@ -40,6 +41,7 @@ export default function AdminDashboard() {
   const [boards, setBoards] = useState([]);
   const [adminView, setAdminView] = useState('dashboard'); // 'dashboard' | 'clients' | 'boards' | 'inbox' | 'client'
   const [inboxClientId, setInboxClientId] = useState(null);
+  const [dmRefreshKey, setDmRefreshKey] = useState(0);
   const [inboxBundle, setInboxBundle] = useState(null);
   const [inboxDraft, setInboxDraft] = useState('');
   const [adminMessageToast, setAdminMessageToast] = useState(null);
@@ -140,14 +142,20 @@ export default function AdminDashboard() {
       try {
         const evt = JSON.parse(ev.data);
         if (evt.type === 'connected') return;
-        if (evt.type === 'new_message' && evt.senderRole === 'CLIENT' && evt.message) {
-          playNotificationChime();
-          setAdminMessageToast({
-            clientId: evt.clientId,
-            sender: evt.message.sender_name || 'Client',
-            body: evt.message.body,
-          });
-          setTimeout(() => setAdminMessageToast(null), 6000);
+        if (evt.type === 'new_message' && evt.message) {
+          const isIncomingClient = evt.senderRole === 'CLIENT';
+          const isIncomingAdminDm =
+            evt.senderRole === 'ADMIN_DM' && evt.message.sender_name !== realtor?.full_name;
+          if (isIncomingClient || isIncomingAdminDm) {
+            playNotificationChime();
+            setAdminMessageToast({
+              clientId: evt.clientId,
+              sender: evt.message.sender_name || 'Message',
+              body: evt.message.body,
+            });
+            setTimeout(() => setAdminMessageToast(null), 6000);
+          }
+          setDmRefreshKey((k) => k + 1);
         }
         loadClients();
         if (selectedId && (!evt.clientId || evt.clientId === selectedId)) {
@@ -404,146 +412,11 @@ export default function AdminDashboard() {
         )}
 
         {!selectedId && adminView === 'inbox' ? (
-          <div className="space-y-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
-                Admin <span className="font-playfair-accent">Inbox</span>
-              </h1>
-              <p className="mt-1 text-sm text-gray-500">
-                Direct 2-way messaging across all your private client CRM accounts.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              {/* Client Threads List */}
-              <div className="bg-white border border-[#E5E7EB] rounded-2xl p-3 space-y-1.5 max-h-[540px] overflow-y-auto">
-                {clients.map((c) => {
-                  const active = (inboxClientId || clients[0]?.id) === c.id;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={async () => {
-                        setInboxClientId(c.id);
-                        const res = await api.admin.getClient(c.id);
-                        setInboxBundle(res);
-                        loadClients();
-                      }}
-                      className={`w-full text-left p-3 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 ${
-                        active
-                          ? 'bg-[#FF184C] text-white border-[#FF184C]'
-                          : 'bg-white border-gray-100 hover:border-gray-300 text-gray-900'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <div className="text-sm font-bold truncate">{c.full_name}</div>
-                        <div
-                          className={`text-xs truncate ${
-                            active ? 'text-white/80' : 'text-gray-500'
-                          }`}
-                        >
-                          {c.city_market || c.email}
-                        </div>
-                      </div>
-                      {c.unreadCount > 0 && (
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                            active ? 'bg-white text-[#FF184C]' : 'bg-[#FF184C] text-white'
-                          }`}
-                        >
-                          {c.unreadCount}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Active Conversation */}
-              <div className="lg:col-span-2 bg-white border border-[#E5E7EB] rounded-3xl overflow-hidden flex flex-col h-[540px]">
-                {(() => {
-                  const targetId = inboxClientId || clients[0]?.id;
-                  const targetClient = clients.find((c) => c.id === targetId);
-                  const activeMsgs =
-                    inboxBundle?.client?.id === targetId ? inboxBundle.messages || [] : null;
-
-                  if (targetId && activeMsgs === null) {
-                    api.admin.getClient(targetId).then((res) => {
-                      setInboxClientId(targetId);
-                      setInboxBundle(res);
-                    });
-                  }
-
-                  return (
-                    <>
-                      <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-                        <div>
-                          <div className="text-sm font-bold text-gray-900">
-                            {targetClient?.full_name || 'Select a client'}
-                          </div>
-                          <div className="text-xs text-gray-500">
-                            {targetClient?.email || ''}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-[#FAFAFA]">
-                        {(activeMsgs || []).map((msg) => {
-                          const isAdmin = msg.sender_role === 'ADMIN';
-                          return (
-                            <div
-                              key={msg.id}
-                              className={`flex flex-col ${isAdmin ? 'items-end' : 'items-start'}`}
-                            >
-                              <div className="text-[11px] font-medium text-gray-400 mb-1 px-1">
-                                {isAdmin ? 'ALIAS Admin' : targetClient?.full_name}
-                              </div>
-                              <div
-                                className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
-                                  isAdmin
-                                    ? 'bg-[#FF184C] text-white rounded-br-sm'
-                                    : 'bg-white border border-gray-200 text-gray-800 rounded-bl-sm'
-                                }`}
-                              >
-                                {msg.body}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      <form
-                        onSubmit={async (e) => {
-                          e.preventDefault();
-                          if (!targetId || !inboxDraft.trim()) return;
-                          await api.admin.sendMessage(targetId, inboxDraft.trim());
-                          setInboxDraft('');
-                          const res = await api.admin.getClient(targetId);
-                          setInboxBundle(res);
-                        }}
-                        className="p-4 bg-white border-t border-gray-100 flex items-center gap-3"
-                      >
-                        <input
-                          type="text"
-                          value={inboxDraft}
-                          onChange={(e) => setInboxDraft(e.target.value)}
-                          placeholder={`Reply to ${targetClient?.full_name || 'client'}...`}
-                          className="flex-1 px-4 py-2.5 rounded-full border border-gray-200 text-sm focus:outline-none focus:border-[#FF184C]"
-                        />
-                        <button
-                          type="submit"
-                          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-semibold bg-[#FF184C] text-white hover:bg-[#E01442] cursor-pointer"
-                        >
-                          <Send className="w-3.5 h-3.5" />
-                          Send
-                        </button>
-                      </form>
-                    </>
-                  );
-                })()}
-              </div>
-            </div>
-          </div>
+          <InboxPage
+            mode="admin"
+            initialPeerId={inboxClientId}
+            refreshKey={dmRefreshKey}
+          />
         ) : !selectedId && adminView === 'clients' ? (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -1251,21 +1124,21 @@ export default function AdminDashboard() {
                 </div>
                 <form
                   onSubmit={handleSendMessage}
-                  className="p-4 bg-white border-t border-gray-100 flex items-center gap-3"
+                  className="p-2.5 sm:p-4 bg-white border-t border-gray-100 flex items-center gap-2 sm:gap-3 w-full max-w-full"
                 >
                   <input
                     type="text"
                     value={msgDraft}
                     onChange={(e) => setMsgDraft(e.target.value)}
                     placeholder={`Message ${bundle.client.full_name}...`}
-                    className="flex-1 px-4 py-2.5 rounded-full border border-gray-200 text-sm focus:outline-none focus:border-[#FF184C]"
+                    className="min-w-0 flex-1 px-3.5 sm:px-4 py-2.5 rounded-full border border-gray-200 text-sm focus:outline-none focus:border-[#FF184C]"
                   />
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-semibold bg-[#FF184C] text-white hover:bg-[#E01442] cursor-pointer"
+                    className="shrink-0 inline-flex items-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-full text-xs font-semibold bg-[#FF184C] text-white hover:bg-[#E01442] cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
-                    Send
+                    <span className="hidden xs:inline sm:inline">Send</span>
                   </button>
                 </form>
               </div>

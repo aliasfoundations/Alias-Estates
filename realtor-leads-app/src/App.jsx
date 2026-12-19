@@ -196,9 +196,8 @@ function ProtectedClientApp() {
             path="inbox"
             element={
               <InboxPage
-                messages={messages}
-                onSendMessage={handleSendMessage}
-                onMarkRead={handleMarkMessagesRead}
+                mode="client"
+                refreshKey={messages.length}
               />
             }
           />

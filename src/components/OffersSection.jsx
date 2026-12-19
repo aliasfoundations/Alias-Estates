@@ -89,7 +89,7 @@ export default function OffersSection({ onOpenAudit }) {
           </h2>
 
           <p className="text-[16px] md:text-[16px] lg:text-[18px] text-neutral-600 leading-[1.6] font-normal max-w-2xl mx-auto">
-            Done-for-you content creation, editing, and publishing built specifically for busy agents and brokerages.
+            Book a call with us for a free audit of your business — plus custom brand systems, content, and publishing built for busy agents and brokerages.
           </p>
         </div>
 

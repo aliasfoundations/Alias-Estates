@@ -1,6 +1,11 @@
 const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '');
 const TOKEN_KEY = 'alias_auth_token';
 
+// Pre-warm Render backend immediately on app load to reduce cold-start delay
+if (API_BASE && typeof window !== 'undefined') {
+  fetch(`${API_BASE}/api/health`).catch(() => {});
+}
+
 export function getAuthToken() {
   try {
     return localStorage.getItem(TOKEN_KEY) || '';
@@ -149,5 +154,14 @@ export const api = {
       }),
     listBoards: () => request('/api/crm/admin/boards'),
     deleteBoard: (id) => request(`/api/crm/admin/boards/${id}`, { method: 'DELETE' }),
+  },
+  dm: {
+    contacts: () => request('/api/crm/dm/contacts'),
+    getMessages: (peerId) => request(`/api/crm/dm/${peerId}/messages`),
+    sendMessage: (peerId, body) =>
+      request(`/api/crm/dm/${peerId}/messages`, {
+        method: 'POST',
+        body: JSON.stringify({ body }),
+      }),
   },
 };
