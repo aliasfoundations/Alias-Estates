@@ -97,20 +97,20 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
   );
 
   return (
-    <div className="space-y-3 sm:space-y-4 max-w-5xl">
-      <div className={mobileShowChat ? 'hidden lg:block' : 'block'}>
+    <div className="fixed inset-x-3 top-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+4.25rem)] bottom-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+4.25rem)] flex flex-col gap-2.5 lg:static lg:inset-auto lg:block lg:space-y-4 max-w-5xl z-10">
+      <div className={`${mobileShowChat ? 'hidden lg:block' : 'block'} shrink-0`}>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
           {mode === 'admin' ? 'Admin ' : 'Message '}
           <span className="font-playfair-accent">Inbox</span>
         </h1>
-        <p className="mt-1 text-xs sm:text-sm text-gray-500">
+        <p className="mt-0.5 text-xs sm:text-sm text-gray-500">
           {mode === 'admin'
             ? 'Direct messages with clients and team admins.'
             : 'Choose Bruce or Deja to message directly.'}
         </p>
       </div>
 
-      <div className="bg-white border border-[#E5E7EB] rounded-2xl sm:rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-3 h-[calc(100dvh-10.25rem)] sm:h-[580px] min-h-[420px]">
+      <div className="bg-white border border-[#E5E7EB] rounded-2xl sm:rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-3 flex-1 min-h-0 lg:h-[580px]">
         {/* Left: Instagram-style Conversation List */}
         <div
           className={`border-r border-gray-100 flex flex-col min-h-0 ${
