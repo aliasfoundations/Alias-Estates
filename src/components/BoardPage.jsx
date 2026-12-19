@@ -800,6 +800,7 @@ export default function BoardPage() {
       origY: item.y,
       origW: item.w || 200,
       origH: item.h || 200,
+      origFontSize: item.fontSize || 24,
     };
   };
 
@@ -817,7 +818,19 @@ export default function BoardPage() {
       setItems((prev) =>
         prev.map((it) => {
           if (it.id !== drag.id) return it;
+          if (drag.mode === 'resize-x') {
+            return {
+              ...it,
+              w: Math.max(40, drag.origW + dx),
+            };
+          }
           if (drag.mode === 'resize') {
+            if (it.kind === 'text') {
+              const nextW = Math.max(40, drag.origW + dx);
+              const scale = nextW / Math.max(40, drag.origW);
+              const nextFont = Math.max(10, Math.min(200, Math.round((drag.origFontSize || 24) * scale)));
+              return { ...it, w: nextW, fontSize: nextFont };
+            }
             if (it.kind === 'image' && drag.origH) {
               const ratio = drag.origW / drag.origH;
               const nextW = Math.max(40, drag.origW + dx);
@@ -1765,9 +1778,18 @@ export default function BoardPage() {
                   </div>
                 ))}
 
-              {isSelected && (it.kind === 'image' || it.kind === 'sticky' || it.kind === 'shape') && (
+              {isSelected && it.kind === 'text' && (
+                <div
+                  onPointerDown={(e) => startItemDrag(e, it, 'resize-x')}
+                  title="Extend / shrink text width"
+                  className="absolute -right-1.5 top-1/2 -translate-y-1/2 w-2.5 h-5 rounded-full bg-white border-2 border-[#FF184C] cursor-ew-resize shadow-xs"
+                />
+              )}
+
+              {isSelected && (it.kind === 'image' || it.kind === 'sticky' || it.kind === 'shape' || it.kind === 'text') && (
                 <div
                   onPointerDown={(e) => startItemDrag(e, it, 'resize')}
+                  title={it.kind === 'text' ? 'Scale text size' : 'Resize'}
                   className="absolute -right-1.5 -bottom-1.5 w-3.5 h-3.5 rounded-full bg-[#FF184C] border-2 border-white cursor-nwse-resize"
                 />
               )}
