@@ -2,7 +2,7 @@ import React from 'react';
 import { Calendar, Clock, Video, Sparkles, ExternalLink } from 'lucide-react';
 
 // Replace with your live Calendly scheduling link anytime
-export const CALENDLY_URL = 'https://calendly.com/alias-estates/15min';
+export const CALENDLY_URL = 'https://calendly.com/bruce-aliasfoundations/30min';
 
 export default function CalendlySection() {
   return (
