@@ -270,7 +270,7 @@ export default function AdminDashboard() {
 
   const SidebarContent = (
     <div className="flex flex-col h-full bg-white border-r border-[#E5E7EB]">
-      <div className="px-5 pb-3.5 pt-[max(0.75rem,env(safe-area-inset-top,0.75rem))] lg:pt-5 border-b border-gray-100 flex items-center justify-between">
+      <div className="px-5 pb-4 pt-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+0.75rem)] lg:pt-5 border-b border-gray-100 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <img src="/crm/assets/alias-logo.png" alt="ALIAS Estates" className="h-7 object-contain" />
           <span className="font-kyrilla text-base text-gray-800">Vantage</span>

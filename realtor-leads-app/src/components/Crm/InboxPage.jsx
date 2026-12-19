@@ -73,6 +73,7 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
   const handleSelectContact = (peerId) => {
     setSelectedId(peerId);
     setMobileShowChat(true);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const handleSubmit = async (e) => {
@@ -96,7 +97,7 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
   );
 
   return (
-    <div className="space-y-3 sm:space-y-4 max-w-5xl pb-4">
+    <div className="space-y-3 sm:space-y-4 max-w-5xl">
       <div className={mobileShowChat ? 'hidden lg:block' : 'block'}>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
           {mode === 'admin' ? 'Admin ' : 'Message '}
@@ -109,7 +110,7 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
         </p>
       </div>
 
-      <div className="bg-white border border-[#E5E7EB] rounded-2xl sm:rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-3 h-[calc(100dvh-13.5rem)] sm:h-[580px] min-h-[420px]">
+      <div className="bg-white border border-[#E5E7EB] rounded-2xl sm:rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-3 h-[calc(100dvh-10.25rem)] sm:h-[580px] min-h-[420px]">
         {/* Left: Instagram-style Conversation List */}
         <div
           className={`border-r border-gray-100 flex flex-col min-h-0 ${

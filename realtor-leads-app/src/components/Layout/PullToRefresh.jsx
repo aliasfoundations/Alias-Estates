@@ -27,8 +27,8 @@ export default function PullToRefresh({ onRefresh, children }) {
       indicatorRef.current.style.transition = animate
         ? 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease'
         : 'none';
-      indicatorRef.current.style.opacity = y > 4 ? String(Math.min(1, progress * 1.15)) : '0';
-      indicatorRef.current.style.transform = `translate3d(-50%, ${Math.max(-16, y - 36)}px, 0) scale(${0.65 + progress * 0.35})`;
+      indicatorRef.current.style.opacity = y > 8 ? String(Math.min(1, progress * 1.15)) : '0';
+      indicatorRef.current.style.transform = `translate3d(-50%, ${Math.max(4, y + 10)}px, 0) scale(${0.7 + progress * 0.3})`;
     }
     if (iconRef.current && !refreshingRef.current) {
       iconRef.current.style.transform = `rotate(${Math.round(y * 4)}deg)`;
@@ -117,10 +117,10 @@ export default function PullToRefresh({ onRefresh, children }) {
         ref={indicatorRef}
         style={{
           opacity: 0,
-          transform: 'translate3d(-50%, -16px, 0) scale(0.65)',
+          transform: 'translate3d(-50%, 4px, 0) scale(0.7)',
           willChange: 'transform, opacity',
         }}
-        className="pointer-events-none fixed left-1/2 top-[max(0.75rem,env(safe-area-inset-top,0.75rem))] z-40"
+        className="pointer-events-none fixed left-1/2 top-[max(0.75rem,env(safe-area-inset-top,0.75rem))] z-20"
       >
         <div className="w-9 h-9 rounded-full bg-white/95 backdrop-blur-md border border-gray-200/90 shadow-md flex items-center justify-center">
           <span ref={iconRef} className="inline-flex">
