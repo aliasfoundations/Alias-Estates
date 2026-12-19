@@ -104,7 +104,7 @@ export default function Hero({ onOpenAudit }) {
         {/* CTA Button */}
         <div className="flex flex-col items-center gap-3 mb-10 sm:mb-16">
           <button
-            onClick={() => onOpenAudit('hero')}
+            onClick={() => document.getElementById('calendly')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
             className="px-7 sm:px-8 py-3 sm:py-3.5 rounded-full bg-[#FF184C] hover:bg-[#E01442] text-white font-bold text-[16px] lg:text-[18px] leading-[1.4] shadow-lg shadow-[#FF184C]/25 hover:shadow-xl hover:shadow-[#FF184C]/35 transition-all cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
           >
             Let's Build Together

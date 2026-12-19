@@ -230,7 +230,7 @@ export default function ScrollArchSection({ onOpenAudit }) {
         onClick={() => onOpenAudit('arch')}
         className="inline-flex items-center gap-2 px-7 md:px-8 py-3 md:py-3.5 rounded-full text-[16px] lg:text-[18px] leading-[1.4] font-bold text-white bg-[#FF184C] hover:bg-[#E01442] shadow-lg shadow-[#FF184C]/25 hover:shadow-xl hover:shadow-[#FF184C]/35 transition-all cursor-pointer group"
       >
-        <span>Explore our work</span>
+        <span>Get started</span>
         <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-xs group-hover:translate-x-0.5 transition-transform text-white">
           →
         </span>

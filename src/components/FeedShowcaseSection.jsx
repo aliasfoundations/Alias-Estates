@@ -91,7 +91,7 @@ export default function FeedShowcaseSection({ onOpenAudit }) {
               onClick={() => onOpenAudit('feed-showcase')}
               className="inline-flex items-center gap-1.5 sm:gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full text-[16px] lg:text-[18px] leading-[1.4] font-bold text-white bg-[#FF184C] hover:bg-[#E01442] shadow-md shadow-[#FF184C]/25 hover:shadow-lg hover:shadow-[#FF184C]/35 transition-all cursor-pointer group"
             >
-              <span>Explore our work</span>
+              <span>Connect with Us</span>
               <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-xs group-hover:translate-x-0.5 transition-transform text-white">
                 →
               </span>
