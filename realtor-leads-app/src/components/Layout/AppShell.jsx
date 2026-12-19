@@ -160,7 +160,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
       <div className="flex-1 flex flex-col min-w-0">
         <header
           style={{ top: 'max(0.75rem, env(safe-area-inset-top, 0.75rem))' }}
-          className="sticky mt-2 z-30 mx-3 sm:mx-6 rounded-full bg-white/75 backdrop-blur-xl border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.08)] px-3.5 sm:px-6 py-2 flex items-center justify-between gap-4"
+          className="fixed inset-x-0 lg:sticky lg:inset-x-auto lg:mt-2 z-30 mx-3 sm:mx-6 rounded-full bg-white/75 backdrop-blur-xl border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.08)] px-3.5 sm:px-6 py-2 flex items-center justify-between gap-4"
         >
           <div className="flex items-center gap-3">
             <button
@@ -188,6 +188,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
           </button>
         </header>
 
+        <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.75rem)] lg:hidden shrink-0" />
         <PullToRefresh onRefresh={handleRefresh}>
           <main className="flex-1 px-4 sm:px-8 pt-3 pb-24 lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto">
             <Outlet />
