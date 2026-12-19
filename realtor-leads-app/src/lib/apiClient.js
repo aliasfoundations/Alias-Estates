@@ -1,5 +1,6 @@
 const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '');
 const TOKEN_KEY = 'alias_auth_token';
+const USER_KEY = 'alias_auth_user';
 
 // Pre-warm Render backend immediately on app load to reduce cold-start delay
 if (API_BASE && typeof window !== 'undefined') {
@@ -18,6 +19,24 @@ export function setAuthToken(token) {
   try {
     if (token) localStorage.setItem(TOKEN_KEY, token);
     else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getCachedUser() {
+  try {
+    const raw = localStorage.getItem(USER_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setCachedUser(user) {
+  try {
+    if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+    else localStorage.removeItem(USER_KEY);
   } catch {
     // ignore storage errors
   }
@@ -42,7 +61,9 @@ async function request(path, options = {}) {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
+    const err = new Error(data.error || `Request failed (${res.status})`);
+    err.status = res.status;
+    throw err;
   }
   return data;
 }
@@ -53,11 +74,13 @@ export const api = {
     login: async (payload) => {
       const data = await request('/api/auth/login', { method: 'POST', body: JSON.stringify(payload) });
       if (data.token) setAuthToken(data.token);
+      if (data.realtor) setCachedUser(data.realtor);
       return data;
     },
     register: async (payload) => {
       const data = await request('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) });
       if (data.token) setAuthToken(data.token);
+      if (data.realtor) setCachedUser(data.realtor);
       return data;
     },
     logout: async () => {
@@ -65,6 +88,7 @@ export const api = {
         return await request('/api/auth/logout', { method: 'POST' });
       } finally {
         setAuthToken('');
+        setCachedUser(null);
       }
     },
     updateMe: (payload) => request('/api/auth/me', { method: 'PATCH', body: JSON.stringify(payload) }),

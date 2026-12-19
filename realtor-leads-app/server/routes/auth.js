@@ -86,7 +86,7 @@ router.post('/register', (req, res) => {
 
     const realtor = db.prepare('SELECT * FROM realtors WHERE id = ?').get(id);
     seedClientCrmData(id, realtor.full_name, realtor.city_market || 'Your Market');
-    const token = signToken(id, true);
+    const token = signToken(id, true, normalizedEmail);
     setSessionCookie(res, token, true);
 
     return res.status(201).json({ realtor: sanitizeRealtor(realtor), token });
@@ -123,7 +123,7 @@ router.post('/login', (req, res) => {
     }
 
     loginAttempts.delete(rateKey);
-    const token = signToken(realtor.id, Boolean(rememberMe));
+    const token = signToken(realtor.id, Boolean(rememberMe), realtor.email);
     setSessionCookie(res, token, Boolean(rememberMe));
 
     return res.json({ realtor: sanitizeRealtor(realtor), token });

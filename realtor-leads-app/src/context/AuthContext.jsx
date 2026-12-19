@@ -1,21 +1,31 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { api } from '../lib/apiClient';
+import { api, getAuthToken, getCachedUser, setAuthToken, setCachedUser } from '../lib/apiClient';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [realtor, setRealtor] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const initialUser = getAuthToken() ? getCachedUser() : null;
+  const [realtor, setRealtor] = useState(initialUser);
+  const [loading, setLoading] = useState(!initialUser);
 
   useEffect(() => {
     let active = true;
     api.auth
       .me()
       .then((res) => {
-        if (active) setRealtor(res.realtor);
+        if (active) {
+          setRealtor(res.realtor);
+          setCachedUser(res.realtor);
+        }
       })
-      .catch(() => {
-        if (active) setRealtor(null);
+      .catch((err) => {
+        if (!active) return;
+        // Only log out on explicit 401; keep cached session during Render cold starts / network blips
+        if (err?.status === 401) {
+          setAuthToken('');
+          setCachedUser(null);
+          setRealtor(null);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);

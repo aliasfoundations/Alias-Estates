@@ -3,8 +3,8 @@ import { db } from '../db.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'alias-estates-local-jwt-secret-key-2026';
 
-export function signToken(realtorId, rememberMe = false) {
-  return jwt.sign({ sub: realtorId }, JWT_SECRET, {
+export function signToken(realtorId, rememberMe = false, email = '') {
+  return jwt.sign({ sub: realtorId, email }, JWT_SECRET, {
     expiresIn: rememberMe ? '30d' : '24h',
   });
 }
@@ -32,7 +32,10 @@ export function requireAuth(req, res, next) {
     }
 
     const payload = jwt.verify(token, JWT_SECRET);
-    const realtor = db.prepare('SELECT * FROM realtors WHERE id = ? AND is_active = 1').get(payload.sub);
+    let realtor = db.prepare('SELECT * FROM realtors WHERE id = ? AND is_active = 1').get(payload.sub);
+    if (!realtor && payload.email) {
+      realtor = db.prepare('SELECT * FROM realtors WHERE email = ? AND is_active = 1').get(payload.email);
+    }
 
     if (!realtor) {
       return res.status(401).json({ error: 'Invalid or inactive session' });
