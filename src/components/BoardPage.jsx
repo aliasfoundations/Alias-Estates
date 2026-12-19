@@ -550,13 +550,16 @@ export default function BoardPage() {
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
         e.preventDefault();
         handleRedo();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd' && selectedItemId) {
+        e.preventDefault();
+        duplicateSelectedItem();
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedItemId) {
         deleteSelectedItem();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [editingItemId, selectedItemId, handleUndo, handleRedo, deleteSelectedItem]);
+  }, [editingItemId, isLocked, selectedItemId, handleUndo, handleRedo, deleteSelectedItem, duplicateSelectedItem]);
 
   const renderCanvas = useCallback(() => {
     const canvas = canvasRef.current;
@@ -1680,10 +1683,11 @@ export default function BoardPage() {
                   <button
                     type="button"
                     onClick={duplicateSelectedItem}
-                    title="Duplicate"
-                    className="p-1 rounded-full text-gray-600 hover:bg-gray-100 cursor-pointer"
+                    title="Duplicate (Ctrl+D)"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold text-gray-700 hover:bg-gray-100 cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" />
+                    <span>Duplicate</span>
                   </button>
                   <button
                     type="button"
