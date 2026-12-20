@@ -3,4 +3,4 @@ Allow: /
 Disallow: /crm
 Disallow: /crm-admin
 
-Sitemap: https://brucefx.club/sitemap.xml
+Sitemap: https://aliasestates.site/sitemap.xml
