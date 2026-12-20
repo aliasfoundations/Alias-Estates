@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, a {
+  touch-action: manipulation;
+}
+
 @font-face {
   font-family: 'Helvetica Neue Medium';
   src: url('/fonts/HelveticaNeueMedium.otf') format('opentype'),
@@ -237,15 +245,16 @@ em {
 
 @keyframes driftDots {
   0% {
-    background-position: 0px 0px;
+    transform: translate3d(0px, 0px, 0);
   }
   100% {
-    background-position: -48px -48px;
+    transform: translate3d(-24px, -24px, 0);
   }
 }
 
 .animate-drift-dots {
-  animation: driftDots 6s linear infinite;
+  animation: driftDots 4s linear infinite;
+  will-change: transform;
 }
 
 @keyframes breatheGlow {

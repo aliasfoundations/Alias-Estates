@@ -48,9 +48,9 @@ export default function RevenueSection() {
     <section ref={sectionRef} className="relative py-8 md:py-12 bg-white overflow-hidden">
       <div className="mx-2 sm:mx-4">
         <div className="relative rounded-[28px] md:rounded-[46px] bg-gradient-to-b from-[#14161f] via-[#0b0c10] to-[#060709] text-white py-12 md:py-28 px-4 sm:px-10 md:px-14 overflow-hidden">
-          {/* Animated drifting dot grid */}
+          {/* Animated drifting dot grid (GPU translate3d) */}
           <div
-            className="animate-drift-dots pointer-events-none absolute inset-0 opacity-35"
+            className="animate-drift-dots pointer-events-none absolute -inset-6 opacity-35"
             style={{
               backgroundImage: 'radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px)',
               backgroundSize: '24px 24px',

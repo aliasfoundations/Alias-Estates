@@ -122,16 +122,24 @@ export default function ScrollArchSection({ onOpenAudit }) {
 
   // Scroll contributes a gentle extra spin
   useEffect(() => {
-    const onScroll = () => {
+    let scrollRaf = null;
+    const updateScroll = () => {
+      scrollRaf = null;
       if (!containerRef.current) return;
       const rect = containerRef.current.getBoundingClientRect();
       const vh = window.innerHeight;
       const progress = Math.min(Math.max((vh - rect.top) / (vh + rect.height), 0), 1);
       scrollAngle.current = -(progress - 0.5) * 60;
     };
+    const onScroll = () => {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(updateScroll);
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    updateScroll();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+    };
   }, []);
 
   // Continuous smooth auto-rotation with requestAnimationFrame (only when visible, zero React re-renders)
