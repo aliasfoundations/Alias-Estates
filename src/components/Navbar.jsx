@@ -21,14 +21,14 @@ export default function Navbar({ onOpenAudit }) {
     <>
       <header
         className={`fixed top-0 left-0 right-0 z-50 flex justify-center transition-[padding] duration-200 ${
-          scrolled ? 'pt-3 px-4' : 'pt-3 px-4 md:pt-6 md:px-6'
+          scrolled ? 'pt-3 px-4' : 'pt-5 px-5 md:pt-6 md:px-6'
         }`}
       >
         <div
-          className={`w-full flex items-center justify-between border-0 outline-none ring-0 transition-[max-width,background-color,box-shadow] duration-200 ${
+          className={`w-full flex items-center justify-between border-0 outline-none ring-0 transition-[max-width,background-color,box-shadow,padding,border-radius] duration-200 ${
             scrolled
               ? 'max-w-4xl bg-white/95 backdrop-blur-sm shadow-[0_8px_30px_rgba(0,0,0,0.06)] rounded-full px-5 py-2.5'
-              : 'max-w-7xl bg-white/95 md:bg-transparent shadow-[0_4px_20px_rgba(0,0,0,0.05)] md:shadow-none rounded-full md:rounded-none px-4 py-2 md:px-2 md:py-2'
+              : 'max-w-7xl px-2 py-2'
           }`}
         >
           {/* Brand Logo */}
