@@ -90,12 +90,13 @@ const normalize = (a) => {
 };
 
 export default function ScrollArchSection({ onOpenAudit }) {
-  const [rotation, setRotation] = useState(0);
   const [windowWidth, setWindowWidth] = useState(
     typeof window !== 'undefined' ? window.innerWidth : 1200
   );
 
   const containerRef = useRef(null);
+  const cardRefs = useRef([]);
+  const isInView = useRef(false);
   const autoAngle = useRef(0);
   const scrollAngle = useRef(0);
   const dragAngle = useRef(0);
@@ -133,25 +134,69 @@ export default function ScrollArchSection({ onOpenAudit }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Continuous smooth auto-rotation with requestAnimationFrame
+  // Continuous smooth auto-rotation with requestAnimationFrame (only when visible, zero React re-renders)
   useEffect(() => {
-    let raf;
+    const el = containerRef.current;
+    if (!el) return;
+    let raf = null;
     let last = performance.now();
     const speed = 5; // degrees per second
+    const topOffset = isMobile ? 12 : 20;
+
+    const updateCardTransforms = () => {
+      const rot = autoAngle.current + scrollAngle.current + dragAngle.current;
+      SLOTS.forEach((_, i) => {
+        const node = cardRefs.current[i];
+        if (!node) return;
+        const angle = normalize(i * ANGLE_STEP + rot);
+        const abs = Math.abs(angle);
+        if (abs > visibleLimit) {
+          node.style.display = 'none';
+          return;
+        }
+        node.style.display = '';
+        const opacity = abs > visibleLimit - fadeZone ? (visibleLimit - abs) / fadeZone : 1;
+        const rad = (angle * Math.PI) / 180;
+        const x = radius * Math.sin(rad);
+        const y = topOffset + radius * (1 - Math.cos(rad));
+        node.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${angle}deg)`;
+        node.style.opacity = String(opacity);
+      });
+    };
 
     const tick = (now) => {
+      if (!isInView.current) {
+        raf = null;
+        return;
+      }
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       if (!isDragging.current && !isHovering.current) {
         autoAngle.current -= speed * dt;
       }
-      setRotation(autoAngle.current + scrollAngle.current + dragAngle.current);
+      updateCardTransforms();
       raf = requestAnimationFrame(tick);
     };
 
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, []);
+    updateCardTransforms();
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isInView.current = entry.isIntersecting;
+        if (entry.isIntersecting && !raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+      },
+      { rootMargin: '120px' }
+    );
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [isMobile, radius, visibleLimit, fadeZone]);
 
   // Drag / swipe
   const getX = (e) => (e.touches ? e.touches[0].clientX : e.clientX);
@@ -169,52 +214,44 @@ export default function ScrollArchSection({ onOpenAudit }) {
     isDragging.current = false;
   };
 
-  const renderCards = (topOffset) =>
-    SLOTS.map((card, i) => {
-      const angle = normalize(i * ANGLE_STEP + rotation);
-      const abs = Math.abs(angle);
-      if (abs > visibleLimit) return null;
-
-      const opacity = abs > visibleLimit - fadeZone ? (visibleLimit - abs) / fadeZone : 1;
-      const rad = (angle * Math.PI) / 180;
-      const x = radius * Math.sin(rad);
-      const y = topOffset + radius * (1 - Math.cos(rad));
-
-      return (
-        <div
-          key={card.key}
-          style={{
-            width: `${cardWidth}px`,
-            height: `${cardHeight}px`,
-            marginLeft: `${-cardWidth / 2}px`,
-            transform: `translate3d(${x}px, ${y}px, 0) rotate(${angle}deg)`,
-            opacity,
-            willChange: 'transform, opacity'
-          }}
-          className="absolute left-1/2 top-0 rounded-2xl md:rounded-3xl overflow-hidden shadow-[0_12px_32px_rgba(0,0,0,0.12)] bg-white"
-        >
-          <img
-            src={card.image}
-            alt={card.title}
-            draggable={false}
-            className="w-full h-full object-cover pointer-events-none"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/5" />
-          <div className="absolute top-2 left-2 md:top-3 md:left-3">
-            <span
-              className={`px-2 py-0.5 rounded-full text-[8px] md:text-[9px] font-bold tracking-wider uppercase backdrop-blur-md ${card.badgeStyle}`}
-            >
-              {card.tag}
-            </span>
-          </div>
-          <div className="absolute bottom-2.5 inset-x-2.5 md:bottom-3.5 md:inset-x-3.5 text-left text-white">
-            <div className="text-[11px] md:text-[13px] font-extrabold leading-tight tracking-tight drop-shadow-md">
-              {card.title}
-            </div>
+  const renderCards = () =>
+    SLOTS.map((card, i) => (
+      <div
+        key={card.key}
+        ref={(el) => {
+          cardRefs.current[i] = el;
+        }}
+        style={{
+          width: `${cardWidth}px`,
+          height: `${cardHeight}px`,
+          marginLeft: `${-cardWidth / 2}px`,
+          willChange: 'transform, opacity',
+        }}
+        className="absolute left-1/2 top-0 rounded-2xl md:rounded-3xl overflow-hidden shadow-[0_12px_32px_rgba(0,0,0,0.12)] bg-white"
+      >
+        <img
+          src={card.image}
+          alt={card.title}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="w-full h-full object-cover pointer-events-none"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/5" />
+        <div className="absolute top-2 left-2 md:top-3 md:left-3">
+          <span
+            className={`px-2 py-0.5 rounded-full text-[8px] md:text-[9px] font-bold tracking-wider uppercase md:backdrop-blur-md ${card.badgeStyle}`}
+          >
+            {card.tag}
+          </span>
+        </div>
+        <div className="absolute bottom-2.5 inset-x-2.5 md:bottom-3.5 md:inset-x-3.5 text-left text-white">
+          <div className="text-[11px] md:text-[13px] font-extrabold leading-tight tracking-tight drop-shadow-md">
+            {card.title}
           </div>
         </div>
-      );
-    });
+      </div>
+    ));
 
   const headline = (
     <>
@@ -244,7 +281,7 @@ export default function ScrollArchSection({ onOpenAudit }) {
       ref={containerRef}
       className="relative pt-10 pb-12 md:pt-20 md:pb-28 overflow-x-clip flex flex-col items-center select-none bg-white"
     >
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] md:w-[850px] h-[340px] md:h-[850px] bg-gradient-to-tr from-lime-100/15 via-emerald-50/15 to-neutral-100/20 rounded-full blur-3xl -z-10 pointer-events-none" />
+      <div className="hidden md:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[850px] h-[850px] bg-gradient-to-tr from-lime-100/15 via-emerald-50/15 to-neutral-100/20 rounded-full blur-3xl -z-10 pointer-events-none" />
 
       {!isMobile ? (
         <div
@@ -258,7 +295,7 @@ export default function ScrollArchSection({ onOpenAudit }) {
           }}
           onMouseEnter={() => (isHovering.current = true)}
         >
-          {renderCards(20)}
+          {renderCards()}
           <div className="absolute left-1/2 -translate-x-1/2 top-[290px] z-30 text-center w-full max-w-md px-4">
             {headline}
           </div>
@@ -271,7 +308,7 @@ export default function ScrollArchSection({ onOpenAudit }) {
             onTouchMove={onMove}
             onTouchEnd={onUp}
           >
-            {renderCards(12)}
+            {renderCards()}
           </div>
           <div className="relative z-30 text-center max-w-sm px-4 mt-3">{headline}</div>
         </div>

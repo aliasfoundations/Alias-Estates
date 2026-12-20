@@ -10,8 +10,8 @@ export default function CalendlySection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="rounded-[28px] md:rounded-[34px] bg-[#0e1017] text-white p-6 sm:p-12 md:p-16 lg:p-20 shadow-[0_14px_40px_rgba(0,0,0,0.1)] relative overflow-hidden md:min-h-[420px] flex items-center">
           {/* Subtle brand glow */}
-          <div className="absolute -top-28 -right-28 w-96 h-96 rounded-full bg-[#FF184C]/25 blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-28 -left-28 w-80 h-80 rounded-full bg-rose-500/15 blur-3xl pointer-events-none" />
+          <div className="hidden md:block absolute -top-28 -right-28 w-96 h-96 rounded-full bg-[#FF184C]/25 blur-3xl pointer-events-none" />
+          <div className="hidden md:block absolute -bottom-28 -left-28 w-80 h-80 rounded-full bg-rose-500/15 blur-3xl pointer-events-none" />
 
           <div className="relative z-10 w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center text-left">
             {/* Left Copy */}
