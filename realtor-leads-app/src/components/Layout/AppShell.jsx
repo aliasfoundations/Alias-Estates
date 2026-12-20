@@ -160,7 +160,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
       <div className="flex-1 flex flex-col min-w-0">
         <header
           style={{ top: 'max(0.75rem, env(safe-area-inset-top, 0.75rem))' }}
-          className="fixed inset-x-0 lg:sticky lg:inset-x-auto lg:mt-2 z-30 mx-3 sm:mx-6 rounded-full bg-white/75 backdrop-blur-xl border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.08)] px-3.5 sm:px-6 py-2 flex items-center justify-between gap-4"
+          className="fixed inset-x-0 lg:sticky lg:inset-x-auto lg:mt-2 z-30 mx-3 sm:mx-6 rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.08)] px-3.5 sm:px-6 py-2 flex items-center justify-between gap-4"
         >
           <div className="flex items-center gap-3">
             <button
@@ -196,7 +196,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
         </PullToRefresh>
 
         {/* Mobile Floating Glassmorphism Navigation Bar */}
-        <nav className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full bg-white/75 backdrop-blur-xl border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.10)] px-1.5 py-1.5 grid grid-cols-6 gap-0.5">
+        <nav className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.10)] px-1.5 py-1.5 grid grid-cols-6 gap-0.5">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (

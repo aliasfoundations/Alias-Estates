@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { MessageSquare, X } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { api } from './lib/apiClient';
+import { api, createCrmEventSource } from './lib/apiClient';
 import { playNotificationChime } from './lib/notificationSound';
 import LoginPage from './components/Auth/LoginPage';
 import ForgotPasswordPage from './components/Auth/ForgotPasswordPage';
@@ -43,10 +43,10 @@ function ProtectedClientApp() {
     }
   }, [realtor, fetchOverview]);
 
-  // Real-time SSE sync + 10s fallback so client portal updates automatically without refresh
+  // Real-time SSE sync + 30s visibility-aware fallback
   useEffect(() => {
     if (!realtor || realtor.role === 'ADMIN') return;
-    const es = new EventSource('/api/crm/stream', { withCredentials: true });
+    const es = createCrmEventSource();
     es.onmessage = (ev) => {
       try {
         const evt = JSON.parse(ev.data);
@@ -62,7 +62,9 @@ function ProtectedClientApp() {
         }
       } catch {}
     };
-    const fallback = setInterval(fetchOverview, 10000);
+    const fallback = setInterval(() => {
+      if (document.visibilityState === 'visible') fetchOverview();
+    }, 30000);
     return () => {
       es.close();
       clearInterval(fallback);

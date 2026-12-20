@@ -42,6 +42,12 @@ export function setCachedUser(user) {
   }
 }
 
+export function createCrmEventSource() {
+  const token = getAuthToken();
+  const qs = token ? `?token=${encodeURIComponent(token)}` : '';
+  return new EventSource(`${API_BASE}/api/crm/stream${qs}`, { withCredentials: true });
+}
+
 async function request(path, options = {}) {
   const token = getAuthToken();
   const res = await fetch(`${API_BASE}${path}`, {

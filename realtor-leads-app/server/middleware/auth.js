@@ -25,7 +25,8 @@ export function requireAuth(req, res, next) {
     const cookieToken = req.cookies?.alias_token;
     const authHeader = req.headers.authorization;
     const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
-    const token = cookieToken || bearerToken;
+    const queryToken = typeof req.query?.token === 'string' ? req.query.token : null;
+    const token = cookieToken || bearerToken || queryToken;
 
     if (!token) {
       return res.status(401).json({ error: 'Authentication required' });

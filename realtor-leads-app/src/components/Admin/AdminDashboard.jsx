@@ -22,7 +22,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { api } from '../../lib/apiClient';
+import { api, createCrmEventSource } from '../../lib/apiClient';
 import { playNotificationChime } from '../../lib/notificationSound';
 import InboxPage from '../Crm/InboxPage';
 import PullToRefresh from '../Layout/PullToRefresh';
@@ -138,9 +138,9 @@ export default function AdminDashboard() {
     if (selectedId) loadClientBundle(selectedId);
   }, [selectedId, loadClientBundle]);
 
-  // Real-time SSE sync + 10s fallback so Admin portal updates automatically without refresh
+  // Real-time SSE sync + 30s visibility-aware fallback
   useEffect(() => {
-    const es = new EventSource('/api/crm/stream', { withCredentials: true });
+    const es = createCrmEventSource();
     es.onmessage = (ev) => {
       try {
         const evt = JSON.parse(ev.data);
@@ -164,15 +164,14 @@ export default function AdminDashboard() {
         if (selectedId && (!evt.clientId || evt.clientId === selectedId)) {
           loadClientBundle(selectedId);
         }
-        if (adminView === 'inbox' && inboxClientId && (!evt.clientId || evt.clientId === inboxClientId)) {
-          api.admin.getClient(inboxClientId).then(setInboxBundle).catch(() => {});
-        }
       } catch {}
     };
     const fallback = setInterval(() => {
-      loadClients();
-      if (selectedId) loadClientBundle(selectedId);
-    }, 10000);
+      if (document.visibilityState === 'visible') {
+        loadClients();
+        if (selectedId) loadClientBundle(selectedId);
+      }
+    }, 30000);
     return () => {
       es.close();
       clearInterval(fallback);
@@ -378,7 +377,7 @@ export default function AdminDashboard() {
         {/* Top Floating Glassmorphism Header (matches Client CRM) */}
         <header
           style={{ top: 'max(0.75rem, env(safe-area-inset-top, 0.75rem))' }}
-          className="fixed inset-x-0 lg:sticky lg:inset-x-auto lg:mt-2 z-30 mx-3 sm:mx-6 rounded-full bg-white/75 backdrop-blur-xl border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.08)] px-3.5 sm:px-6 py-2 flex items-center justify-between gap-4"
+          className="fixed inset-x-0 lg:sticky lg:inset-x-auto lg:mt-2 z-30 mx-3 sm:mx-6 rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.08)] px-3.5 sm:px-6 py-2 flex items-center justify-between gap-4"
         >
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -1206,7 +1205,7 @@ export default function AdminDashboard() {
         )}
 
         {/* Mobile Floating Glassmorphism Bottom Navigation Bar */}
-        <nav className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 z-30 mx-auto max-w-md rounded-full bg-white/75 backdrop-blur-xl border border-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.10)] px-2 py-1.5 grid grid-cols-4 gap-1">
+        <nav className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 z-30 mx-auto max-w-md rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.10)] px-2 py-1.5 grid grid-cols-4 gap-1">
           <button
             type="button"
             onClick={() => {
