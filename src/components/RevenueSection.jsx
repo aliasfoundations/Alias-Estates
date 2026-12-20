@@ -32,17 +32,17 @@ export default function RevenueSection() {
           observer.disconnect();
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.1 }
     );
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  const revenue = useCountUp(73000, visible, 1500);
-  const clients = useCountUp(12, visible, 1000);
-  const posts = useCountUp(500, visible, 1300);
-  const views = useCountUp(2, visible, 900);
-  const leads = useCountUp(500, visible, 1300);
+  const revenue = useCountUp(73000, visible, 950);
+  const clients = useCountUp(12, visible, 750);
+  const posts = useCountUp(500, visible, 850);
+  const views = useCountUp(2, visible, 700);
+  const leads = useCountUp(500, visible, 850);
 
   return (
     <section ref={sectionRef} className="relative py-8 md:py-12 bg-white overflow-hidden">
@@ -57,10 +57,11 @@ export default function RevenueSection() {
             }}
           />
 
-          {/* Breathing ambient red & rose glow orbs */}
-          <div className="animate-breathe-glow absolute top-1/2 left-1/2 w-[720px] h-[360px] bg-gradient-to-r from-[#FF184C]/22 via-rose-500/15 to-transparent blur-[110px] pointer-events-none" />
+          {/* Breathing ambient red & rose glow orbs (lightweight gradient on mobile to avoid GPU lag) */}
+          <div className="md:hidden pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,24,76,0.18),transparent_65%)]" />
+          <div className="hidden md:block animate-breathe-glow absolute top-1/2 left-1/2 w-[720px] h-[360px] bg-gradient-to-r from-[#FF184C]/22 via-rose-500/15 to-transparent blur-[110px] pointer-events-none" />
           <div
-            className="animate-breathe-glow absolute top-1/3 left-1/4 w-[380px] h-[260px] bg-[#FF184C]/12 blur-[100px] pointer-events-none"
+            className="hidden md:block animate-breathe-glow absolute top-1/3 left-1/4 w-[380px] h-[260px] bg-[#FF184C]/12 blur-[100px] pointer-events-none"
             style={{ animationDelay: '3s' }}
           />
 

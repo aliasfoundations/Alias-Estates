@@ -28,7 +28,7 @@ export default function Hero({ onOpenAudit }) {
   ];
 
   return (
-    <section className="relative min-h-[100dvh] flex flex-col justify-center pt-24 pb-12 md:pt-28 md:pb-16 overflow-hidden">
+    <section className="relative md:min-h-[100dvh] flex flex-col justify-start md:justify-center pt-24 pb-12 md:pt-28 md:pb-16 overflow-hidden">
       {/* Background soft ambient gradient blobs */}
       <div className="md:hidden absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,24,76,0.08),transparent_55%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.06),transparent_50%)] pointer-events-none -z-10" />
       <div className="hidden md:block absolute top-0 left-[-10%] w-[500px] h-[500px] rounded-full bg-gradient-to-tr from-rose-200/40 via-emerald-100/30 to-rose-100/20 blur-3xl pointer-events-none -z-10 animate-pulse-glow" />
