@@ -14,6 +14,8 @@ initDatabase();
 const app = express();
 const PORT = Number(process.env.PORT) || 4000;
 const DEFAULT_ORIGINS = [
+  'https://aliasestates.site',
+  'https://www.aliasestates.site',
   'https://brucefx.club',
   'https://www.brucefx.club',
   'http://localhost:2026',
