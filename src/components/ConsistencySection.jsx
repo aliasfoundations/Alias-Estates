@@ -6,9 +6,11 @@ import {
   UserCheck,
   Home,
   Search,
+  PlusSquare,
+  Heart,
+  User,
   ChevronLeft,
   UserPlus,
-  ShoppingBag,
 } from 'lucide-react';
 import IPhone18ProMaxFrame from './IPhone18ProMaxFrame';
 
@@ -286,17 +288,11 @@ function IPhoneMockup({ variant }) {
             {/* Real Instagram Bottom Navigation & Home Indicator */}
             <div className="pt-1 pb-2 -mx-3.5 px-3.5 bg-white border-t border-neutral-100">
               <div className="flex items-center justify-around py-1.5 text-neutral-900">
-                <Home size={18} />
-                <Search size={18} className="text-neutral-700" />
-                <Film size={18} className="text-neutral-700" />
-                <ShoppingBag size={18} className="text-neutral-700" />
-                <div className="w-5 h-5 rounded-full overflow-hidden ring-1 ring-neutral-300">
-                  <img
-                    src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=60&q=80"
-                    alt="profile"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+                <Home size={18} strokeWidth={2.2} />
+                <Search size={18} strokeWidth={2} />
+                <PlusSquare size={18} strokeWidth={1.8} />
+                <Heart size={18} strokeWidth={1.8} />
+                <User size={18} strokeWidth={1.8} />
               </div>
               <div className="w-28 h-1 bg-neutral-950 rounded-full mx-auto mt-1 mb-0.5" />
             </div>
