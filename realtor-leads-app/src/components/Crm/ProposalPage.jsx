@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { CheckCircle2, FileText, FileCheck, Receipt, Printer, Download, ExternalLink } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { CheckCircle2, FileText, FileCheck, Receipt, Printer, Download, Eye, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import DocumentTemplateView from './DocumentTemplateView';
 
@@ -12,6 +12,16 @@ const DOC_TABS = [
 export default function ProposalPage({ documents = [], onUpdateDocStatus }) {
   const { realtor } = useAuth();
   const [activeTab, setActiveTab] = useState('PROPOSAL');
+  const [viewerDoc, setViewerDoc] = useState(null);
+
+  useEffect(() => {
+    if (!viewerDoc) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setViewerDoc(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [viewerDoc]);
 
   const doc = documents.find((d) => d.doc_type === activeTab);
 
@@ -136,15 +146,20 @@ export default function ProposalPage({ documents = [], onUpdateDocStatus }) {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                    <a
-                      href={pdfSrc}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white shadow-xs transition"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setViewerDoc({
+                          src: pdfSrc,
+                          title: doc.title || doc.doc_type,
+                          filename: `${doc.doc_type.toLowerCase()}-${doc.details?.invoiceNumber || 'alias'}.pdf`,
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white shadow-xs transition cursor-pointer"
                     >
-                      <ExternalLink className="w-3.5 h-3.5" />
+                      <Eye className="w-3.5 h-3.5" />
                       View Doc
-                    </a>
+                    </button>
                     <a
                       href={pdfSrc}
                       download={`${doc.doc_type.toLowerCase()}-${doc.details?.invoiceNumber || 'alias'}.pdf`}
@@ -166,6 +181,39 @@ export default function ProposalPage({ documents = [], onUpdateDocStatus }) {
               />
             );
           })()}
+        </div>
+      )}
+
+      {viewerDoc && (
+        <div className="fixed inset-0 z-[100] flex flex-col bg-[#F5F5F7] print:hidden">
+          <div className="pt-[env(safe-area-inset-top)] bg-white border-b border-gray-200 shadow-xs shrink-0">
+            <div className="flex items-center justify-between gap-3 px-4 py-3">
+              <button
+                type="button"
+                onClick={() => setViewerDoc(null)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-gray-900 hover:bg-gray-800 text-white transition cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Back
+              </button>
+              <div className="text-xs sm:text-sm font-semibold text-gray-900 truncate">
+                {viewerDoc.title}
+              </div>
+              <a
+                href={viewerDoc.src}
+                download={viewerDoc.filename}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white transition shrink-0"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Download</span>
+              </a>
+            </div>
+          </div>
+          <iframe
+            src={viewerDoc.src}
+            title={viewerDoc.title}
+            className="w-full flex-1 border-0 bg-white"
+          />
         </div>
       )}
     </div>
