@@ -100,7 +100,7 @@ export default function AdminDashboard() {
     type: 'Reel',
     platform: 'Instagram',
     status: 'Scheduled',
-    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=300&q=80',
+    image: '',
     caption: '',
   });
   const [newContent, setNewContent] = useState({
@@ -1004,7 +1004,7 @@ export default function AdminDashboard() {
                     />
                     <input
                       type="text"
-                      placeholder="Image URL"
+                      placeholder="Google Drive / Media Link"
                       value={newPost.image}
                       onChange={(e) => setNewPost({ ...newPost, image: e.target.value })}
                       className="px-3.5 py-2 rounded-xl border border-gray-200 text-sm"

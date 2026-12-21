@@ -1,7 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import { X, CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, FolderOpen } from 'lucide-react';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function isDirectImageUrl(url) {
+  if (!url) return false;
+  const lower = String(url).toLowerCase().trim();
+  if (lower.includes('drive.google.com') || lower.includes('docs.google.com')) return false;
+  if (lower.startsWith('data:image/')) return true;
+  if (lower.includes('images.unsplash.com')) return true;
+  return /\.(png|jpe?g|webp|gif|svg|avif)(\?.*)?$/i.test(lower);
+}
 
 export default function ContentCalendarPage({ posts = [], onUpdateStatus, onApproveAll, onOpenRequest }) {
   const [selectedPost, setSelectedPost] = useState(null);
@@ -148,11 +157,18 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
 
                 {slot.hasPost ? (
                   <>
-                    <img
-                      src={slot.image}
-                      alt={slot.title}
-                      className="w-14 h-14 rounded-xl object-cover shrink-0"
-                    />
+                    {isDirectImageUrl(slot.image) ? (
+                      <img
+                        src={slot.image}
+                        alt={slot.title}
+                        className="w-14 h-14 rounded-xl object-cover shrink-0"
+                      />
+                    ) : (
+                      <div className="w-14 h-14 rounded-xl bg-rose-50 border border-rose-100 flex flex-col items-center justify-center text-[#FF184C] shrink-0">
+                        <FolderOpen className="w-5 h-5" />
+                        <span className="text-[9px] font-bold uppercase mt-0.5">Drive</span>
+                      </div>
+                    )}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
                         <span
@@ -222,16 +238,32 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
 
                 {slot.hasPost && (
                   <div className="w-full flex-1 mt-1.5 rounded-xl overflow-hidden relative">
-                    <img
-                      src={slot.image}
-                      alt={slot.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent flex items-end p-2">
-                      <span className="text-[10px] font-semibold text-white line-clamp-1 leading-tight">
-                        {slot.title}
-                      </span>
-                    </div>
+                    {isDirectImageUrl(slot.image) ? (
+                      <>
+                        <img
+                          src={slot.image}
+                          alt={slot.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent flex items-end p-2">
+                          <span className="text-[10px] font-semibold text-white line-clamp-1 leading-tight">
+                            {slot.title}
+                          </span>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-[#111827] to-[#1F2937] p-2 flex flex-col justify-between text-left">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-[#FF184C] text-white">
+                            {slot.type || 'Post'}
+                          </span>
+                          {slot.image && <ExternalLink className="w-3 h-3 text-white/70" />}
+                        </div>
+                        <span className="text-[10px] font-semibold text-white line-clamp-2 leading-tight">
+                          {slot.title}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -263,18 +295,47 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
             <h2 className="text-2xl font-bold text-neutral-900 mb-3">{selectedPost.title}</h2>
 
             {selectedPost.image && (
-              <div className="aspect-video rounded-xl overflow-hidden mb-4">
-                <img
-                  src={selectedPost.image}
-                  alt={selectedPost.title}
-                  className="w-full h-full object-cover"
-                />
-              </div>
+              isDirectImageUrl(selectedPost.image) ? (
+                <div className="aspect-video rounded-xl overflow-hidden mb-4">
+                  <img
+                    src={selectedPost.image}
+                    alt={selectedPost.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ) : (
+                <a
+                  href={selectedPost.image}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mb-4 flex items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-br from-[#111827] to-[#1F2937] text-white border border-white/10 shadow-md hover:opacity-95 transition group"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#FF184C] flex items-center justify-center shrink-0">
+                      <FolderOpen className="w-5 h-5 text-white" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-white truncate">
+                        Open Media in Google Drive
+                      </div>
+                      <div className="text-[11px] text-gray-300 truncate">
+                        View {selectedPost.type || 'content'} assets &amp; files
+                      </div>
+                    </div>
+                  </div>
+                  <span className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-900 group-hover:bg-[#FF184C] group-hover:text-white transition">
+                    Open
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </span>
+                </a>
+              )
             )}
 
-            <div className="bg-neutral-50 rounded-xl p-3.5 border border-neutral-200 mb-5 text-sm text-neutral-700 leading-relaxed">
-              {selectedPost.caption}
-            </div>
+            {selectedPost.caption && (
+              <div className="bg-neutral-50 rounded-xl p-3.5 border border-neutral-200 mb-5 text-sm text-neutral-700 leading-relaxed">
+                {selectedPost.caption}
+              </div>
+            )}
 
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-neutral-500">
