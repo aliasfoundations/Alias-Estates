@@ -181,7 +181,10 @@ export default function DocumentTemplateView({
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
-          <h2 className="text-3xl sm:text-4xl font-light tracking-wide text-[#FF184C] uppercase">
+          <h2
+            style={{ fontFamily: "'Helvetica Neue', sans-serif" }}
+            className="text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#FF184C] uppercase"
+          >
             {docType}
           </h2>
           <div className="mt-4 space-y-1.5 text-[11px] sm:text-xs text-gray-700">
@@ -260,7 +263,10 @@ export default function DocumentTemplateView({
         </div>
 
         <div className="sm:text-right">
-          <div className="text-xs sm:text-sm font-medium tracking-[0.14em] text-[#FF184C] uppercase leading-tight">
+          <div
+            style={{ fontFamily: "'Helvetica Neue', sans-serif" }}
+            className="text-sm sm:text-base font-bold tracking-[-0.03em] text-[#FF184C] uppercase leading-[1.05]"
+          >
             ALIAS
             <br />
             FOUNDATIONS
