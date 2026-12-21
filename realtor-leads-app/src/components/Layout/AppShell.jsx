@@ -15,6 +15,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { IosHapticBridge, triggerHaptic } from '../../lib/haptics';
 import PullToRefresh from './PullToRefresh';
 
 const navItems = [
@@ -53,11 +54,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
   }, [location.pathname]);
 
   const triggerHardwareVibe = () => {
-    try {
-      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        navigator.vibrate([40]);
-      }
-    } catch {}
+    triggerHaptic();
   };
 
   const handleTabTap = (e) => {
@@ -178,6 +175,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] flex">
+      <IosHapticBridge />
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
         {SidebarContent}

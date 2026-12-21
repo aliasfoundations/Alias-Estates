@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api, createCrmEventSource } from '../../lib/apiClient';
+import { IosHapticBridge, triggerHaptic } from '../../lib/haptics';
 import { playNotificationChime } from '../../lib/notificationSound';
 import InboxPage from '../Crm/InboxPage';
 import PullToRefresh from '../Layout/PullToRefresh';
@@ -77,11 +78,7 @@ export default function AdminDashboard() {
   }, [adminView, selectedId, activeTab]);
 
   const triggerHardwareVibe = () => {
-    try {
-      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        navigator.vibrate([40]);
-      }
-    } catch {}
+    triggerHaptic();
   };
 
   const triggerTabVibe = (e) => {
@@ -395,6 +392,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] flex">
+      <IosHapticBridge />
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-72 shrink-0 sticky top-0 h-screen">
         {SidebarContent}
