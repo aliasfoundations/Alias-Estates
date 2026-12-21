@@ -273,9 +273,23 @@ export default function AdminDashboard() {
   };
 
   const handleSaveDoc = async (docType) => {
-    await api.admin.saveDocument(selectedId, docType, docForms[docType]);
-    await loadClientBundle(selectedId);
-    showToast(`${docType} updated.`);
+    try {
+      const payload = docForms[docType] || {
+        title: docType,
+        status: docType === 'INVOICE' ? 'Unpaid' : 'Pending',
+        amount: '',
+        due_date: '',
+        summary: '',
+      };
+      await api.admin.saveDocument(selectedId, docType, {
+        ...payload,
+        title: payload.title?.trim() || docType,
+      });
+      await loadClientBundle(selectedId);
+      showToast(`${docType} updated.`);
+    } catch (err) {
+      showToast(err.message || `Failed to save ${docType}`);
+    }
   };
 
   const handleSendMessage = async (e) => {
