@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Search, Send, MessageSquare } from 'lucide-react';
 import { api } from '../../lib/apiClient';
 
@@ -11,10 +12,26 @@ function getInitials(name = '') {
     .join('') || 'A';
 }
 
-function renderMessageBody(body, isMine) {
-  const parts = String(body || '').split(/(https?:\/\/[^\s]+)/g);
-  return parts.map((part, i) => {
+function renderMessageBody(body, isMine, mode, navigate) {
+  const text = String(body || '');
+  const tokens = text.split(/(https?:\/\/[^\s]+|\bDocs tab\b|\bInbox tab\b)/g);
+  return tokens.map((part, i) => {
     if (/^https?:\/\/[^\s]+$/.test(part)) {
+      const appMatch = part.match(/^https?:\/\/(?:www\.)?aliasestates\.site\/crm(\/app(?:\/[^\s]*)?)$/i);
+      if (mode === 'client' && appMatch) {
+        return (
+          <button
+            key={i}
+            type="button"
+            onClick={() => navigate(appMatch[1])}
+            className={`underline font-semibold cursor-pointer ${
+              isMine ? 'text-white' : 'text-[#FF184C]'
+            }`}
+          >
+            {appMatch[1].includes('proposal') ? 'Docs tab' : 'Open tab'}
+          </button>
+        );
+      }
       return (
         <a
           key={i}
@@ -27,11 +44,40 @@ function renderMessageBody(body, isMine) {
         </a>
       );
     }
+    if (mode === 'client' && part === 'Docs tab') {
+      return (
+        <button
+          key={i}
+          type="button"
+          onClick={() => navigate('/app/proposal')}
+          className={`underline font-semibold cursor-pointer ${
+            isMine ? 'text-white' : 'text-[#FF184C]'
+          }`}
+        >
+          Docs tab
+        </button>
+      );
+    }
+    if (mode === 'client' && part === 'Inbox tab') {
+      return (
+        <button
+          key={i}
+          type="button"
+          onClick={() => navigate('/app/inbox')}
+          className={`underline font-semibold cursor-pointer ${
+            isMine ? 'text-white' : 'text-[#FF184C]'
+          }`}
+        >
+          Inbox tab
+        </button>
+      );
+    }
     return <React.Fragment key={i}>{part}</React.Fragment>;
   });
 }
 
 export default function InboxPage({ mode = 'client', initialPeerId = null, refreshKey = 0, onUnreadChange }) {
+  const navigate = useNavigate();
   const [contacts, setContacts] = useState([]);
   const [selectedId, setSelectedId] = useState(initialPeerId || null);
   const [mobileShowChat, setMobileShowChat] = useState(Boolean(initialPeerId));
@@ -338,7 +384,7 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
                               : 'bg-white border border-gray-200 text-gray-800 rounded-bl-sm'
                           }`}
                         >
-                          {renderMessageBody(msg.body, isMine)}
+                          {renderMessageBody(msg.body, isMine, mode, navigate)}
                         </div>
                       </div>
                     );
