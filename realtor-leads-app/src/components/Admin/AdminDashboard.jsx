@@ -425,6 +425,7 @@ export default function AdminDashboard() {
           </div>
         )}
 
+        <div key={`${adminView}-${selectedId || 'root'}-${activeTab}`} className="tab-enter space-y-6">
         {!selectedId && adminView === 'inbox' ? (
           <InboxPage
             mode="admin"
@@ -1159,6 +1160,7 @@ export default function AdminDashboard() {
             )}
           </>
         )}
+        </div>
         </main>
         </PullToRefresh>
 
@@ -1212,7 +1214,7 @@ export default function AdminDashboard() {
               setSelectedId(null);
               setAdminView('dashboard');
             }}
-            className={`flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition cursor-pointer ${
+            className={`flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
               !selectedId && adminView === 'dashboard'
                 ? 'bg-[#FF184C]/12 text-[#FF184C] font-semibold'
                 : 'text-gray-600 hover:text-gray-900'
@@ -1229,7 +1231,7 @@ export default function AdminDashboard() {
               setAdminView('clients');
               loadClients();
             }}
-            className={`flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition cursor-pointer ${
+            className={`flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
               adminView === 'clients' || selectedId
                 ? 'bg-[#FF184C]/12 text-[#FF184C] font-semibold'
                 : 'text-gray-600 hover:text-gray-900'
@@ -1246,7 +1248,7 @@ export default function AdminDashboard() {
               setAdminView('boards');
               loadClients();
             }}
-            className={`flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition cursor-pointer ${
+            className={`flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
               !selectedId && adminView === 'boards'
                 ? 'bg-[#FF184C]/12 text-[#FF184C] font-semibold'
                 : 'text-gray-600 hover:text-gray-900'

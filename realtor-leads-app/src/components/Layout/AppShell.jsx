@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   CalendarDays,
@@ -29,6 +29,7 @@ const navItems = [
 export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) {
   const { realtor, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -191,7 +192,9 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
         <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.75rem)] lg:hidden shrink-0" />
         <PullToRefresh onRefresh={handleRefresh}>
           <main className="flex-1 px-4 sm:px-8 pt-3 pb-24 lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto">
-            <Outlet />
+            <div key={location.pathname} className="tab-enter">
+              <Outlet />
+            </div>
           </main>
         </PullToRefresh>
 
@@ -205,7 +208,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `relative flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-medium transition ${
+                  `relative flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-medium transition-all duration-200 active:scale-95 ${
                     isActive
                       ? 'bg-[#FF184C]/12 text-[#FF184C] font-semibold'
                       : 'text-gray-600 hover:text-gray-900'
