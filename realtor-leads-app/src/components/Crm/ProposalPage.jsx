@@ -14,6 +14,38 @@ export default function ProposalPage({ documents = [], onUpdateDocStatus }) {
   const { realtor } = useAuth();
   const [activeTab, setActiveTab] = useState('PROPOSAL');
   const [viewerDoc, setViewerDoc] = useState(null);
+  const [downloading, setDownloading] = useState(false);
+
+  const handleDownload = async (src, filename) => {
+    if (!src || downloading) return;
+    setDownloading(true);
+    try {
+      const res = await fetch(src, { credentials: 'same-origin' });
+      if (!res.ok) throw new Error(`Download failed (${res.status})`);
+      const blob = await res.blob();
+      const file = new File([blob], filename, { type: 'application/pdf' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: filename });
+        return;
+      }
+
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        window.open(src, '_blank', 'noopener,noreferrer');
+      }
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   useEffect(() => {
     if (!viewerDoc) return;
@@ -161,14 +193,20 @@ export default function ProposalPage({ documents = [], onUpdateDocStatus }) {
                       <Eye className="w-3.5 h-3.5" />
                       View Doc
                     </button>
-                    <a
-                      href={pdfSrc}
-                      download={`${doc.doc_type.toLowerCase()}-${doc.details?.invoiceNumber || 'alias'}.pdf`}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold bg-gray-900 hover:bg-gray-800 text-white transition"
+                    <button
+                      type="button"
+                      disabled={downloading}
+                      onClick={() =>
+                        handleDownload(
+                          pdfSrc,
+                          `${doc.doc_type.toLowerCase()}-${doc.details?.invoiceNumber || 'alias'}.pdf`
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold bg-gray-900 hover:bg-gray-800 disabled:opacity-60 text-white transition cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      Download
-                    </a>
+                      {downloading ? 'Preparing...' : 'Download'}
+                    </button>
                   </div>
                 </div>
               );
@@ -200,14 +238,15 @@ export default function ProposalPage({ documents = [], onUpdateDocStatus }) {
               <div className="text-xs sm:text-sm font-semibold text-gray-900 truncate">
                 {viewerDoc.title}
               </div>
-              <a
-                href={viewerDoc.src}
-                download={viewerDoc.filename}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white transition shrink-0"
+              <button
+                type="button"
+                disabled={downloading}
+                onClick={() => handleDownload(viewerDoc.src, viewerDoc.filename)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] disabled:opacity-60 text-white transition shrink-0 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Download</span>
-              </a>
+                <span className="hidden sm:inline">{downloading ? 'Preparing...' : 'Download'}</span>
+              </button>
             </div>
           </div>
           <PdfCanvasViewer src={viewerDoc.src} />

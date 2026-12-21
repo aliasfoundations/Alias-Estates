@@ -21,7 +21,14 @@ export default function PdfCanvasViewer({ src }) {
       if (container) container.innerHTML = '';
 
       try {
-        loadingTask = pdfjsLib.getDocument(src);
+        const res = await fetch(src, { credentials: 'same-origin' });
+        if (!res.ok) {
+          throw new Error(`Failed to fetch PDF (${res.status})`);
+        }
+        const arrayBuf = await res.arrayBuffer();
+        if (cancelled || !containerRef.current) return;
+
+        loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuf) });
         const pdf = await loadingTask.promise;
         if (cancelled || !containerRef.current) return;
 
