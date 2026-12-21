@@ -320,6 +320,7 @@ export default function ProfileSettings({ isAdmin = false }) {
             <span className="text-sm text-gray-700">SMS / WhatsApp alert for scheduled posts &amp; approvals</span>
           </label>
         </div>
+        )}
 
         <div className="pt-2">
           <button
