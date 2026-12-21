@@ -21,12 +21,14 @@ import {
   X,
   MapPin,
   RefreshCw,
+  Settings,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api, createCrmEventSource } from '../../lib/apiClient';
 import { IosHapticBridge, triggerHaptic } from '../../lib/haptics';
 import { playNotificationChime } from '../../lib/notificationSound';
 import InboxPage from '../Crm/InboxPage';
+import ProfileSettings from '../Settings/ProfileSettings';
 import PullToRefresh from '../Layout/PullToRefresh';
 
 const TABS = [
@@ -64,6 +66,8 @@ export default function AdminDashboard() {
       ? 2
       : adminView === 'inbox'
       ? 3
+      : adminView === 'settings'
+      ? 4
       : 0;
   const tabAnimRef = useRef({ idx: activeBottomIdx, cls: 'tab-enter' });
   if (tabAnimRef.current.idx !== activeBottomIdx) {
@@ -302,6 +306,7 @@ export default function AdminDashboard() {
     { id: 'clients', label: 'Clients', icon: Users },
     { id: 'boards', label: 'Strategy Boards', icon: PenTool },
     { id: 'inbox', label: 'Inbox', icon: MessageSquare, badge: totalUnread },
+    { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
   const SidebarContent = (
@@ -365,8 +370,12 @@ export default function AdminDashboard() {
 
       <div className="p-4 border-t border-gray-100 space-y-3">
         <div className="flex items-center gap-3 px-2">
-          <div className="w-9 h-9 rounded-full bg-gray-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
-            {adminInitials}
+          <div className="w-9 h-9 rounded-full bg-gray-900 text-white text-xs font-bold flex items-center justify-center overflow-hidden shrink-0">
+            {realtor?.avatar_url ? (
+              <img src={realtor.avatar_url} alt={realtor.full_name} className="w-full h-full object-cover" />
+            ) : (
+              adminInitials
+            )}
           </div>
           <div className="min-w-0">
             <div className="text-sm font-semibold text-gray-900 truncate">
@@ -486,6 +495,8 @@ export default function AdminDashboard() {
             initialPeerId={inboxClientId}
             refreshKey={dmRefreshKey}
           />
+        ) : !selectedId && adminView === 'settings' ? (
+          <ProfileSettings isAdmin />
         ) : !selectedId && adminView === 'clients' ? (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -660,14 +671,23 @@ export default function AdminDashboard() {
             {/* Compact Header */}
             <div className="flex items-center justify-between gap-3 py-1">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-11 h-11 rounded-full bg-[#111827] text-white text-xs font-semibold flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(17,24,39,0.15)]">
-                  {(realtor?.full_name || 'AD')
-                    .split(' ')
-                    .map((n) => n[0])
-                    .join('')
-                    .slice(0, 2)
-                    .toUpperCase()}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setAdminView('settings')}
+                  className="w-11 h-11 rounded-full bg-[#111827] text-white text-xs font-semibold flex items-center justify-center overflow-hidden shrink-0 shadow-[0_4px_12px_rgba(17,24,39,0.15)] cursor-pointer"
+                  title="Profile & Settings"
+                >
+                  {realtor?.avatar_url ? (
+                    <img src={realtor.avatar_url} alt={realtor.full_name} className="w-full h-full object-cover" />
+                  ) : (
+                    (realtor?.full_name || 'AD')
+                      .split(' ')
+                      .map((n) => n[0])
+                      .join('')
+                      .slice(0, 2)
+                      .toUpperCase()
+                  )}
+                </button>
                 <h1 className="text-[22px] sm:text-3xl font-bold tracking-tight text-gray-900 truncate">
                   Welcome back,{' '}
                   <span className="font-playfair-accent">{realtor?.full_name || 'Admin'}</span>
@@ -712,6 +732,13 @@ export default function AdminDashboard() {
                 className="px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-gray-200/80 text-gray-600 shadow-[0_2px_6px_rgba(17,24,39,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:text-gray-900 transition cursor-pointer shrink-0"
               >
                 Inbox
+              </button>
+              <button
+                type="button"
+                onClick={() => setAdminView('settings')}
+                className="px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-gray-200/80 text-gray-600 shadow-[0_2px_6px_rgba(17,24,39,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:text-gray-900 transition cursor-pointer shrink-0"
+              >
+                Settings
               </button>
             </div>
 
@@ -1357,15 +1384,15 @@ export default function AdminDashboard() {
         )}
 
         {/* Mobile Floating Glassmorphism Bottom Navigation Bar */}
-        <nav className="mobile-bottom-nav lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 z-30 mx-auto max-w-md rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.10)] px-2 py-1.5 grid grid-cols-4 gap-1">
+        <nav className="mobile-bottom-nav lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.10)] px-1.5 py-1.5 grid grid-cols-5 gap-0.5">
           <div
             aria-hidden="true"
             style={{
-              width: 'calc((100% - 1rem) / 4)',
+              width: 'calc((100% - 0.75rem) / 5)',
               transform: `translate3d(${activeBottomIdx * 100}%, 0, 0)`,
               transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
-            className="pointer-events-none absolute top-1.5 bottom-1.5 left-2 rounded-full bg-[#FF184C]/12"
+            className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-full bg-[#FF184C]/12"
           />
           <button
             type="button"
@@ -1443,6 +1470,24 @@ export default function AdminDashboard() {
             {totalUnread > 0 && (
               <span className="absolute top-1 right-3 w-2 h-2 rounded-full bg-[#FF184C]" />
             )}
+          </button>
+
+          <button
+            type="button"
+            onPointerDown={triggerHardwareVibe}
+            onClick={(e) => {
+              triggerTabVibe(e);
+              setSelectedId(null);
+              setAdminView('settings');
+            }}
+            className={`relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-medium transition-colors duration-200 active:scale-95 cursor-pointer ${
+              activeBottomIdx === 4
+                ? 'text-[#FF184C] font-semibold'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            <Settings className="w-4 h-4 mb-0.5" />
+            <span>Settings</span>
           </button>
         </nav>
       </div>

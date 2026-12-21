@@ -29,14 +29,22 @@ export default function DashboardPage({
       {/* Compact Header */}
       <div className="flex items-center justify-between gap-3 py-1">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-11 h-11 rounded-full bg-[#111827] text-white text-xs font-semibold flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(17,24,39,0.15)]">
-            {(realtor?.full_name || 'AE')
-              .split(' ')
-              .map((n) => n[0])
-              .join('')
-              .slice(0, 2)
-              .toUpperCase()}
-          </div>
+          <Link
+            to="/app/settings"
+            className="w-11 h-11 rounded-full bg-[#111827] text-white text-xs font-semibold flex items-center justify-center overflow-hidden shrink-0 shadow-[0_4px_12px_rgba(17,24,39,0.15)]"
+            title="Profile & Settings"
+          >
+            {realtor?.avatar_url ? (
+              <img src={realtor.avatar_url} alt={realtor.full_name} className="w-full h-full object-cover" />
+            ) : (
+              (realtor?.full_name || 'AE')
+                .split(' ')
+                .map((n) => n[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase()
+            )}
+          </Link>
           <h1 className="text-[22px] sm:text-3xl font-bold tracking-tight text-gray-900 truncate">
             Welcome back,{' '}
             <span className="font-playfair-accent">{realtor?.full_name?.split(' ')[0]}</span>
@@ -77,6 +85,12 @@ export default function DashboardPage({
           className="px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-gray-200/80 text-gray-600 shadow-[0_2px_6px_rgba(17,24,39,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:text-gray-900 transition shrink-0"
         >
           Docs
+        </Link>
+        <Link
+          to="/app/settings"
+          className="px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-gray-200/80 text-gray-600 shadow-[0_2px_6px_rgba(17,24,39,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:text-gray-900 transition shrink-0"
+        >
+          Settings
         </Link>
       </div>
 
