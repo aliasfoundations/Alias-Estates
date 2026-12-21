@@ -453,7 +453,7 @@ export default function AdminDashboard() {
           </button>
         </header>
 
-        <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.25rem)] lg:hidden shrink-0" />
+        <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.75rem)] lg:hidden shrink-0" />
         <PullToRefresh
           onRefresh={async () => {
             await Promise.all([
@@ -465,7 +465,13 @@ export default function AdminDashboard() {
             showToast('Refreshed');
           }}
         >
-          <main className="flex-1 px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:py-6 lg:pb-8 max-w-6xl w-full mx-auto space-y-4 sm:space-y-6 overflow-x-clip">
+          <main
+            className={`flex-1 px-4 sm:px-8 pt-2 ${
+              !selectedId && adminView === 'inbox'
+                ? 'pb-0 overflow-hidden'
+                : 'pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)]'
+            } lg:py-6 lg:pb-8 max-w-6xl w-full mx-auto space-y-4 sm:space-y-6 overflow-x-clip`}
+          >
         {toast && (
           <div className="fixed bottom-6 right-6 z-50 bg-gray-900 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-lg flex items-center gap-2">
             <Check className="w-4 h-4 text-emerald-400" />
@@ -650,9 +656,9 @@ export default function AdminDashboard() {
             )}
           </div>
         ) : !selectedId || !bundle?.client ? (
-          <div className="space-y-5">
+          <div className="space-y-4">
             {/* Compact Header */}
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-3 py-1">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-11 h-11 rounded-full bg-[#111827] text-white text-xs font-semibold flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(17,24,39,0.15)]">
                   {(realtor?.full_name || 'AD')
@@ -662,12 +668,10 @@ export default function AdminDashboard() {
                     .slice(0, 2)
                     .toUpperCase()}
                 </div>
-                <div className="min-w-0">
-                  <p className="text-xs text-gray-400">Welcome back,</p>
-                  <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 truncate">
-                    <span className="font-playfair-accent">{realtor?.full_name || 'Admin'}</span>
-                  </h1>
-                </div>
+                <h1 className="text-[22px] sm:text-3xl font-bold tracking-tight text-gray-900 truncate">
+                  Welcome back,{' '}
+                  <span className="font-playfair-accent">{realtor?.full_name || 'Admin'}</span>
+                </h1>
               </div>
 
               <button
@@ -724,7 +728,7 @@ export default function AdminDashboard() {
                     {clients.slice(0, 3).map((c) => (
                       <span
                         key={c.id}
-                        className="w-7 h-7 rounded-full bg-white/20 backdrop-blur-xs border border-white/40 text-[10px] font-bold flex items-center justify-center text-white"
+                        className="w-8 h-8 rounded-full bg-white border-2 border-white shadow-sm text-[11px] font-bold flex items-center justify-center text-[#FF184C]"
                       >
                         {(c.full_name || 'CL')
                           .split(' ')
@@ -735,8 +739,8 @@ export default function AdminDashboard() {
                       </span>
                     ))}
                     {clients.length === 0 && (
-                      <span className="w-7 h-7 rounded-full bg-white/20 border border-white/40 flex items-center justify-center">
-                        <Users className="w-3.5 h-3.5 text-white" />
+                      <span className="w-8 h-8 rounded-full bg-white border-2 border-white shadow-sm flex items-center justify-center">
+                        <Users className="w-3.5 h-3.5 text-[#FF184C]" />
                       </span>
                     )}
                   </div>

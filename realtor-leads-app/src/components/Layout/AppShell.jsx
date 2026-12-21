@@ -234,9 +234,15 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
           </button>
         </header>
 
-        <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.25rem)] lg:hidden shrink-0" />
+        <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.75rem)] lg:hidden shrink-0" />
         <PullToRefresh onRefresh={handleRefresh}>
-          <main className="flex-1 px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto overflow-x-clip">
+          <main
+            className={`flex-1 px-4 sm:px-8 pt-2 ${
+              location.pathname.startsWith('/app/inbox')
+                ? 'pb-0 overflow-hidden'
+                : 'pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)]'
+            } lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto overflow-x-clip`}
+          >
             <div key={location.pathname} className={slideClass}>
               <Outlet />
             </div>

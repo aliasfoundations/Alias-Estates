@@ -25,9 +25,9 @@ export default function DashboardPage({
   const invoice = documents.find((d) => d.doc_type === 'INVOICE');
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Compact Header */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 py-1">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-11 h-11 rounded-full bg-[#111827] text-white text-xs font-semibold flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(17,24,39,0.15)]">
             {(realtor?.full_name || 'AE')
@@ -37,12 +37,10 @@ export default function DashboardPage({
               .slice(0, 2)
               .toUpperCase()}
           </div>
-          <div className="min-w-0">
-            <p className="text-xs text-gray-400">Welcome back,</p>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 truncate">
-              <span className="font-playfair-accent">{realtor?.full_name?.split(' ')[0]}</span>
-            </h1>
-          </div>
+          <h1 className="text-[22px] sm:text-3xl font-bold tracking-tight text-gray-900 truncate">
+            Welcome back,{' '}
+            <span className="font-playfair-accent">{realtor?.full_name?.split(' ')[0]}</span>
+          </h1>
         </div>
 
         <Link
