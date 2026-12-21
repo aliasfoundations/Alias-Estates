@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingUp, CheckCircle2, Clock, Share2 } from 'lucide-react';
+import { Sparkles, TrendingUp, CheckCircle2, Clock, Share2 } from 'lucide-react';
 import { InstagramIcon, FacebookIcon, LinkedinIcon, GoogleIcon } from './BrandIcons';
 
 function StepBrandIcon() {
