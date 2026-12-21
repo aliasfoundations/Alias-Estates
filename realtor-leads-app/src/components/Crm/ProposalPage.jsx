@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, FileText, FileCheck, Receipt, Printer } from 'lucide-react';
+import { CheckCircle2, FileText, FileCheck, Receipt, Printer, Download } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import DocumentTemplateView from './DocumentTemplateView';
 
@@ -106,12 +106,40 @@ export default function ProposalPage({ documents = [], onUpdateDocStatus }) {
             </div>
           </div>
 
-          <DocumentTemplateView
-            docType={activeTab}
-            doc={doc}
-            client={realtor}
-            editable={false}
-          />
+          {(() => {
+            const pdfSrc = doc?.details?.pdfDataUrl || doc?.details?.pdfUrl;
+            if (pdfSrc) {
+              return (
+                <div className="space-y-3">
+                  <div className="flex justify-end print:hidden">
+                    <a
+                      href={pdfSrc}
+                      download={`${doc.doc_type.toLowerCase()}-${doc.details?.invoiceNumber || 'alias'}.pdf`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-gray-900 hover:bg-[#FF184C] text-white transition"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Open / Download PDF
+                    </a>
+                  </div>
+                  <iframe
+                    src={`${pdfSrc}#view=FitH`}
+                    title={doc.title || doc.doc_type}
+                    className="w-full h-[78vh] min-h-[540px] rounded-2xl border border-[#E5E7EB] bg-white shadow-sm"
+                  />
+                </div>
+              );
+            }
+            return (
+              <DocumentTemplateView
+                docType={activeTab}
+                doc={doc}
+                client={realtor}
+                editable={false}
+              />
+            );
+          })()}
         </div>
       )}
     </div>

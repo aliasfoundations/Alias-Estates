@@ -1254,6 +1254,37 @@ export default function AdminDashboard() {
                         <option value="Paid">Paid</option>
                       </select>
 
+                      <label className="px-3.5 py-2 rounded-full border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition cursor-pointer">
+                        Upload PDF
+                        <input
+                          type="file"
+                          accept="application/pdf"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            if (!file) return;
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              setDocForms((prev) => ({
+                                ...prev,
+                                [docSubTab]: {
+                                  ...currentDoc,
+                                  title: file.name.replace(/\.pdf$/i, ''),
+                                  details: {
+                                    ...(currentDoc.details || {}),
+                                    pdfDataUrl: reader.result,
+                                    pdfFileName: file.name,
+                                  },
+                                },
+                              }));
+                              showToast(`Loaded ${file.name} — click Publish to send.`);
+                            };
+                            reader.readAsDataURL(file);
+                          }}
+                        />
+                      </label>
+
                       <button
                         type="button"
                         onClick={() =>
