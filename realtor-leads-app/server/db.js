@@ -564,7 +564,7 @@ function ensureAdminAndClientCrmSeed() {
       const adminHash = bcrypt.hashSync(a.pass, 12);
       db.prepare(`
         INSERT INTO realtors (id, email, password_hash, full_name, phone, brokerage, city_market, role, webhook_key, notify_hot_email, notify_hot_sms)
-        VALUES (?, ?, ?, ?, '+1 (512) 555-0100', 'ALIAS Estates HQ', 'Dubai', 'ADMIN', ?, 1, 0)
+        VALUES (?, ?, ?, ?, '+1 (512) 555-0100', 'ALIAS Estates HQ', 'DIFC, Dubai', 'ADMIN', ?, 1, 0)
       `).run(
         crypto.randomUUID(),
         a.email,
