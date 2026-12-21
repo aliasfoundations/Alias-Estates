@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, FileText, FileCheck, Receipt, Printer, Download } from 'lucide-react';
+import { CheckCircle2, FileText, FileCheck, Receipt, Printer, Download, ExternalLink } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import DocumentTemplateView from './DocumentTemplateView';
 
@@ -110,24 +110,50 @@ export default function ProposalPage({ documents = [], onUpdateDocStatus }) {
             const pdfSrc = doc?.details?.pdfDataUrl || doc?.details?.pdfUrl;
             if (pdfSrc) {
               return (
-                <div className="space-y-3">
-                  <div className="flex justify-end print:hidden">
+                <div className="rounded-[24px] bg-white border border-gray-200/90 shadow-[0_4px_16px_rgba(17,24,39,0.04)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                  <div className="flex items-start gap-4 min-w-0">
+                    <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-100 text-[#FF184C] flex items-center justify-center shrink-0">
+                      {doc.doc_type === 'INVOICE' ? (
+                        <Receipt className="w-6 h-6" />
+                      ) : doc.doc_type === 'CONTRACT' ? (
+                        <FileCheck className="w-6 h-6" />
+                      ) : (
+                        <FileText className="w-6 h-6" />
+                      )}
+                    </div>
+                    <div className="min-w-0 space-y-1">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#FF184C]">
+                        {doc.doc_type} • {doc.amount || '$1,000'}
+                      </div>
+                      <h2 className="text-lg sm:text-xl font-bold text-gray-900 truncate">
+                        {doc.title}
+                      </h2>
+                      <p className="text-xs sm:text-sm text-gray-500">
+                        {doc.summary || `${doc.doc_type} PDF document`}
+                        {doc.due_date ? ` • ${doc.due_date}` : ''}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <a
+                      href={pdfSrc}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white shadow-xs transition"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      View Doc
+                    </a>
                     <a
                       href={pdfSrc}
                       download={`${doc.doc_type.toLowerCase()}-${doc.details?.invoiceNumber || 'alias'}.pdf`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-gray-900 hover:bg-[#FF184C] text-white transition"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold bg-gray-900 hover:bg-gray-800 text-white transition"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      Open / Download PDF
+                      Download
                     </a>
                   </div>
-                  <iframe
-                    src={`${pdfSrc}#view=FitH`}
-                    title={doc.title || doc.doc_type}
-                    className="w-full h-[78vh] min-h-[540px] rounded-2xl border border-[#E5E7EB] bg-white shadow-sm"
-                  />
                 </div>
               );
             }
