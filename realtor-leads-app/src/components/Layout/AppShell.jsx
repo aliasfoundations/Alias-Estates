@@ -242,7 +242,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
         </PullToRefresh>
 
         {/* Mobile Floating Glassmorphism Navigation Bar */}
-        <nav className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.10)] px-1.5 py-1.5 grid grid-cols-6 gap-0.5">
+        <nav className="mobile-bottom-nav lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.10)] px-1.5 py-1.5 grid grid-cols-6 gap-0.5">
           <div
             aria-hidden="true"
             style={{

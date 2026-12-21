@@ -20,7 +20,39 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [loadingContacts, setLoadingContacts] = useState(true);
+  const [keyboardHeight, setKeyboardHeight] = useState(null);
   const messagesBoxRef = useRef(null);
+
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const onViewportChange = () => {
+      if (window.innerWidth >= 1024) {
+        setKeyboardHeight(null);
+        document.body.classList.remove('keyboard-open');
+        return;
+      }
+      const isKb = vv.height < window.innerHeight * 0.82;
+      if (isKb) {
+        document.body.classList.add('keyboard-open');
+        setKeyboardHeight(Math.max(240, Math.round(vv.height - 86)));
+        window.scrollTo(0, 0);
+        requestAnimationFrame(() => {
+          if (messagesBoxRef.current) {
+            messagesBoxRef.current.scrollTop = messagesBoxRef.current.scrollHeight;
+          }
+        });
+      } else {
+        document.body.classList.remove('keyboard-open');
+        setKeyboardHeight(null);
+      }
+    };
+    vv.addEventListener('resize', onViewportChange);
+    return () => {
+      vv.removeEventListener('resize', onViewportChange);
+      document.body.classList.remove('keyboard-open');
+    };
+  }, []);
 
   const loadContacts = useCallback(async () => {
     try {
@@ -97,7 +129,10 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
   );
 
   return (
-    <div className="flex flex-col gap-2.5 h-[calc(100dvh-10.5rem)] lg:h-auto lg:block lg:space-y-4 max-w-5xl">
+    <div
+      style={keyboardHeight ? { height: `${keyboardHeight}px` } : undefined}
+      className="flex flex-col gap-2.5 h-[calc(100dvh-10.5rem)] lg:h-auto lg:block lg:space-y-4 max-w-5xl"
+    >
       <div className={`${mobileShowChat ? 'hidden lg:block' : 'block'} shrink-0`}>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
           {mode === 'admin' ? 'Admin ' : 'Message '}

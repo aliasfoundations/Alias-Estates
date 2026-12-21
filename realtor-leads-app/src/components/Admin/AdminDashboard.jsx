@@ -1252,7 +1252,7 @@ export default function AdminDashboard() {
         )}
 
         {/* Mobile Floating Glassmorphism Bottom Navigation Bar */}
-        <nav className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 z-30 mx-auto max-w-md rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.10)] px-2 py-1.5 grid grid-cols-4 gap-1">
+        <nav className="mobile-bottom-nav lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 z-30 mx-auto max-w-md rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.10)] px-2 py-1.5 grid grid-cols-4 gap-1">
           <div
             aria-hidden="true"
             style={{
