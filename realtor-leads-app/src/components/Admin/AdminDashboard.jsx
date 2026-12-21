@@ -401,12 +401,14 @@ export default function AdminDashboard() {
 
       {/* Mobile Drawer */}
       <div
-        className={`fixed inset-0 z-50 lg:hidden flex transition-opacity duration-300 ${
-          mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        className={`fixed inset-0 z-50 lg:hidden flex ${
+          mobileOpen ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >
         <div
-          className="fixed inset-0 bg-black/30 backdrop-blur-xs"
+          className={`fixed inset-0 transition-all duration-200 ${
+            mobileOpen ? 'bg-black/30 backdrop-blur-[4px]' : 'bg-black/0 backdrop-blur-none'
+          }`}
           onClick={() => setMobileOpen(false)}
         />
         <div
