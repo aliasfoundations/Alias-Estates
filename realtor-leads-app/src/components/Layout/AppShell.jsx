@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -47,6 +47,10 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
     };
   }
   const slideClass = tabAnimRef.current.cls;
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [location.pathname]);
 
   const handleTabTap = (e) => {
     try {

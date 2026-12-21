@@ -72,6 +72,10 @@ export default function AdminDashboard() {
   }
   const slideClass = tabAnimRef.current.cls;
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [adminView, selectedId, activeTab]);
+
   const triggerTabVibe = (e) => {
     try {
       navigator.vibrate?.(25);
