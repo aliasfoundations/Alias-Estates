@@ -1,27 +1,56 @@
 import React from 'react';
-import { Sparkles, Calendar, TrendingUp, CheckCircle2, Clock, Share2 } from 'lucide-react';
+import { TrendingUp, CheckCircle2, Clock, Share2 } from 'lucide-react';
 import { InstagramIcon, FacebookIcon, LinkedinIcon, GoogleIcon } from './BrandIcons';
+
+function StepBrandIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="8.5" stroke="white" strokeWidth="1.75" strokeOpacity="0.35" />
+      <circle cx="12" cy="12" r="4.5" fill="#FF184C" />
+      <path d="M12 2.5V5.5M12 18.5V21.5M2.5 12H5.5M18.5 12H21.5" stroke="white" strokeWidth="1.75" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function StepStudioIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <rect x="3.5" y="5" width="17" height="14" rx="4" fill="white" fillOpacity="0.18" stroke="white" strokeWidth="1.75" />
+      <path d="M10 9.5L15.5 12L10 14.5V9.5Z" fill="white" />
+    </svg>
+  );
+}
+
+function StepLeadsIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M4 16.5L9.5 11L13 14.5L20 7.5" stroke="#111827" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M15.5 7.5H20V12" stroke="#FF184C" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="20" cy="7.5" r="2" fill="#FF184C" />
+    </svg>
+  );
+}
 
 export default function Hero({ onOpenAudit }) {
   const pillars = [
     {
       step: '01',
-      icon: Sparkles,
-      accent: 'bg-amber-50 text-amber-600 border-amber-200/70',
+      icon: StepBrandIcon,
+      accent: 'bg-gradient-to-br from-[#18181B] to-[#111827] border border-white/10 shadow-[0_8px_18px_-4px_rgba(17,24,39,0.35),inset_0_1px_0_rgba(255,255,255,0.22)]',
       title: 'Brand & Market Sync',
       desc: 'We lock in your brokerage colors, fonts, voice, and local market comps so every piece feels 100% yours.'
     },
     {
       step: '02',
-      icon: Calendar,
-      accent: 'bg-rose-50 text-[#FF184C] border-rose-200/70',
+      icon: StepStudioIcon,
+      accent: 'bg-gradient-to-br from-[#FF184C] to-[#E01442] border border-white/20 shadow-[0_8px_20px_-4px_rgba(255,24,76,0.45),inset_0_1px_0_rgba(255,255,255,0.3)]',
       title: 'Studio-Grade Production',
       desc: 'Our team writes, designs, and edits 30 days of carousels, Reels, and market breakdowns for you.'
     },
     {
       step: '03',
-      icon: TrendingUp,
-      accent: 'bg-emerald-50 text-emerald-600 border-emerald-200/70',
+      icon: StepLeadsIcon,
+      accent: 'bg-white border border-neutral-200/90 shadow-[0_6px_16px_rgba(17,24,39,0.08),inset_0_1px_0_rgba(255,255,255,1)]',
       title: 'Auto-Publish & Inbound Leads',
       desc: 'Approve in 2 minutes. ALIAS publishes everywhere and turns views into buyer & seller DMs.'
     }
@@ -147,9 +176,9 @@ export default function Hero({ onOpenAudit }) {
                   <div>
                     <div className="flex items-center justify-between mb-4">
                       <div
-                        className={`w-10 h-10 rounded-xl border flex items-center justify-center ${item.accent}`}
+                        className={`w-11 h-11 rounded-2xl flex items-center justify-center ${item.accent}`}
                       >
-                        <Icon size={18} />
+                        <Icon />
                       </div>
                       <span className="text-[12px] font-bold tracking-wider text-neutral-400">
                         STEP {item.step}
