@@ -205,13 +205,17 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
                     }`}
                   >
                     <div
-                      className={`w-11 h-11 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                      className={`w-11 h-11 rounded-full flex items-center justify-center text-xs font-bold overflow-hidden shrink-0 ${
                         isAdminContact
                           ? 'bg-gray-900 text-white'
                           : 'bg-[#FF184C] text-white'
                       }`}
                     >
-                      {getInitials(c.full_name)}
+                      {c.avatar_url ? (
+                        <img src={c.avatar_url} alt={c.full_name} className="w-full h-full object-cover" />
+                      ) : (
+                        getInitials(c.full_name)
+                      )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
@@ -262,13 +266,21 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
                   <ArrowLeft className="w-5 h-5" />
                 </button>
                 <div
-                  className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                  className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold overflow-hidden shrink-0 ${
                     selectedPeer.role === 'ADMIN'
                       ? 'bg-gray-900 text-white'
                       : 'bg-[#FF184C] text-white'
                   }`}
                 >
-                  {getInitials(selectedPeer.full_name)}
+                  {selectedPeer.avatar_url ? (
+                    <img
+                      src={selectedPeer.avatar_url}
+                      alt={selectedPeer.full_name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    getInitials(selectedPeer.full_name)
+                  )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">

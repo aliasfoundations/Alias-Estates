@@ -548,8 +548,12 @@ export default function AdminDashboard() {
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-full bg-gray-900 text-white text-xs font-bold flex items-center justify-center shrink-0">
-                          {initials}
+                        <div className="w-10 h-10 rounded-full bg-gray-900 text-white text-xs font-bold flex items-center justify-center overflow-hidden shrink-0">
+                          {c.avatar_url ? (
+                            <img src={c.avatar_url} alt={c.full_name} className="w-full h-full object-cover" />
+                          ) : (
+                            initials
+                          )}
                         </div>
                         <div className="min-w-0">
                           <div className="text-sm font-bold text-gray-900 truncate">
@@ -864,8 +868,12 @@ export default function AdminDashboard() {
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <span className="w-2 h-2 rounded-full bg-[#FF184C] shrink-0" />
-                        <div className="w-9 h-9 rounded-full bg-[#111827] text-white text-xs font-semibold flex items-center justify-center shrink-0">
-                          {initials}
+                        <div className="w-9 h-9 rounded-full bg-[#111827] text-white text-xs font-semibold flex items-center justify-center overflow-hidden shrink-0">
+                          {c.avatar_url ? (
+                            <img src={c.avatar_url} alt={c.full_name} className="w-full h-full object-cover" />
+                          ) : (
+                            initials
+                          )}
                         </div>
                         <div className="min-w-0">
                           <div className="text-sm font-semibold text-gray-900 truncate">
