@@ -1057,7 +1057,7 @@ export default function BoardPage() {
 
   return (
     <div
-      className={`relative w-screen h-screen overflow-hidden bg-[#FAFAFA] select-none ${
+      className={`relative w-full h-[100dvh] overflow-hidden bg-[#FAFAFA] select-none touch-none ${
         isPanning ? '!cursor-grabbing' : ''
       }`}
       onWheel={handleWheelZoom}
@@ -1097,36 +1097,36 @@ export default function BoardPage() {
       />
 
       {/* Top Brand & Export Bar */}
-      <div className="fixed top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <div className="pointer-events-auto flex items-center gap-2 bg-white/90 backdrop-blur-md border border-gray-200/80 shadow-sm rounded-2xl px-3 py-1.5 sm:px-3.5 sm:py-2">
-          <img src="/assets/alias-logo.png" alt="ALIAS" className="h-4 sm:h-5 object-contain" />
-          <span className="h-4 w-px bg-gray-200" />
+      <div className="fixed top-[max(0.625rem,env(safe-area-inset-top))] left-2.5 right-2.5 sm:top-4 sm:left-4 sm:right-4 z-30 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 bg-white/95 backdrop-blur-md border border-gray-200/80 shadow-sm rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 max-w-full">
+          <img src="/assets/alias-logo.png" alt="ALIAS" className="h-4 sm:h-5 object-contain shrink-0" />
+          <span className="h-4 w-px bg-gray-200 shrink-0" />
           <input
             type="text"
             value={boardTitle}
             onChange={(e) => setBoardTitle(e.target.value)}
             onPointerDown={(e) => e.stopPropagation()}
             placeholder="Board title..."
-            className="text-xs font-semibold text-gray-800 bg-transparent focus:outline-none border-b border-transparent focus:border-[#FF184C] w-28 sm:w-44"
+            className="text-xs font-semibold text-gray-800 bg-transparent focus:outline-none border-b border-transparent focus:border-[#FF184C] w-24 sm:w-44 min-w-0"
           />
           <a
             href="/crm-admin"
             title="Back to CRM Admin"
-            className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-gray-100 hover:bg-gray-200 text-[11px] font-semibold text-gray-700 transition"
+            className="inline-flex items-center gap-1 px-2 py-1 sm:px-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-[11px] font-semibold text-gray-700 transition shrink-0"
           >
             <LayoutDashboard className="w-3 h-3" />
-            Admin
+            <span className="hidden sm:inline">Admin</span>
           </a>
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-1 sm:gap-2 bg-white/90 backdrop-blur-md border border-gray-200/80 shadow-sm rounded-2xl px-2 py-1.5">
+        <div className="pointer-events-auto flex items-center gap-1 sm:gap-2 bg-white/95 backdrop-blur-md border border-gray-200/80 shadow-sm rounded-2xl px-1.5 py-1 sm:px-2 sm:py-1.5">
           {saveNotice && (
-            <span className="text-[11px] font-semibold text-[#FF184C] px-2">{saveNotice}</span>
+            <span className="text-[11px] font-semibold text-[#FF184C] px-1.5 sm:px-2">{saveNotice}</span>
           )}
           {isLocked && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 text-amber-700 text-[11px] font-semibold border border-amber-200">
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-50 text-amber-700 text-[11px] font-semibold border border-amber-200">
               <Lock className="w-3 h-3" />
-              Non-Editable
+              <span className="hidden sm:inline">Non-Editable</span>
             </span>
           )}
           <button
@@ -1136,10 +1136,10 @@ export default function BoardPage() {
               if (isLocked) setSaveAsNew(true);
               setSaveModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-gray-900 hover:bg-gray-800 text-white transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-xs font-semibold bg-gray-900 hover:bg-gray-800 text-white transition cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" />
-            {isLocked ? 'Save Copy' : 'Save'}
+            <span>{isLocked ? 'Save Copy' : 'Save'}</span>
           </button>
           {!isLocked && (
             <>
@@ -1148,7 +1148,7 @@ export default function BoardPage() {
                 type="button"
                 onClick={handleUndo}
                 title="Undo (Ctrl+Z)"
-                className="p-2 rounded-xl text-gray-600 hover:bg-gray-100 cursor-pointer"
+                className="p-1.5 sm:p-2 rounded-xl text-gray-600 hover:bg-gray-100 cursor-pointer"
               >
                 <Undo2 className="w-4 h-4" />
               </button>
@@ -1156,7 +1156,7 @@ export default function BoardPage() {
                 type="button"
                 onClick={handleRedo}
                 title="Redo (Ctrl+Y)"
-                className="p-2 rounded-xl text-gray-600 hover:bg-gray-100 cursor-pointer"
+                className="p-1.5 sm:p-2 rounded-xl text-gray-600 hover:bg-gray-100 cursor-pointer"
               >
                 <Redo2 className="w-4 h-4" />
               </button>
@@ -1164,7 +1164,7 @@ export default function BoardPage() {
                 type="button"
                 onClick={handleClear}
                 title="Clear Board"
-                className="p-2 rounded-xl text-gray-600 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+                className="p-1.5 sm:p-2 rounded-xl text-gray-600 hover:bg-red-50 hover:text-red-600 cursor-pointer"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -1175,17 +1175,18 @@ export default function BoardPage() {
             type="button"
             onClick={handleDownloadImage}
             disabled={exporting}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#FF184C] hover:bg-[#E01442] text-white shadow-xs transition cursor-pointer"
+            title="Download Image"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs font-bold bg-[#FF184C] hover:bg-[#E01442] text-white shadow-xs transition cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            {exporting ? 'Exporting...' : 'Download Image'}
+            <span className="hidden sm:inline">{exporting ? 'Exporting...' : 'Download Image'}</span>
           </button>
         </div>
       </div>
 
       {/* Left Floating Miro Toolbar (hidden when locked) */}
       {!isLocked && (
-      <div className="fixed left-4 top-1/2 -translate-y-1/2 z-30 bg-white/95 backdrop-blur-md border border-gray-200/80 shadow-lg rounded-2xl p-2 flex flex-col gap-1">
+      <div className="fixed left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-30 bg-white/95 backdrop-blur-md border border-gray-200/80 shadow-lg rounded-2xl p-1.5 sm:p-2 flex flex-col gap-0.5 sm:gap-1">
         <button
           type="button"
           onClick={() => {
@@ -1401,7 +1402,7 @@ export default function BoardPage() {
 
       {/* Bottom Color, Font Size & Stroke Bar (hidden when locked) */}
       {!isLocked && (
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 bg-white/95 backdrop-blur-md border border-gray-200/80 shadow-lg rounded-full px-4 py-2 flex items-center gap-3.5 max-w-[95vw] overflow-x-auto">
+      <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-2.5 right-2.5 md:left-1/2 md:right-auto md:-translate-x-1/2 md:bottom-4 z-30 bg-white/95 backdrop-blur-md border border-gray-200/80 shadow-lg rounded-full px-3 py-1.5 sm:px-4 sm:py-2 flex items-center justify-between md:justify-start gap-2.5 sm:gap-3.5 overflow-x-auto">
         <div className="flex items-center gap-2.5 shrink-0">
           {COLORS.map((c) => (
             <button
@@ -1515,15 +1516,15 @@ export default function BoardPage() {
       )}
 
       {/* Bottom-Right Zoom & Center Controls */}
-      <div className="fixed bottom-4 right-4 z-30 bg-white/95 backdrop-blur-md border border-gray-200/80 shadow-sm rounded-full px-2 py-1 flex items-center gap-1 text-xs font-medium text-gray-700">
+      <div className="fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+3.5rem)] right-2.5 md:bottom-4 md:right-4 z-30 bg-white/95 backdrop-blur-md border border-gray-200/80 shadow-sm rounded-full px-1.5 py-1 sm:px-2 flex items-center gap-0.5 sm:gap-1 text-xs font-medium text-gray-700">
         <button
           type="button"
           onClick={handleCenterWorkspace}
           title="Back to Center"
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full hover:bg-rose-50 hover:text-[#FF184C] text-gray-700 cursor-pointer transition"
+          className="inline-flex items-center gap-1 px-2 py-1.5 sm:px-2.5 rounded-full hover:bg-rose-50 hover:text-[#FF184C] text-gray-700 cursor-pointer transition"
         >
           <LocateFixed className="w-3.5 h-3.5" />
-          <span>Center</span>
+          <span className="hidden sm:inline">Center</span>
         </button>
         <span className="h-3.5 w-px bg-gray-200" />
         <button
@@ -1579,7 +1580,7 @@ export default function BoardPage() {
                 height: it.h,
                 backgroundColor: it.kind === 'sticky' ? it.color : undefined,
               }}
-              className={`absolute group ${
+              className={`absolute group touch-none ${
                 tool === 'select' ? 'pointer-events-auto cursor-move' : 'pointer-events-none'
               } ${it.kind === 'sticky' ? 'p-3.5 shadow-md rounded-lg' : ''} ${
                 isSelected ? 'ring-2 ring-[#FF184C] ring-offset-2' : ''
