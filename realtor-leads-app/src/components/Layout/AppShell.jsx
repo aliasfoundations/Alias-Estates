@@ -52,10 +52,16 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [location.pathname]);
 
-  const handleTabTap = (e) => {
+  const triggerHardwareVibe = () => {
     try {
-      navigator.vibrate?.(25);
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate([40]);
+      }
     } catch {}
+  };
+
+  const handleTabTap = (e) => {
+    triggerHardwareVibe();
     const icon = e?.currentTarget?.querySelector('svg');
     if (icon) {
       icon.classList.remove('tab-vibrate');
@@ -255,6 +261,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
                 key={item.to}
                 to={item.to}
                 end={item.end}
+                onPointerDown={triggerHardwareVibe}
                 onClick={handleTabTap}
                 className={({ isActive }) =>
                   `relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-medium transition-colors duration-200 active:scale-95 ${

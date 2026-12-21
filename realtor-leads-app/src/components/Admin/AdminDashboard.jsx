@@ -76,10 +76,16 @@ export default function AdminDashboard() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [adminView, selectedId, activeTab]);
 
-  const triggerTabVibe = (e) => {
+  const triggerHardwareVibe = () => {
     try {
-      navigator.vibrate?.(25);
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate([40]);
+      }
     } catch {}
+  };
+
+  const triggerTabVibe = (e) => {
+    triggerHardwareVibe();
     const icon = e?.currentTarget?.querySelector('svg');
     if (icon) {
       icon.classList.remove('tab-vibrate');
@@ -1260,6 +1266,7 @@ export default function AdminDashboard() {
           />
           <button
             type="button"
+            onPointerDown={triggerHardwareVibe}
             onClick={(e) => {
               triggerTabVibe(e);
               setSelectedId(null);
@@ -1277,6 +1284,7 @@ export default function AdminDashboard() {
 
           <button
             type="button"
+            onPointerDown={triggerHardwareVibe}
             onClick={(e) => {
               triggerTabVibe(e);
               setSelectedId(null);
@@ -1295,6 +1303,7 @@ export default function AdminDashboard() {
 
           <button
             type="button"
+            onPointerDown={triggerHardwareVibe}
             onClick={(e) => {
               triggerTabVibe(e);
               setSelectedId(null);
@@ -1313,6 +1322,7 @@ export default function AdminDashboard() {
 
           <button
             type="button"
+            onPointerDown={triggerHardwareVibe}
             onClick={(e) => {
               triggerTabVibe(e);
               setSelectedId(null);
