@@ -647,123 +647,144 @@ export default function AdminDashboard() {
             )}
           </div>
         ) : !selectedId || !bundle?.client ? (
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-5">
+            <div className="flex items-end justify-between gap-4">
               <div>
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
                   Welcome back,{' '}
                   <span className="font-playfair-accent">{realtor?.full_name || 'Admin'}</span>
                 </h1>
-                <p className="mt-1 text-sm text-gray-500">
-                  ALIAS Estates CRM Admin overview — select a client to manage their calendar,
-                  content, documents, and inbox.
+                <p className="mt-0.5 text-xs sm:text-sm text-gray-400">
+                  {clients.length} active {clients.length === 1 ? 'client' : 'clients'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setNewClientOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white cursor-pointer self-start sm:self-auto"
+                className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                New Client Account
+                New Client
               </button>
             </div>
 
-            {/* Admin KPI Strip */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <div className="bg-white border border-[#E5E7EB] rounded-2xl p-5">
-                <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-gray-500">
-                  <span>Active Clients</span>
-                  <Users className="w-4 h-4 text-[#FF184C]" />
+            {/* Minimalistic 2x2 KPI Grid */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <button
+                type="button"
+                onClick={() => setAdminView('clients')}
+                className="text-left bg-white border border-gray-200/80 hover:border-gray-300 rounded-2xl p-4 transition cursor-pointer"
+              >
+                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-gray-400">
+                  <span>Clients</span>
+                  <Users className="w-3.5 h-3.5 text-gray-400" />
                 </div>
-                <div className="mt-3 text-3xl font-bold text-gray-900">
-                  <span className="font-playfair-accent">{clients.length}</span>
+                <div className="mt-2.5 text-2xl font-semibold tracking-tight text-gray-900">
+                  {clients.length}
                 </div>
-                <p className="mt-1 text-xs text-gray-400">Private client CRM accounts</p>
+              </button>
+
+              <div className="bg-white border border-gray-200/80 rounded-2xl p-4">
+                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-gray-400">
+                  <span>Scheduled</span>
+                  <CalendarDays className="w-3.5 h-3.5 text-gray-400" />
+                </div>
+                <div className="mt-2.5 text-2xl font-semibold tracking-tight text-gray-900">
+                  {clients.reduce((sum, c) => sum + (c.postCount || 0), 0)}
+                </div>
               </div>
 
-              <div className="bg-white border border-[#E5E7EB] rounded-2xl p-5">
-                <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-gray-500">
-                  <span>Scheduled Posts</span>
-                  <CalendarDays className="w-4 h-4 text-[#FF184C]" />
+              <div className="bg-white border border-gray-200/80 rounded-2xl p-4">
+                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-gray-400">
+                  <span>Content</span>
+                  <Sparkles className="w-3.5 h-3.5 text-gray-400" />
                 </div>
-                <div className="mt-3 text-3xl font-bold text-gray-900">
-                  <span className="font-playfair-accent">
-                    {clients.reduce((sum, c) => sum + (c.postCount || 0), 0)}
-                  </span>
+                <div className="mt-2.5 text-2xl font-semibold tracking-tight text-gray-900">
+                  {clients.reduce((sum, c) => sum + (c.contentCount || 0), 0)}
                 </div>
-                <p className="mt-1 text-xs text-gray-400">Across all client calendars</p>
               </div>
 
-              <div className="bg-white border border-[#E5E7EB] rounded-2xl p-5">
-                <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-gray-500">
-                  <span>Content For Clients</span>
-                  <Sparkles className="w-4 h-4 text-[#FF184C]" />
+              <button
+                type="button"
+                onClick={() => setAdminView('inbox')}
+                className="text-left bg-white border border-gray-200/80 hover:border-gray-300 rounded-2xl p-4 transition cursor-pointer"
+              >
+                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-gray-400">
+                  <span>Unread</span>
+                  <MessageSquare className="w-3.5 h-3.5 text-gray-400" />
                 </div>
-                <div className="mt-3 text-3xl font-bold text-gray-900">
-                  <span className="font-playfair-accent">
-                    {clients.reduce((sum, c) => sum + (c.contentCount || 0), 0)}
-                  </span>
+                <div
+                  className={`mt-2.5 text-2xl font-semibold tracking-tight ${
+                    clients.reduce((sum, c) => sum + (c.unreadCount || 0), 0) > 0
+                      ? 'text-[#FF184C]'
+                      : 'text-gray-900'
+                  }`}
+                >
+                  {clients.reduce((sum, c) => sum + (c.unreadCount || 0), 0)}
                 </div>
-                <p className="mt-1 text-xs text-gray-400">Reels, carousels, stories &amp; scripts</p>
-              </div>
-
-              <div className="bg-white border border-[#E5E7EB] rounded-2xl p-5">
-                <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-gray-500">
-                  <span>Unread Messages</span>
-                  <MessageSquare className="w-4 h-4 text-[#FF184C]" />
-                </div>
-                <div className="mt-3 text-3xl font-bold text-gray-900">
-                  <span className="font-playfair-accent">
-                    {clients.reduce((sum, c) => sum + (c.unreadCount || 0), 0)}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-gray-400">Client inbox messages waiting</p>
-              </div>
+              </button>
             </div>
 
-            {/* Client Roster */}
-            <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-gray-900">Client Accounts</h2>
-                <span className="text-xs text-gray-400">{clients.length} total</span>
+            {/* Minimalistic Client Accounts List */}
+            <div className="bg-white border border-gray-200/80 rounded-2xl overflow-hidden">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-gray-900">Client Accounts</h2>
+                <button
+                  type="button"
+                  onClick={() => setAdminView('clients')}
+                  className="text-xs font-medium text-[#FF184C] hover:text-[#E01442] cursor-pointer"
+                >
+                  View all
+                </button>
               </div>
 
               <div className="divide-y divide-gray-100">
-                {clients.map((c) => (
-                  <div
-                    key={c.id}
-                    className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                  >
-                    <div>
-                      <div className="text-sm font-bold text-gray-900">{c.full_name}</div>
-                      <div className="text-xs text-gray-500">
-                        {c.email} • {c.city_market || c.brokerage || 'ALIAS Estates'}
+                {clients.map((c) => {
+                  const initials = (c.full_name || 'CL')
+                    .split(' ')
+                    .map((n) => n[0])
+                    .join('')
+                    .slice(0, 2)
+                    .toUpperCase();
+                  return (
+                    <div
+                      key={c.id}
+                      onClick={() => setSelectedId(c.id)}
+                      className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-gray-50/70 active:bg-gray-100/70 transition cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-full bg-gray-900 text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                          {initials}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-gray-900 truncate">
+                            {c.full_name}
+                          </div>
+                          <div className="text-xs text-gray-400 truncate">
+                            {c.city_market || c.brokerage || c.email}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2.5 shrink-0">
+                        <span className="hidden sm:inline text-xs text-gray-400">
+                          {c.postCount || 0} posts · {c.contentCount || 0} content
+                        </span>
+                        {c.unreadCount > 0 && (
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-[#FF184C]">
+                            {c.unreadCount}
+                          </span>
+                        )}
+                        <ArrowRight className="w-4 h-4 text-gray-400" />
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-gray-100 text-gray-700">
-                        {c.postCount || 0} posts
-                      </span>
-                      <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-gray-100 text-gray-700">
-                        {c.contentCount || 0} content
-                      </span>
-                      {c.unreadCount > 0 && (
-                        <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-50 text-[#FF184C]">
-                          {c.unreadCount} unread
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setSelectedId(c.id)}
-                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-900 hover:bg-[#FF184C] text-white transition cursor-pointer"
-                      >
-                        Manage
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                  );
+                })}
+                {clients.length === 0 && (
+                  <div className="px-4 sm:px-5 py-8 text-center text-xs text-gray-400">
+                    No client accounts yet.
                   </div>
-                ))}
+                )}
               </div>
             </div>
           </div>

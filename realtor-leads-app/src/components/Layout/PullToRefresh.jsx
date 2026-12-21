@@ -3,11 +3,14 @@ import { RefreshCw } from 'lucide-react';
 
 const THRESHOLD = 58;
 const MAX_PULL = 84;
+const DEADZONE = 14;
 
 export default function PullToRefresh({ onRefresh, children }) {
   const [refreshing, setRefreshing] = useState(false);
+  const startXRef = useRef(null);
   const startYRef = useRef(null);
   const pullingRef = useRef(false);
+  const pullActiveRef = useRef(false);
   const pullYRef = useRef(0);
   const rafRef = useRef(null);
   const refreshingRef = useRef(false);
@@ -21,11 +24,9 @@ export default function PullToRefresh({ onRefresh, children }) {
         ? 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)'
         : 'none';
       if (y > 0) {
-        contentRef.current.style.willChange = 'transform';
         contentRef.current.style.transform = `translate3d(0, ${y}px, 0)`;
       } else {
         contentRef.current.style.transform = '';
-        contentRef.current.style.willChange = 'auto';
       }
     }
     if (indicatorRef.current) {
@@ -50,32 +51,52 @@ export default function PullToRefresh({ onRefresh, children }) {
   };
 
   const handleTouchStart = (e) => {
-    if (refreshingRef.current) return;
-    if (window.scrollY > 2) return;
+    if (refreshingRef.current || e.touches.length !== 1) return;
+    if (window.scrollY > 1) return;
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     let el = e.target;
     while (el && el !== e.currentTarget) {
-      if (el.scrollHeight > el.clientHeight && el.scrollTop > 2) {
+      if (el.scrollHeight > el.clientHeight && el.scrollTop > 1) {
         return;
       }
       el = el.parentElement;
     }
+    startXRef.current = e.touches[0].clientX;
     startYRef.current = e.touches[0].clientY;
     pullingRef.current = true;
+    pullActiveRef.current = false;
     pullYRef.current = 0;
   };
 
   const handleTouchMove = (e) => {
     if (!pullingRef.current || startYRef.current === null || refreshingRef.current) return;
+    const dx = e.touches[0].clientX - startXRef.current;
     const dy = e.touches[0].clientY - startYRef.current;
-    if (dy <= 0) {
+
+    if (!pullActiveRef.current) {
+      // Yield immediately to native scrolling if user scrolls down, swipes horizontally, or page moved
+      if (dy < 0 || Math.abs(dx) > Math.abs(dy) || window.scrollY > 1) {
+        pullingRef.current = false;
+        startYRef.current = null;
+        startXRef.current = null;
+        return;
+      }
+      if (dy < DEADZONE) return;
+      pullActiveRef.current = true;
+    }
+
+    const effectiveDy = dy - DEADZONE;
+    if (effectiveDy <= 0) {
       if (pullYRef.current !== 0) {
         pullYRef.current = 0;
         scheduleFrame(0);
       }
       return;
     }
-    if (window.scrollY <= 2) {
-      const damped = Math.min(MAX_PULL, dy * 0.4);
+
+    if (window.scrollY <= 1) {
+      const damped = Math.min(MAX_PULL, effectiveDy * 0.42);
       pullYRef.current = damped;
       scheduleFrame(damped);
     }
@@ -83,12 +104,16 @@ export default function PullToRefresh({ onRefresh, children }) {
 
   const handleTouchEnd = async () => {
     if (!pullingRef.current) return;
+    const wasActive = pullActiveRef.current;
     pullingRef.current = false;
+    pullActiveRef.current = false;
     startYRef.current = null;
+    startXRef.current = null;
     if (rafRef.current) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
+    if (!wasActive) return;
 
     if (pullYRef.current >= THRESHOLD && !refreshingRef.current) {
       refreshingRef.current = true;
@@ -117,7 +142,8 @@ export default function PullToRefresh({ onRefresh, children }) {
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className="relative flex-1 flex flex-col min-w-0 touch-pan-y"
+      onTouchCancel={handleTouchEnd}
+      className="relative flex-1 flex flex-col min-w-0"
     >
       <div
         ref={indicatorRef}
