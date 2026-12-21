@@ -21,38 +21,59 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
   const [sending, setSending] = useState(false);
   const [loadingContacts, setLoadingContacts] = useState(true);
   const [keyboardHeight, setKeyboardHeight] = useState(null);
+  const inputFocusedRef = useRef(false);
   const messagesBoxRef = useRef(null);
+
+  const syncKeyboardViewport = useCallback(() => {
+    if (window.innerWidth >= 1024) {
+      setKeyboardHeight(null);
+      document.body.classList.remove('keyboard-open');
+      return;
+    }
+    const vv = window.visualViewport;
+    const vh = vv ? vv.height : window.innerHeight;
+    if (inputFocusedRef.current) {
+      document.body.classList.add('keyboard-open');
+      setKeyboardHeight(Math.max(220, Math.round(vh - 88)));
+      window.scrollTo(0, 0);
+      requestAnimationFrame(() => {
+        if (messagesBoxRef.current) {
+          messagesBoxRef.current.scrollTop = messagesBoxRef.current.scrollHeight;
+        }
+      });
+    } else {
+      document.body.classList.remove('keyboard-open');
+      setKeyboardHeight(null);
+    }
+  }, []);
 
   useEffect(() => {
     const vv = window.visualViewport;
     if (!vv) return;
-    const onViewportChange = () => {
-      if (window.innerWidth >= 1024) {
-        setKeyboardHeight(null);
-        document.body.classList.remove('keyboard-open');
-        return;
-      }
-      const isKb = vv.height < window.innerHeight * 0.82;
-      if (isKb) {
-        document.body.classList.add('keyboard-open');
-        setKeyboardHeight(Math.max(240, Math.round(vv.height - 86)));
-        window.scrollTo(0, 0);
-        requestAnimationFrame(() => {
-          if (messagesBoxRef.current) {
-            messagesBoxRef.current.scrollTop = messagesBoxRef.current.scrollHeight;
-          }
-        });
-      } else {
-        document.body.classList.remove('keyboard-open');
-        setKeyboardHeight(null);
-      }
-    };
-    vv.addEventListener('resize', onViewportChange);
+    vv.addEventListener('resize', syncKeyboardViewport);
+    vv.addEventListener('scroll', syncKeyboardViewport);
     return () => {
-      vv.removeEventListener('resize', onViewportChange);
+      vv.removeEventListener('resize', syncKeyboardViewport);
+      vv.removeEventListener('scroll', syncKeyboardViewport);
       document.body.classList.remove('keyboard-open');
     };
-  }, []);
+  }, [syncKeyboardViewport]);
+
+  const handleInputFocus = () => {
+    inputFocusedRef.current = true;
+    syncKeyboardViewport();
+    setTimeout(syncKeyboardViewport, 120);
+    setTimeout(syncKeyboardViewport, 320);
+  };
+
+  const handleInputBlur = () => {
+    inputFocusedRef.current = false;
+    setTimeout(() => {
+      if (!inputFocusedRef.current) {
+        syncKeyboardViewport();
+      }
+    }, 80);
+  };
 
   const loadContacts = useCallback(async () => {
     try {
@@ -300,6 +321,8 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
                 <input
                   type="text"
                   value={draft}
+                  onFocus={handleInputFocus}
+                  onBlur={handleInputBlur}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder={`Message ${selectedPeer.full_name}...`}
                   className="min-w-0 flex-1 px-3.5 sm:px-4 py-2.5 rounded-full border border-gray-200 text-sm focus:outline-none focus:border-[#FF184C]"
