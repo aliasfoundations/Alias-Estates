@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -32,7 +32,6 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [vibeIdx, setVibeIdx] = useState(-1);
 
   const activeIndex = Math.max(
     0,
@@ -40,24 +39,25 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
       item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
     )
   );
-  const prevIndexRef = useRef(activeIndex);
-  const slideClass =
-    activeIndex > prevIndexRef.current
-      ? 'tab-slide-right'
-      : activeIndex < prevIndexRef.current
-      ? 'tab-slide-left'
-      : 'tab-enter';
+  const tabAnimRef = useRef({ idx: activeIndex, cls: 'tab-enter' });
+  if (tabAnimRef.current.idx !== activeIndex) {
+    tabAnimRef.current = {
+      idx: activeIndex,
+      cls: activeIndex > tabAnimRef.current.idx ? 'tab-slide-right' : 'tab-slide-left',
+    };
+  }
+  const slideClass = tabAnimRef.current.cls;
 
-  useEffect(() => {
-    prevIndexRef.current = activeIndex;
-  }, [activeIndex]);
-
-  const handleTabTap = (idx) => {
+  const handleTabTap = (e) => {
     try {
-      navigator.vibrate?.(12);
+      navigator.vibrate?.(25);
     } catch {}
-    setVibeIdx(idx);
-    setTimeout(() => setVibeIdx(-1), 240);
+    const icon = e?.currentTarget?.querySelector('svg');
+    if (icon) {
+      icon.classList.remove('tab-vibrate');
+      void icon.getBoundingClientRect();
+      icon.classList.add('tab-vibrate');
+    }
   };
 
   const handleRefresh = async () => {
@@ -174,15 +174,23 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
       </aside>
 
       {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/30 backdrop-blur-xs"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="relative w-64 max-w-[80vw] h-full z-10">{SidebarContent}</div>
+      <div
+        className={`fixed inset-0 z-50 lg:hidden flex transition-opacity duration-300 ${
+          mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        <div
+          className="fixed inset-0 bg-black/30 backdrop-blur-xs"
+          onClick={() => setMobileOpen(false)}
+        />
+        <div
+          className={`relative w-64 max-w-[80vw] h-full z-10 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+            mobileOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          {SidebarContent}
         </div>
-      )}
+      </div>
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
@@ -236,14 +244,14 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
             }}
             className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-full bg-[#FF184C]/12"
           />
-          {navItems.map((item, idx) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
-                onClick={() => handleTabTap(idx)}
+                onClick={handleTabTap}
                 className={({ isActive }) =>
                   `relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-medium transition-colors duration-200 active:scale-95 ${
                     isActive
@@ -252,7 +260,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
                   }`
                 }
               >
-                <Icon className={`w-4 h-4 mb-0.5 ${vibeIdx === idx ? 'tab-vibrate' : ''}`} />
+                <Icon className="w-4 h-4 mb-0.5" />
                 <span className="truncate">{item.short}</span>
                 {item.to === '/app/inbox' && unreadCount > 0 && (
                   <span className="absolute top-1 right-2.5 w-2 h-2 rounded-full bg-[#FF184C]" />

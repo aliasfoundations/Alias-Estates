@@ -24,7 +24,7 @@ button, a, input, select, textarea {
 @keyframes tabSlideFromRight {
   0% {
     opacity: 0;
-    transform: translate3d(28px, 0, 0);
+    transform: translate3d(20px, 0, 0);
   }
   100% {
     opacity: 1;
@@ -35,7 +35,7 @@ button, a, input, select, textarea {
 @keyframes tabSlideFromLeft {
   0% {
     opacity: 0;
-    transform: translate3d(-28px, 0, 0);
+    transform: translate3d(-20px, 0, 0);
   }
   100% {
     opacity: 1;
@@ -44,26 +44,30 @@ button, a, input, select, textarea {
 }
 
 @keyframes tabVibrate {
-  0% { transform: scale(1); }
-  25% { transform: scale(0.9) rotate(-4deg); }
-  55% { transform: scale(1.08) rotate(3deg); }
-  80% { transform: scale(0.98) rotate(-1deg); }
-  100% { transform: scale(1) rotate(0deg); }
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  20% { transform: translate3d(-2px, 0, 0) scale(0.92); }
+  45% { transform: translate3d(2px, 0, 0) scale(1.08); }
+  70% { transform: translate3d(-1.5px, 0, 0) scale(1.02); }
+  85% { transform: translate3d(1px, 0, 0) scale(1); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
 }
 
 .tab-enter {
-  animation: tabEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tabEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 .tab-slide-right {
-  animation: tabSlideFromRight 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tabSlideFromRight 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 .tab-slide-left {
-  animation: tabSlideFromLeft 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tabSlideFromLeft 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 .tab-vibrate {

@@ -45,7 +45,6 @@ export default function AdminDashboard() {
   const [inboxClientId, setInboxClientId] = useState(null);
   const [dmRefreshKey, setDmRefreshKey] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
-  const [vibeIdx, setVibeIdx] = useState(-1);
   const [inboxBundle, setInboxBundle] = useState(null);
   const [inboxDraft, setInboxDraft] = useState('');
   const [adminMessageToast, setAdminMessageToast] = useState(null);
@@ -64,24 +63,25 @@ export default function AdminDashboard() {
       : adminView === 'inbox'
       ? 3
       : 0;
-  const prevBottomIdxRef = useRef(activeBottomIdx);
-  const slideClass =
-    activeBottomIdx > prevBottomIdxRef.current
-      ? 'tab-slide-right'
-      : activeBottomIdx < prevBottomIdxRef.current
-      ? 'tab-slide-left'
-      : 'tab-enter';
+  const tabAnimRef = useRef({ idx: activeBottomIdx, cls: 'tab-enter' });
+  if (tabAnimRef.current.idx !== activeBottomIdx) {
+    tabAnimRef.current = {
+      idx: activeBottomIdx,
+      cls: activeBottomIdx > tabAnimRef.current.idx ? 'tab-slide-right' : 'tab-slide-left',
+    };
+  }
+  const slideClass = tabAnimRef.current.cls;
 
-  useEffect(() => {
-    prevBottomIdxRef.current = activeBottomIdx;
-  }, [activeBottomIdx]);
-
-  const triggerTabVibe = (idx) => {
+  const triggerTabVibe = (e) => {
     try {
-      navigator.vibrate?.(12);
+      navigator.vibrate?.(25);
     } catch {}
-    setVibeIdx(idx);
-    setTimeout(() => setVibeIdx(-1), 240);
+    const icon = e?.currentTarget?.querySelector('svg');
+    if (icon) {
+      icon.classList.remove('tab-vibrate');
+      void icon.getBoundingClientRect();
+      icon.classList.add('tab-vibrate');
+    }
   };
 
   // Editable forms
@@ -391,15 +391,23 @@ export default function AdminDashboard() {
       </aside>
 
       {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/30 backdrop-blur-xs"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="relative w-72 max-w-[82vw] h-full z-10">{SidebarContent}</div>
+      <div
+        className={`fixed inset-0 z-50 lg:hidden flex transition-opacity duration-300 ${
+          mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        <div
+          className="fixed inset-0 bg-black/30 backdrop-blur-xs"
+          onClick={() => setMobileOpen(false)}
+        />
+        <div
+          className={`relative w-72 max-w-[82vw] h-full z-10 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+            mobileOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          {SidebarContent}
         </div>
-      )}
+      </div>
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
@@ -1248,8 +1256,8 @@ export default function AdminDashboard() {
           />
           <button
             type="button"
-            onClick={() => {
-              triggerTabVibe(0);
+            onClick={(e) => {
+              triggerTabVibe(e);
               setSelectedId(null);
               setAdminView('dashboard');
             }}
@@ -1259,14 +1267,14 @@ export default function AdminDashboard() {
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            <LayoutDashboard className={`w-4.5 h-4.5 mb-0.5 ${vibeIdx === 0 ? 'tab-vibrate' : ''}`} />
+            <LayoutDashboard className="w-4.5 h-4.5 mb-0.5" />
             <span>Home</span>
           </button>
 
           <button
             type="button"
-            onClick={() => {
-              triggerTabVibe(1);
+            onClick={(e) => {
+              triggerTabVibe(e);
               setSelectedId(null);
               setAdminView('clients');
               loadClients();
@@ -1277,14 +1285,14 @@ export default function AdminDashboard() {
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            <Users className={`w-4.5 h-4.5 mb-0.5 ${vibeIdx === 1 ? 'tab-vibrate' : ''}`} />
+            <Users className="w-4.5 h-4.5 mb-0.5" />
             <span>Clients</span>
           </button>
 
           <button
             type="button"
-            onClick={() => {
-              triggerTabVibe(2);
+            onClick={(e) => {
+              triggerTabVibe(e);
               setSelectedId(null);
               setAdminView('boards');
               loadClients();
@@ -1295,14 +1303,14 @@ export default function AdminDashboard() {
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            <PenTool className={`w-4.5 h-4.5 mb-0.5 ${vibeIdx === 2 ? 'tab-vibrate' : ''}`} />
+            <PenTool className="w-4.5 h-4.5 mb-0.5" />
             <span>Boards</span>
           </button>
 
           <button
             type="button"
-            onClick={() => {
-              triggerTabVibe(3);
+            onClick={(e) => {
+              triggerTabVibe(e);
               setSelectedId(null);
               setAdminView('inbox');
               loadClients();
@@ -1313,7 +1321,7 @@ export default function AdminDashboard() {
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            <MessageSquare className={`w-4.5 h-4.5 mb-0.5 ${vibeIdx === 3 ? 'tab-vibrate' : ''}`} />
+            <MessageSquare className="w-4.5 h-4.5 mb-0.5" />
             <span>Inbox</span>
             {totalUnread > 0 && (
               <span className="absolute top-1 right-3 w-2 h-2 rounded-full bg-[#FF184C]" />
