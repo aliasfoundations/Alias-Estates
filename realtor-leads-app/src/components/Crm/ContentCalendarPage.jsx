@@ -252,14 +252,14 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
                         </div>
                       </>
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-[#111827] to-[#1F2937] p-2 flex flex-col justify-between text-left">
+                      <div className="w-full h-full bg-gradient-to-br from-rose-50 via-white to-gray-50 border border-rose-100 rounded-xl p-2 flex flex-col justify-between text-left">
                         <div className="flex items-center justify-between">
                           <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-[#FF184C] text-white">
                             {slot.type || 'Post'}
                           </span>
-                          {slot.image && <ExternalLink className="w-3 h-3 text-white/70" />}
+                          {slot.image && <ExternalLink className="w-3 h-3 text-[#FF184C]" />}
                         </div>
-                        <span className="text-[10px] font-semibold text-white line-clamp-2 leading-tight">
+                        <span className="text-[10px] font-semibold text-neutral-900 line-clamp-2 leading-tight">
                           {slot.title}
                         </span>
                       </div>
@@ -308,22 +308,22 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
                   href={selectedPost.image}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mb-4 flex items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-br from-[#111827] to-[#1F2937] text-white border border-white/10 shadow-md hover:opacity-95 transition group"
+                  className="mb-4 flex items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-br from-rose-50 via-white to-gray-50 text-neutral-900 border border-rose-200/80 shadow-[0_4px_16px_rgba(255,24,76,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] hover:border-[#FF184C]/50 transition group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-[#FF184C] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#FF184C] flex items-center justify-center shrink-0 shadow-xs">
                       <FolderOpen className="w-5 h-5 text-white" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-sm font-bold text-white truncate">
+                      <div className="text-sm font-bold text-neutral-900 truncate">
                         Open Media in Google Drive
                       </div>
-                      <div className="text-[11px] text-gray-300 truncate">
+                      <div className="text-[11px] text-neutral-500 truncate">
                         View {selectedPost.type || 'content'} assets &amp; files
                       </div>
                     </div>
                   </div>
-                  <span className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-900 group-hover:bg-[#FF184C] group-hover:text-white transition">
+                  <span className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FF184C] text-white group-hover:bg-[#E01442] transition">
                     Open
                     <ExternalLink className="w-3.5 h-3.5" />
                   </span>
