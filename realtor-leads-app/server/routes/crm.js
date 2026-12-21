@@ -695,6 +695,19 @@ router.put('/admin/clients/:clientId/documents/:docType', requireAdmin, (req, re
   return res.status(201).json({ document: parseDoc(created) });
 });
 
+router.delete('/admin/clients/:clientId/documents/:docType', requireAdmin, (req, res) => {
+  const docType = String(req.params.docType).toUpperCase();
+  const existing = db
+    .prepare('SELECT id FROM crm_documents WHERE client_id = ? AND doc_type = ?')
+    .get(req.params.clientId, docType);
+  if (existing) {
+    db.prepare('DELETE FROM crm_documents WHERE id = ?').run(existing.id);
+    deleteRowFromSupabase('crm_documents', existing.id);
+    emitUpdate(req.params.clientId, 'document_updated');
+  }
+  return res.json({ ok: true });
+});
+
 router.post('/admin/clients/:clientId/messages', requireAdmin, (req, res) => {
   const { body } = req.body || {};
   if (!body || !String(body).trim()) {

@@ -1300,6 +1300,18 @@ export default function AdminDashboard() {
 
                       <button
                         type="button"
+                        onClick={async () => {
+                          await api.admin.deleteDocument(selectedId, docSubTab);
+                          await loadClientBundle(selectedId);
+                          showToast(`${docSubTab} removed from Client CRM.`);
+                        }}
+                        className="px-3.5 py-2 rounded-full border border-red-200 text-xs font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer"
+                      >
+                        Remove
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => handleSaveDoc(docSubTab)}
                         className="px-5 py-2 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white shadow-xs transition cursor-pointer"
                       >

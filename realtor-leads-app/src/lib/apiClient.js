@@ -177,6 +177,10 @@ export const api = {
         method: 'PUT',
         body: JSON.stringify(payload),
       }),
+    deleteDocument: (clientId, docType) =>
+      request(`/api/crm/admin/clients/${clientId}/documents/${docType}`, {
+        method: 'DELETE',
+      }),
     sendMessage: (clientId, body) =>
       request(`/api/crm/admin/clients/${clientId}/messages`, {
         method: 'POST',
