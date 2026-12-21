@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -32,6 +32,33 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [vibeIdx, setVibeIdx] = useState(-1);
+
+  const activeIndex = Math.max(
+    0,
+    navItems.findIndex((item) =>
+      item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
+    )
+  );
+  const prevIndexRef = useRef(activeIndex);
+  const slideClass =
+    activeIndex > prevIndexRef.current
+      ? 'tab-slide-right'
+      : activeIndex < prevIndexRef.current
+      ? 'tab-slide-left'
+      : 'tab-enter';
+
+  useEffect(() => {
+    prevIndexRef.current = activeIndex;
+  }, [activeIndex]);
+
+  const handleTabTap = (idx) => {
+    try {
+      navigator.vibrate?.(12);
+    } catch {}
+    setVibeIdx(idx);
+    setTimeout(() => setVibeIdx(-1), 240);
+  };
 
   const handleRefresh = async () => {
     if (refreshing) return;
@@ -191,8 +218,8 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
 
         <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.75rem)] lg:hidden shrink-0" />
         <PullToRefresh onRefresh={handleRefresh}>
-          <main className="flex-1 px-4 sm:px-8 pt-3 pb-24 lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto">
-            <div key={location.pathname} className="tab-enter">
+          <main className="flex-1 px-4 sm:px-8 pt-3 pb-24 lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto overflow-x-clip">
+            <div key={location.pathname} className={slideClass}>
               <Outlet />
             </div>
           </main>
@@ -200,22 +227,32 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
 
         {/* Mobile Floating Glassmorphism Navigation Bar */}
         <nav className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.10)] px-1.5 py-1.5 grid grid-cols-6 gap-0.5">
-          {navItems.map((item) => {
+          <div
+            aria-hidden="true"
+            style={{
+              width: 'calc((100% - 0.75rem) / 6)',
+              transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
+              transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+            className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-full bg-[#FF184C]/12"
+          />
+          {navItems.map((item, idx) => {
             const Icon = item.icon;
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
+                onClick={() => handleTabTap(idx)}
                 className={({ isActive }) =>
-                  `relative flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-medium transition-all duration-200 active:scale-95 ${
+                  `relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-medium transition-colors duration-200 active:scale-95 ${
                     isActive
-                      ? 'bg-[#FF184C]/12 text-[#FF184C] font-semibold'
+                      ? 'text-[#FF184C] font-semibold'
                       : 'text-gray-600 hover:text-gray-900'
                   }`
                 }
               >
-                <Icon className="w-4 h-4 mb-0.5" />
+                <Icon className={`w-4 h-4 mb-0.5 ${vibeIdx === idx ? 'tab-vibrate' : ''}`} />
                 <span className="truncate">{item.short}</span>
                 {item.to === '/app/inbox' && unreadCount > 0 && (
                   <span className="absolute top-1 right-2.5 w-2 h-2 rounded-full bg-[#FF184C]" />

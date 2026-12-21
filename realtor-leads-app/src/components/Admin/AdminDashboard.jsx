@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Users,
@@ -45,7 +45,36 @@ export default function AdminDashboard() {
   const [inboxClientId, setInboxClientId] = useState(null);
   const [dmRefreshKey, setDmRefreshKey] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [vibeIdx, setVibeIdx] = useState(-1);
   const [inboxBundle, setInboxBundle] = useState(null);
+
+  const activeBottomIdx =
+    adminView === 'clients' || selectedId
+      ? 1
+      : adminView === 'boards'
+      ? 2
+      : adminView === 'inbox'
+      ? 3
+      : 0;
+  const prevBottomIdxRef = useRef(activeBottomIdx);
+  const slideClass =
+    activeBottomIdx > prevBottomIdxRef.current
+      ? 'tab-slide-right'
+      : activeBottomIdx < prevBottomIdxRef.current
+      ? 'tab-slide-left'
+      : 'tab-enter';
+
+  useEffect(() => {
+    prevBottomIdxRef.current = activeBottomIdx;
+  }, [activeBottomIdx]);
+
+  const triggerTabVibe = (idx) => {
+    try {
+      navigator.vibrate?.(12);
+    } catch {}
+    setVibeIdx(idx);
+    setTimeout(() => setVibeIdx(-1), 240);
+  };
   const [inboxDraft, setInboxDraft] = useState('');
   const [adminMessageToast, setAdminMessageToast] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -417,7 +446,7 @@ export default function AdminDashboard() {
             showToast('Refreshed');
           }}
         >
-          <main className="flex-1 px-4 sm:px-8 pt-3 pb-24 lg:py-6 lg:pb-8 max-w-6xl w-full mx-auto space-y-6">
+          <main className="flex-1 px-4 sm:px-8 pt-3 pb-24 lg:py-6 lg:pb-8 max-w-6xl w-full mx-auto space-y-6 overflow-x-clip">
         {toast && (
           <div className="fixed bottom-6 right-6 z-50 bg-gray-900 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-lg flex items-center gap-2">
             <Check className="w-4 h-4 text-emerald-400" />
@@ -425,7 +454,7 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        <div key={`${adminView}-${selectedId || 'root'}-${activeTab}`} className="tab-enter space-y-6">
+        <div key={`${adminView}-${selectedId || 'root'}-${activeTab}`} className={`${slideClass} space-y-6`}>
         {!selectedId && adminView === 'inbox' ? (
           <InboxPage
             mode="admin"
@@ -1208,70 +1237,83 @@ export default function AdminDashboard() {
 
         {/* Mobile Floating Glassmorphism Bottom Navigation Bar */}
         <nav className="lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-3 z-30 mx-auto max-w-md rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.10)] px-2 py-1.5 grid grid-cols-4 gap-1">
+          <div
+            aria-hidden="true"
+            style={{
+              width: 'calc((100% - 1rem) / 4)',
+              transform: `translate3d(${activeBottomIdx * 100}%, 0, 0)`,
+              transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+            className="pointer-events-none absolute top-1.5 bottom-1.5 left-2 rounded-full bg-[#FF184C]/12"
+          />
           <button
             type="button"
             onClick={() => {
+              triggerTabVibe(0);
               setSelectedId(null);
               setAdminView('dashboard');
             }}
-            className={`flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-              !selectedId && adminView === 'dashboard'
-                ? 'bg-[#FF184C]/12 text-[#FF184C] font-semibold'
+            className={`relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition-colors duration-200 active:scale-95 cursor-pointer ${
+              activeBottomIdx === 0
+                ? 'text-[#FF184C] font-semibold'
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            <LayoutDashboard className="w-4.5 h-4.5 mb-0.5" />
+            <LayoutDashboard className={`w-4.5 h-4.5 mb-0.5 ${vibeIdx === 0 ? 'tab-vibrate' : ''}`} />
             <span>Home</span>
           </button>
 
           <button
             type="button"
             onClick={() => {
+              triggerTabVibe(1);
               setSelectedId(null);
               setAdminView('clients');
               loadClients();
             }}
-            className={`flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-              adminView === 'clients' || selectedId
-                ? 'bg-[#FF184C]/12 text-[#FF184C] font-semibold'
+            className={`relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition-colors duration-200 active:scale-95 cursor-pointer ${
+              activeBottomIdx === 1
+                ? 'text-[#FF184C] font-semibold'
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            <Users className="w-4.5 h-4.5 mb-0.5" />
+            <Users className={`w-4.5 h-4.5 mb-0.5 ${vibeIdx === 1 ? 'tab-vibrate' : ''}`} />
             <span>Clients</span>
           </button>
 
           <button
             type="button"
             onClick={() => {
+              triggerTabVibe(2);
               setSelectedId(null);
               setAdminView('boards');
               loadClients();
             }}
-            className={`flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
-              !selectedId && adminView === 'boards'
-                ? 'bg-[#FF184C]/12 text-[#FF184C] font-semibold'
+            className={`relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition-colors duration-200 active:scale-95 cursor-pointer ${
+              activeBottomIdx === 2
+                ? 'text-[#FF184C] font-semibold'
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            <PenTool className="w-4.5 h-4.5 mb-0.5" />
+            <PenTool className={`w-4.5 h-4.5 mb-0.5 ${vibeIdx === 2 ? 'tab-vibrate' : ''}`} />
             <span>Boards</span>
           </button>
 
           <button
             type="button"
             onClick={() => {
+              triggerTabVibe(3);
               setSelectedId(null);
               setAdminView('inbox');
               loadClients();
             }}
-            className={`flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition cursor-pointer relative ${
-              !selectedId && adminView === 'inbox'
-                ? 'bg-[#FF184C]/12 text-[#FF184C] font-semibold'
+            className={`relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition-colors duration-200 active:scale-95 cursor-pointer ${
+              activeBottomIdx === 3
+                ? 'text-[#FF184C] font-semibold'
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            <MessageSquare className="w-4.5 h-4.5 mb-0.5" />
+            <MessageSquare className={`w-4.5 h-4.5 mb-0.5 ${vibeIdx === 3 ? 'tab-vibrate' : ''}`} />
             <span>Inbox</span>
             {totalUnread > 0 && (
               <span className="absolute top-1 right-3 w-2 h-2 rounded-full bg-[#FF184C]" />

@@ -21,9 +21,53 @@ button, a, input, select, textarea {
   }
 }
 
+@keyframes tabSlideFromRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tabSlideFromLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tabVibrate {
+  0% { transform: scale(1); }
+  25% { transform: scale(0.9) rotate(-4deg); }
+  55% { transform: scale(1.08) rotate(3deg); }
+  80% { transform: scale(0.98) rotate(-1deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
 .tab-enter {
   animation: tabEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
+}
+
+.tab-slide-right {
+  animation: tabSlideFromRight 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.tab-slide-left {
+  animation: tabSlideFromLeft 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.tab-vibrate {
+  animation: tabVibrate 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @font-face {
