@@ -47,6 +47,14 @@ export default function AdminDashboard() {
   const [refreshing, setRefreshing] = useState(false);
   const [vibeIdx, setVibeIdx] = useState(-1);
   const [inboxBundle, setInboxBundle] = useState(null);
+  const [inboxDraft, setInboxDraft] = useState('');
+  const [adminMessageToast, setAdminMessageToast] = useState(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [selectedId, setSelectedId] = useState(null);
+  const [bundle, setBundle] = useState(null);
+  const [activeTab, setActiveTab] = useState('info');
+  const [toast, setToast] = useState('');
 
   const activeBottomIdx =
     adminView === 'clients' || selectedId
@@ -75,14 +83,6 @@ export default function AdminDashboard() {
     setVibeIdx(idx);
     setTimeout(() => setVibeIdx(-1), 240);
   };
-  const [inboxDraft, setInboxDraft] = useState('');
-  const [adminMessageToast, setAdminMessageToast] = useState(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [search, setSearch] = useState('');
-  const [selectedId, setSelectedId] = useState(null);
-  const [bundle, setBundle] = useState(null);
-  const [activeTab, setActiveTab] = useState('info');
-  const [toast, setToast] = useState('');
 
   // Editable forms
   const [clientForm, setClientForm] = useState({});
