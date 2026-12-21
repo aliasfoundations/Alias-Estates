@@ -11,6 +11,26 @@ function getInitials(name = '') {
     .join('') || 'A';
 }
 
+function renderMessageBody(body, isMine) {
+  const parts = String(body || '').split(/(https?:\/\/[^\s]+)/g);
+  return parts.map((part, i) => {
+    if (/^https?:\/\/[^\s]+$/.test(part)) {
+      return (
+        <a
+          key={i}
+          href={part}
+          className={`underline font-medium break-all ${
+            isMine ? 'text-white' : 'text-[#FF184C]'
+          }`}
+        >
+          {part}
+        </a>
+      );
+    }
+    return <React.Fragment key={i}>{part}</React.Fragment>;
+  });
+}
+
 export default function InboxPage({ mode = 'client', initialPeerId = null, refreshKey = 0, onUnreadChange }) {
   const [contacts, setContacts] = useState([]);
   const [selectedId, setSelectedId] = useState(initialPeerId || null);
@@ -318,7 +338,7 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
                               : 'bg-white border border-gray-200 text-gray-800 rounded-bl-sm'
                           }`}
                         >
-                          {msg.body}
+                          {renderMessageBody(msg.body, isMine)}
                         </div>
                       </div>
                     );
