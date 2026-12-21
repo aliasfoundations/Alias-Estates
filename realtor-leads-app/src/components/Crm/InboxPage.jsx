@@ -152,7 +152,7 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
   return (
     <div
       style={keyboardHeight ? { height: `${keyboardHeight}px` } : undefined}
-      className="flex flex-col gap-2 h-[calc(100dvh-9.5rem)] lg:h-auto lg:block lg:space-y-4 max-w-5xl"
+      className="flex flex-col gap-2 h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-9.25rem)] lg:h-auto lg:block lg:space-y-4 max-w-5xl"
     >
       <div className={`${mobileShowChat ? 'hidden lg:block' : 'block'} shrink-0`}>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">

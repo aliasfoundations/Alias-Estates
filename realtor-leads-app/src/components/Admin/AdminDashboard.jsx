@@ -462,7 +462,7 @@ export default function AdminDashboard() {
             showToast('Refreshed');
           }}
         >
-          <main className="flex-1 px-4 sm:px-8 pt-2 pb-22 lg:py-6 lg:pb-8 max-w-6xl w-full mx-auto space-y-4 sm:space-y-6 overflow-x-clip">
+          <main className="flex-1 px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:py-6 lg:pb-8 max-w-6xl w-full mx-auto space-y-4 sm:space-y-6 overflow-x-clip">
         {toast && (
           <div className="fixed bottom-6 right-6 z-50 bg-gray-900 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-lg flex items-center gap-2">
             <Check className="w-4 h-4 text-emerald-400" />
