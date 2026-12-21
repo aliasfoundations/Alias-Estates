@@ -330,10 +330,13 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
                     <div className="w-10 h-10 rounded-xl bg-[#FF184C] flex items-center justify-center shrink-0 shadow-xs">
                       <FolderOpen className="w-5 h-5 text-white" />
                     </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-neutral-900 truncate">
-                          Open Media in Google Drive
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm font-bold text-neutral-900">
+                        Open in Google Drive
+                      </div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                        <span className="text-xs text-neutral-500">
+                          View {selectedPost.type || 'content'} assets
                         </span>
                         <span
                           className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${
@@ -344,9 +347,6 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
                         >
                           {selectedPost.status || 'Posted'}
                         </span>
-                      </div>
-                      <div className="text-[11px] text-neutral-500 truncate">
-                        View {selectedPost.type || 'content'} assets &amp; files
                       </div>
                     </div>
                   </div>
