@@ -284,17 +284,17 @@ router.get('/dm/contacts', (req, res) => {
   if (me.role === 'ADMIN') {
     const otherAdmins = db
       .prepare(
-        "SELECT id, full_name, email, role, city_market, avatar_url FROM realtors WHERE role = 'ADMIN' AND id != ? AND LOWER(email) IN ('bruce@aliasestates.com', 'deja@aliasestates.com') AND is_active = 1 ORDER BY full_name ASC"
+        "SELECT id, full_name, email, role, city_market, avatar_url, phone, contact_email, brokerage, instagram_handle, facebook_url, website_url FROM realtors WHERE role = 'ADMIN' AND id != ? AND LOWER(email) IN ('bruce@aliasestates.com', 'deja@aliasestates.com') AND is_active = 1 ORDER BY full_name ASC"
       )
       .all(me.id);
     const clients = db
-      .prepare("SELECT id, full_name, email, role, city_market, avatar_url FROM realtors WHERE role = 'REALTOR' AND is_active = 1 ORDER BY created_at DESC")
+      .prepare("SELECT id, full_name, email, role, city_market, avatar_url, phone, contact_email, brokerage, instagram_handle, facebook_url, website_url FROM realtors WHERE role = 'REALTOR' AND is_active = 1 ORDER BY created_at DESC")
       .all();
     contacts = [...otherAdmins, ...clients];
   } else {
     contacts = db
       .prepare(
-        "SELECT id, full_name, email, role, city_market, avatar_url FROM realtors WHERE role = 'ADMIN' AND LOWER(email) IN ('bruce@aliasestates.com', 'deja@aliasestates.com') AND is_active = 1 ORDER BY full_name ASC"
+        "SELECT id, full_name, email, role, city_market, avatar_url, phone, contact_email, brokerage, instagram_handle, facebook_url, website_url FROM realtors WHERE role = 'ADMIN' AND LOWER(email) IN ('bruce@aliasestates.com', 'deja@aliasestates.com') AND is_active = 1 ORDER BY full_name ASC"
       )
       .all();
   }
@@ -310,6 +310,12 @@ router.get('/dm/contacts', (req, res) => {
       role: peer.role,
       city_market: peer.city_market,
       avatar_url: peer.avatar_url || null,
+      phone: peer.phone || null,
+      contact_email: peer.contact_email || null,
+      brokerage: peer.brokerage || null,
+      instagram_handle: peer.instagram_handle || null,
+      facebook_url: peer.facebook_url || null,
+      website_url: peer.website_url || null,
       lastMessage: last ? last.body : '',
       lastMessageAt: last ? last.created_at : null,
       unreadCount,

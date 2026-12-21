@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Search, Send, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Search, Send, MessageSquare, X, Mail, Phone, MapPin, Building2, Globe } from 'lucide-react';
 import { api } from '../../lib/apiClient';
 
 function getInitials(name = '') {
@@ -81,6 +81,7 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
   const [contacts, setContacts] = useState([]);
   const [selectedId, setSelectedId] = useState(initialPeerId || null);
   const [mobileShowChat, setMobileShowChat] = useState(Boolean(initialPeerId));
+  const [profilePeer, setProfilePeer] = useState(null);
   const [messages, setMessages] = useState([]);
   const [search, setSearch] = useState('');
   const [draft, setDraft] = useState('');
@@ -270,8 +271,21 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
                       active ? 'bg-rose-50/70' : 'hover:bg-gray-50'
                     }`}
                   >
-                    <div
-                      className={`w-11 h-11 rounded-full flex items-center justify-center text-xs font-bold overflow-hidden shrink-0 ${
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setProfilePeer(c);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.stopPropagation();
+                          setProfilePeer(c);
+                        }
+                      }}
+                      title={`View ${c.full_name}'s profile`}
+                      className={`w-11 h-11 rounded-full flex items-center justify-center text-xs font-bold overflow-hidden shrink-0 cursor-pointer hover:ring-2 hover:ring-[#FF184C]/40 transition ${
                         isAdminContact
                           ? 'bg-gray-900 text-white'
                           : 'bg-[#FF184C] text-white'
@@ -282,7 +296,7 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
                       ) : (
                         getInitials(c.full_name)
                       )}
-                    </div>
+                    </span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-sm font-bold text-gray-900 truncate">
@@ -331,34 +345,43 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
                 >
                   <ArrowLeft className="w-5 h-5" />
                 </button>
-                <div
-                  className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold overflow-hidden shrink-0 ${
-                    selectedPeer.role === 'ADMIN'
-                      ? 'bg-gray-900 text-white'
-                      : 'bg-[#FF184C] text-white'
-                  }`}
+                <button
+                  type="button"
+                  onClick={() => setProfilePeer(selectedPeer)}
+                  className="flex items-center gap-3 min-w-0 flex-1 text-left rounded-xl py-0.5 -mx-1 px-1 hover:bg-gray-50 transition cursor-pointer"
+                  title="View profile details"
                 >
-                  {selectedPeer.avatar_url ? (
-                    <img
-                      src={selectedPeer.avatar_url}
-                      alt={selectedPeer.full_name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    getInitials(selectedPeer.full_name)
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-gray-900 truncate">
-                      {selectedPeer.full_name}
-                    </span>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 shrink-0">
-                      {selectedPeer.role === 'ADMIN' ? 'ALIAS Admin' : 'Client'}
-                    </span>
+                  <div
+                    className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold overflow-hidden shrink-0 ${
+                      selectedPeer.role === 'ADMIN'
+                        ? 'bg-gray-900 text-white'
+                        : 'bg-[#FF184C] text-white'
+                    }`}
+                  >
+                    {selectedPeer.avatar_url ? (
+                      <img
+                        src={selectedPeer.avatar_url}
+                        alt={selectedPeer.full_name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      getInitials(selectedPeer.full_name)
+                    )}
                   </div>
-                  <div className="text-xs text-gray-500 truncate">{selectedPeer.email}</div>
-                </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-gray-900 truncate">
+                        {selectedPeer.full_name}
+                      </span>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 shrink-0">
+                        {selectedPeer.role === 'ADMIN' ? 'ALIAS Admin' : 'Client'}
+                      </span>
+                    </div>
+                    <div className="text-xs text-gray-500 truncate">
+                      {selectedPeer.city_market || selectedPeer.email}
+                    </div>
+                  </div>
+                </button>
               </div>
 
               <div ref={messagesBoxRef} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-[#FAFAFA] min-h-0">
@@ -423,6 +446,119 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
           )}
         </div>
       </div>
+
+      {/* Contact Profile Modal */}
+      {profilePeer && (
+        <div
+          onClick={() => setProfilePeer(null)}
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-gray-100 relative space-y-5"
+          >
+            <button
+              type="button"
+              onClick={() => setProfilePeer(null)}
+              className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-gray-100 text-gray-500 cursor-pointer"
+              aria-label="Close profile"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="flex flex-col items-center text-center pt-1">
+              <div
+                className={`w-20 h-20 rounded-full flex items-center justify-center text-xl font-bold overflow-hidden border-2 border-gray-100 shadow-sm ${
+                  profilePeer.role === 'ADMIN'
+                    ? 'bg-[#111827] text-white'
+                    : 'bg-[#FF184C] text-white'
+                }`}
+              >
+                {profilePeer.avatar_url ? (
+                  <img
+                    src={profilePeer.avatar_url}
+                    alt={profilePeer.full_name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  getInitials(profilePeer.full_name)
+                )}
+              </div>
+              <h2 className="mt-3 text-lg font-bold text-gray-900">{profilePeer.full_name}</h2>
+              <span
+                className={`mt-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                  profilePeer.role === 'ADMIN'
+                    ? 'bg-gray-900 text-white'
+                    : 'bg-rose-50 text-[#FF184C]'
+                }`}
+              >
+                {profilePeer.role === 'ADMIN' ? 'ALIAS Admin' : 'Client'}
+              </span>
+            </div>
+
+            <div className="space-y-2.5 text-xs text-gray-700 bg-[#FAFAFA] rounded-2xl p-4 border border-gray-100">
+              <div className="flex items-center gap-2.5">
+                <Mail className="w-3.5 h-3.5 text-[#FF184C] shrink-0" />
+                <span className="truncate">{profilePeer.contact_email || profilePeer.email}</span>
+              </div>
+              {profilePeer.phone && (
+                <div className="flex items-center gap-2.5">
+                  <Phone className="w-3.5 h-3.5 text-[#FF184C] shrink-0" />
+                  <a href={`tel:${profilePeer.phone}`} className="hover:underline">
+                    {profilePeer.phone}
+                  </a>
+                </div>
+              )}
+              {profilePeer.city_market && (
+                <div className="flex items-center gap-2.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#FF184C] shrink-0" />
+                  <span>{profilePeer.city_market}</span>
+                </div>
+              )}
+              {profilePeer.brokerage && (
+                <div className="flex items-center gap-2.5">
+                  <Building2 className="w-3.5 h-3.5 text-[#FF184C] shrink-0" />
+                  <span>{profilePeer.brokerage}</span>
+                </div>
+              )}
+              {profilePeer.instagram_handle && (
+                <div className="flex items-center gap-2.5">
+                  <span className="text-[11px] font-bold text-[#FF184C] w-3.5 text-center shrink-0">IG</span>
+                  <span>{profilePeer.instagram_handle}</span>
+                </div>
+              )}
+              {profilePeer.website_url && (
+                <div className="flex items-center gap-2.5">
+                  <Globe className="w-3.5 h-3.5 text-[#FF184C] shrink-0" />
+                  <a
+                    href={
+                      profilePeer.website_url.startsWith('http')
+                        ? profilePeer.website_url
+                        : `https://${profilePeer.website_url}`
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#FF184C] hover:underline truncate"
+                  >
+                    {profilePeer.website_url}
+                  </a>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                handleSelectContact(profilePeer.id);
+                setProfilePeer(null);
+              }}
+              className="w-full py-2.5 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white transition cursor-pointer"
+            >
+              Message {profilePeer.full_name.split(' ')[0]}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
