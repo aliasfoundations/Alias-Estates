@@ -34,7 +34,7 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
     const vh = vv ? vv.height : window.innerHeight;
     if (inputFocusedRef.current) {
       document.body.classList.add('keyboard-open');
-      setKeyboardHeight(Math.max(220, Math.round(vh - 88)));
+      setKeyboardHeight(Math.max(200, Math.round(vh - 76)));
       window.scrollTo(0, 0);
       requestAnimationFrame(() => {
         if (messagesBoxRef.current) {
@@ -152,7 +152,7 @@ export default function InboxPage({ mode = 'client', initialPeerId = null, refre
   return (
     <div
       style={keyboardHeight ? { height: `${keyboardHeight}px` } : undefined}
-      className="flex flex-col gap-2.5 h-[calc(100dvh-10.5rem)] lg:h-auto lg:block lg:space-y-4 max-w-5xl"
+      className="flex flex-col gap-2 h-[calc(100dvh-9.5rem)] lg:h-auto lg:block lg:space-y-4 max-w-5xl"
     >
       <div className={`${mobileShowChat ? 'hidden lg:block' : 'block'} shrink-0`}>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">

@@ -391,7 +391,7 @@ export default function AdminDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] flex">
+    <div className="min-h-screen bg-[#FAFAFA] flex overflow-x-clip w-full">
       <IosHapticBridge />
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-72 shrink-0 sticky top-0 h-screen">
@@ -450,7 +450,7 @@ export default function AdminDashboard() {
           </button>
         </header>
 
-        <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.75rem)] lg:hidden shrink-0" />
+        <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.25rem)] lg:hidden shrink-0" />
         <PullToRefresh
           onRefresh={async () => {
             await Promise.all([
@@ -462,7 +462,7 @@ export default function AdminDashboard() {
             showToast('Refreshed');
           }}
         >
-          <main className="flex-1 px-4 sm:px-8 pt-3 pb-24 lg:py-6 lg:pb-8 max-w-6xl w-full mx-auto space-y-6 overflow-x-clip">
+          <main className="flex-1 px-4 sm:px-8 pt-2 pb-22 lg:py-6 lg:pb-8 max-w-6xl w-full mx-auto space-y-4 sm:space-y-6 overflow-x-clip">
         {toast && (
           <div className="fixed bottom-6 right-6 z-50 bg-gray-900 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-lg flex items-center gap-2">
             <Check className="w-4 h-4 text-emerald-400" />
@@ -470,7 +470,7 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        <div key={`${adminView}-${selectedId || 'root'}-${activeTab}`} className={`${slideClass} space-y-6`}>
+        <div key={`${adminView}-${selectedId || 'root'}-${activeTab}`} className={`${slideClass} space-y-4 sm:space-y-6`}>
         {!selectedId && adminView === 'inbox' ? (
           <InboxPage
             mode="admin"

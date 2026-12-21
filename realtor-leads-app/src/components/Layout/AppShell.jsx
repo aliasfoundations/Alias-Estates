@@ -174,7 +174,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
   );
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] flex">
+    <div className="min-h-screen bg-[#FAFAFA] flex overflow-x-clip w-full">
       <IosHapticBridge />
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
@@ -232,9 +232,9 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
           </button>
         </header>
 
-        <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.75rem)] lg:hidden shrink-0" />
+        <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.25rem)] lg:hidden shrink-0" />
         <PullToRefresh onRefresh={handleRefresh}>
-          <main className="flex-1 px-4 sm:px-8 pt-3 pb-24 lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto overflow-x-clip">
+          <main className="flex-1 px-4 sm:px-8 pt-2 pb-22 lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto overflow-x-clip">
             <div key={location.pathname} className={slideClass}>
               <Outlet />
             </div>
