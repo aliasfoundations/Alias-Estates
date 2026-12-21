@@ -479,65 +479,6 @@ export function seedClientCrmData(clientId, fullName = 'Client', cityMarket = 'Y
     insertContent.run(crypto.randomUUID(), clientId, 'Script', 'Seller Objection Script: "Should We Wait Until Spring?"', 'Here is the exact 30-second talking-head script for your next listing push.', 'Open with local active inventory numbers, contrast with buyer urgency, and close with a complimentary equity review CTA.', 'Script', '2026-10-21', 'Ready to Post');
   }
 
-  const docCount = db.prepare('SELECT COUNT(*) AS count FROM crm_documents WHERE client_id = ?').get(clientId).count;
-  if (docCount === 0) {
-    const insertDoc = db.prepare(`
-      INSERT INTO crm_documents (id, client_id, doc_type, title, status, amount, due_date, summary, details_json)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    insertDoc.run(
-      crypto.randomUUID(),
-      clientId,
-      'PROPOSAL',
-      'ALIAS Estates — Monthly Content & Brand Growth Retainer',
-      'Pending',
-      '$2,400 / mo',
-      'Oct 31, 2026',
-      `Tailored done-for-you content system for ${fullName} in ${cityMarket}.`,
-      JSON.stringify({
-        deliverables: [
-          { name: '12 Short-Form Reels & Listing Edits', detail: 'Hooks, pacing, color grade, captions, and vertical formatting.' },
-          { name: '8 Editorial Carousels & Market Guides', detail: 'Custom-branded graphics tailored to your local market stats.' },
-          { name: 'Full Content Calendar & Auto-Scheduling', detail: 'Your entire month mapped, approved, and published for you.' },
-          { name: 'Bi-Weekly 1-on-1 Strategy Sync', detail: 'Review top-performing posts, upcoming listings, and next hooks.' },
-        ],
-      })
-    );
-    insertDoc.run(
-      crypto.randomUUID(),
-      clientId,
-      'CONTRACT',
-      'Client Services Agreement — ALIAS Estates',
-      'Pending',
-      '$2,400 / mo',
-      'Effective Oct 1, 2026',
-      'Standard month-to-month creative & social management agreement.',
-      JSON.stringify({
-        clauses: [
-          { heading: 'Scope of Services', text: 'ALIAS Estates provides monthly content scripting, video editing, graphic design, and calendar scheduling.' },
-          { heading: 'Ownership & Rights', text: 'All final approved videos, carousels, and captions belong 100% to the Client.' },
-          { heading: 'Cancellation', text: 'Month-to-month agreement; either party may cancel with 14 days written notice.' },
-        ],
-      })
-    );
-    insertDoc.run(
-      crypto.randomUUID(),
-      clientId,
-      'INVOICE',
-      'Invoice #INV-2026-101 — October Retainer',
-      'Unpaid',
-      '$2,400.00',
-      'Due Oct 15, 2026',
-      'Monthly content production, editing, and CRM management.',
-      JSON.stringify({
-        lineItems: [
-          { item: 'Monthly Content Retainer (Reels + Carousels)', qty: '1', price: '$2,000.00' },
-          { item: 'Calendar Scheduling & Strategy Syncs', qty: '1', price: '$400.00' },
-        ],
-      })
-    );
-  }
-
   const msgCount = db.prepare('SELECT COUNT(*) AS count FROM crm_messages WHERE client_id = ?').get(clientId).count;
   if (msgCount === 0) {
     db.prepare(`
