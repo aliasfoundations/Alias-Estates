@@ -14,6 +14,7 @@ import {
   Search,
   LayoutDashboard,
   ArrowRight,
+  ArrowUpRight,
   PenTool,
   ExternalLink,
   Menu,
@@ -648,93 +649,169 @@ export default function AdminDashboard() {
           </div>
         ) : !selectedId || !bundle?.client ? (
           <div className="space-y-5">
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
-                  Welcome back,{' '}
-                  <span className="font-playfair-accent">{realtor?.full_name || 'Admin'}</span>
-                </h1>
-                <p className="mt-0.5 text-xs sm:text-sm text-gray-400">
-                  {clients.length} active {clients.length === 1 ? 'client' : 'clients'}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setNewClientOpen(true)}
-                className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                New Client
-              </button>
-            </div>
-
-            {/* Minimalistic 2x2 KPI Grid */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <button
-                type="button"
-                onClick={() => setAdminView('clients')}
-                className="text-left bg-white border border-gray-200/80 hover:border-gray-300 rounded-2xl p-4 transition cursor-pointer"
-              >
-                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-gray-400">
-                  <span>Clients</span>
-                  <Users className="w-3.5 h-3.5 text-gray-400" />
+            {/* Compact Header */}
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-11 h-11 rounded-full bg-[#111827] text-white text-xs font-semibold flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(17,24,39,0.15)]">
+                  {(realtor?.full_name || 'AD')
+                    .split(' ')
+                    .map((n) => n[0])
+                    .join('')
+                    .slice(0, 2)
+                    .toUpperCase()}
                 </div>
-                <div className="mt-2.5 text-2xl font-semibold tracking-tight text-gray-900">
-                  {clients.length}
-                </div>
-              </button>
-
-              <div className="bg-white border border-gray-200/80 rounded-2xl p-4">
-                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-gray-400">
-                  <span>Scheduled</span>
-                  <CalendarDays className="w-3.5 h-3.5 text-gray-400" />
-                </div>
-                <div className="mt-2.5 text-2xl font-semibold tracking-tight text-gray-900">
-                  {clients.reduce((sum, c) => sum + (c.postCount || 0), 0)}
-                </div>
-              </div>
-
-              <div className="bg-white border border-gray-200/80 rounded-2xl p-4">
-                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-gray-400">
-                  <span>Content</span>
-                  <Sparkles className="w-3.5 h-3.5 text-gray-400" />
-                </div>
-                <div className="mt-2.5 text-2xl font-semibold tracking-tight text-gray-900">
-                  {clients.reduce((sum, c) => sum + (c.contentCount || 0), 0)}
+                <div className="min-w-0">
+                  <p className="text-xs text-gray-400">Welcome back,</p>
+                  <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 truncate">
+                    <span className="font-playfair-accent">{realtor?.full_name || 'Admin'}</span>
+                  </h1>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={() => setAdminView('inbox')}
-                className="text-left bg-white border border-gray-200/80 hover:border-gray-300 rounded-2xl p-4 transition cursor-pointer"
+                aria-label="Open Inbox"
+                className="relative w-10 h-10 rounded-full bg-white border border-gray-200/90 shadow-[0_2px_10px_rgba(17,24,39,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] flex items-center justify-center text-gray-700 hover:border-gray-300 transition cursor-pointer shrink-0"
               >
-                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-gray-400">
-                  <span>Unread</span>
-                  <MessageSquare className="w-3.5 h-3.5 text-gray-400" />
-                </div>
-                <div
-                  className={`mt-2.5 text-2xl font-semibold tracking-tight ${
-                    clients.reduce((sum, c) => sum + (c.unreadCount || 0), 0) > 0
-                      ? 'text-[#FF184C]'
-                      : 'text-gray-900'
-                  }`}
-                >
-                  {clients.reduce((sum, c) => sum + (c.unreadCount || 0), 0)}
-                </div>
+                <MessageSquare className="w-4 h-4" />
+                {clients.reduce((sum, c) => sum + (c.unreadCount || 0), 0) > 0 && (
+                  <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF184C]" />
+                )}
               </button>
             </div>
 
-            {/* Minimalistic Client Accounts List */}
-            <div className="bg-white border border-gray-200/80 rounded-2xl overflow-hidden">
-              <div className="px-4 sm:px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+            {/* Beveled Pill Filter Strip */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+              <span className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#FF184C] text-white shadow-[0_6px_16px_-4px_rgba(255,24,76,0.45)] shrink-0">
+                Overview
+              </span>
+              <button
+                type="button"
+                onClick={() => setAdminView('clients')}
+                className="px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-gray-200/80 text-gray-600 shadow-[0_2px_6px_rgba(17,24,39,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:text-gray-900 transition cursor-pointer shrink-0"
+              >
+                Clients ({clients.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setAdminView('boards')}
+                className="px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-gray-200/80 text-gray-600 shadow-[0_2px_6px_rgba(17,24,39,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:text-gray-900 transition cursor-pointer shrink-0"
+              >
+                Boards ({boards.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setAdminView('inbox')}
+                className="px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-gray-200/80 text-gray-600 shadow-[0_2px_6px_rgba(17,24,39,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:text-gray-900 transition cursor-pointer shrink-0"
+              >
+                Inbox
+              </button>
+            </div>
+
+            {/* ALIAS Bento 2x2 Grid */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {/* Featured ALIAS Crimson Card */}
+              <button
+                type="button"
+                onClick={() => setAdminView('clients')}
+                className="text-left rounded-[24px] p-4 sm:p-5 bg-gradient-to-br from-[#FF184C] to-[#E01442] text-white border border-white/15 shadow-[0_12px_28px_-8px_rgba(255,24,76,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] flex flex-col justify-between min-h-[132px] active:scale-[0.98] transition cursor-pointer"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex -space-x-2">
+                    {clients.slice(0, 3).map((c) => (
+                      <span
+                        key={c.id}
+                        className="w-7 h-7 rounded-full bg-white/20 backdrop-blur-xs border border-white/40 text-[10px] font-bold flex items-center justify-center text-white"
+                      >
+                        {(c.full_name || 'CL')
+                          .split(' ')
+                          .map((n) => n[0])
+                          .join('')
+                          .slice(0, 2)
+                          .toUpperCase()}
+                      </span>
+                    ))}
+                    {clients.length === 0 && (
+                      <span className="w-7 h-7 rounded-full bg-white/20 border border-white/40 flex items-center justify-center">
+                        <Users className="w-3.5 h-3.5 text-white" />
+                      </span>
+                    )}
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-white/80 shrink-0" />
+                </div>
+                <div className="mt-4">
+                  <div className="text-2xl sm:text-3xl font-bold tracking-tight leading-none">
+                    {clients.length}
+                  </div>
+                  <div className="text-xs font-medium text-white/85 mt-1">Active Clients</div>
+                </div>
+              </button>
+
+              {/* Soft Beveled White Card - Scheduled */}
+              <div className="rounded-[24px] p-4 sm:p-5 bg-white border border-gray-200/85 shadow-[0_4px_16px_rgba(17,24,39,0.04),inset_0_1px_0_rgba(255,255,255,0.95)] flex flex-col justify-between min-h-[132px]">
+                <div className="flex items-center justify-between text-xs font-medium text-gray-500">
+                  <span>Scheduled</span>
+                  <CalendarDays className="w-4 h-4 text-gray-400" />
+                </div>
+                <div className="mt-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 leading-none">
+                      {clients.reduce((sum, c) => sum + (c.postCount || 0), 0)}
+                    </span>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-[#FF184C]">
+                      posts
+                    </span>
+                  </div>
+                  <div className="text-xs text-gray-400 mt-1">Across calendars</div>
+                </div>
+              </div>
+
+              {/* Obsidian Beveled Card - Content */}
+              <div className="rounded-[24px] p-4 sm:p-5 bg-[#111827] text-white border border-white/10 shadow-[0_10px_24px_-6px_rgba(17,24,39,0.28),inset_0_1px_0_rgba(255,255,255,0.12)] flex flex-col justify-between min-h-[132px]">
+                <div className="flex items-center justify-between text-xs font-medium text-gray-300">
+                  <span>Content</span>
+                  <Sparkles className="w-4 h-4 text-[#FF184C]" />
+                </div>
+                <div className="mt-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-2xl sm:text-3xl font-bold tracking-tight leading-none">
+                      {clients.reduce((sum, c) => sum + (c.contentCount || 0), 0)}
+                    </span>
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/15 text-white">
+                      ready
+                    </span>
+                  </div>
+                  <div className="text-xs text-gray-400 mt-1">Reels &amp; scripts</div>
+                </div>
+              </div>
+
+              {/* Beveled Action Tile - New Client */}
+              <button
+                type="button"
+                onClick={() => setNewClientOpen(true)}
+                className="rounded-[24px] p-4 sm:p-5 bg-gray-50/90 hover:bg-white border border-dashed border-gray-300 hover:border-[#FF184C]/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] flex flex-col items-center justify-center gap-2 min-h-[132px] active:scale-[0.98] transition cursor-pointer group"
+              >
+                <span className="w-9 h-9 rounded-full bg-white border border-gray-200/80 shadow-xs flex items-center justify-center text-gray-700 group-hover:text-[#FF184C] group-hover:border-[#FF184C]/30 transition">
+                  <Plus className="w-4 h-4" />
+                </span>
+                <span className="text-xs font-semibold text-gray-600 group-hover:text-gray-900">
+                  New Client
+                </span>
+              </button>
+            </div>
+
+            {/* Client Accounts Beveled List */}
+            <div className="rounded-[24px] bg-white border border-gray-200/85 shadow-[0_4px_16px_rgba(17,24,39,0.04),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-hidden">
+              <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-gray-900">Client Accounts</h2>
                 <button
                   type="button"
                   onClick={() => setAdminView('clients')}
-                  className="text-xs font-medium text-[#FF184C] hover:text-[#E01442] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#FF184C] hover:text-[#E01442] cursor-pointer"
                 >
                   View all
+                  <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
               </div>
 
@@ -750,10 +827,11 @@ export default function AdminDashboard() {
                     <div
                       key={c.id}
                       onClick={() => setSelectedId(c.id)}
-                      className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-gray-50/70 active:bg-gray-100/70 transition cursor-pointer"
+                      className="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-gray-50/70 active:bg-gray-100/70 transition cursor-pointer"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-gray-900 text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                        <span className="w-2 h-2 rounded-full bg-[#FF184C] shrink-0" />
+                        <div className="w-9 h-9 rounded-full bg-[#111827] text-white text-xs font-semibold flex items-center justify-center shrink-0">
                           {initials}
                         </div>
                         <div className="min-w-0">
@@ -775,13 +853,13 @@ export default function AdminDashboard() {
                             {c.unreadCount}
                           </span>
                         )}
-                        <ArrowRight className="w-4 h-4 text-gray-400" />
+                        <ArrowUpRight className="w-4 h-4 text-gray-400" />
                       </div>
                     </div>
                   );
                 })}
                 {clients.length === 0 && (
-                  <div className="px-4 sm:px-5 py-8 text-center text-xs text-gray-400">
+                  <div className="px-5 py-8 text-center text-xs text-gray-400">
                     No client accounts yet.
                   </div>
                 )}

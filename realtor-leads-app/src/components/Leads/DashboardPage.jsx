@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, Sparkles, FileText, MessageSquare, ArrowRight } from 'lucide-react';
+import { CalendarDays, Sparkles, FileText, MessageSquare, ArrowUpRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 export default function DashboardPage({
@@ -26,111 +26,167 @@ export default function DashboardPage({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
-            Welcome back, <span className="font-playfair-accent">{realtor?.full_name?.split(' ')[0]}</span>
-          </h1>
-          <p className="mt-0.5 text-xs sm:text-sm text-gray-400">
-            {realtor?.city_market || realtor?.brokerage || 'ALIAS Estates'}
-          </p>
+      {/* Compact Header */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-full bg-[#111827] text-white text-xs font-semibold flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(17,24,39,0.15)]">
+            {(realtor?.full_name || 'AE')
+              .split(' ')
+              .map((n) => n[0])
+              .join('')
+              .slice(0, 2)
+              .toUpperCase()}
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs text-gray-400">Welcome back,</p>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 truncate">
+              <span className="font-playfair-accent">{realtor?.full_name?.split(' ')[0]}</span>
+            </h1>
+          </div>
         </div>
+
         <Link
-          to="/app/calendar"
-          className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF184C] hover:text-[#E01442]"
+          to="/app/inbox"
+          aria-label="Open Inbox"
+          className="relative w-10 h-10 rounded-full bg-white border border-gray-200/90 shadow-[0_2px_10px_rgba(17,24,39,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] flex items-center justify-center text-gray-700 hover:border-gray-300 transition shrink-0"
         >
-          Calendar
-          <ArrowRight className="w-3.5 h-3.5" />
+          <MessageSquare className="w-4 h-4" />
+          {unreadMessages > 0 && (
+            <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF184C]" />
+          )}
         </Link>
       </div>
 
-      {/* Minimalistic 2x2 KPI Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* Beveled Pill Filter Strip */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+        <span className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#FF184C] text-white shadow-[0_6px_16px_-4px_rgba(255,24,76,0.45)] shrink-0">
+          Overview
+        </span>
         <Link
           to="/app/calendar"
-          className="bg-white border border-gray-200/80 hover:border-gray-300 rounded-2xl p-4 transition"
+          className="px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-gray-200/80 text-gray-600 shadow-[0_2px_6px_rgba(17,24,39,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:text-gray-900 transition shrink-0"
         >
-          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-gray-400">
+          Calendar
+        </Link>
+        <Link
+          to="/app/content"
+          className="px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-gray-200/80 text-gray-600 shadow-[0_2px_6px_rgba(17,24,39,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:text-gray-900 transition shrink-0"
+        >
+          Content
+        </Link>
+        <Link
+          to="/app/proposal"
+          className="px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-gray-200/80 text-gray-600 shadow-[0_2px_6px_rgba(17,24,39,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:text-gray-900 transition shrink-0"
+        >
+          Docs
+        </Link>
+      </div>
+
+      {/* ALIAS Bento 2x2 Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <Link
+          to="/app/calendar"
+          className="rounded-[24px] p-4 sm:p-5 bg-gradient-to-br from-[#FF184C] to-[#E01442] text-white border border-white/15 shadow-[0_12px_28px_-8px_rgba(255,24,76,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] flex flex-col justify-between min-h-[132px] active:scale-[0.98] transition"
+        >
+          <div className="flex items-center justify-between text-xs font-medium text-white/85">
             <span>Posts</span>
-            <CalendarDays className="w-3.5 h-3.5 text-gray-400" />
+            <ArrowUpRight className="w-4 h-4 text-white/80" />
           </div>
-          <div className="mt-2.5 flex items-baseline justify-between">
-            <span className="text-2xl font-semibold tracking-tight text-gray-900">
-              {calendarPosts.length}
-            </span>
-            <span className="text-[11px] text-gray-400">{approvedCount} approved</span>
+          <div className="mt-4">
+            <div className="flex items-center gap-2">
+              <span className="text-2xl sm:text-3xl font-bold tracking-tight leading-none">
+                {calendarPosts.length}
+              </span>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/20 text-white">
+                {approvedCount} ok
+              </span>
+            </div>
+            <div className="text-xs text-white/80 mt-1">Content Calendar</div>
           </div>
         </Link>
 
         <Link
           to="/app/content"
-          className="bg-white border border-gray-200/80 hover:border-gray-300 rounded-2xl p-4 transition"
+          className="rounded-[24px] p-4 sm:p-5 bg-white border border-gray-200/85 shadow-[0_4px_16px_rgba(17,24,39,0.04),inset_0_1px_0_rgba(255,255,255,0.95)] flex flex-col justify-between min-h-[132px] active:scale-[0.98] transition"
         >
-          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-gray-400">
+          <div className="flex items-center justify-between text-xs font-medium text-gray-500">
             <span>Content</span>
-            <Sparkles className="w-3.5 h-3.5 text-gray-400" />
+            <ArrowUpRight className="w-4 h-4 text-gray-400" />
           </div>
-          <div className="mt-2.5 flex items-baseline justify-between">
-            <span className="text-2xl font-semibold tracking-tight text-gray-900">
-              {readyContentCount}
-            </span>
-            <span className="text-[11px] text-gray-400">ready</span>
+          <div className="mt-4">
+            <div className="flex items-center gap-2">
+              <span className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 leading-none">
+                {readyContentCount}
+              </span>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-[#FF184C]">
+                ready
+              </span>
+            </div>
+            <div className="text-xs text-gray-400 mt-1">Reels &amp; scripts</div>
           </div>
         </Link>
 
         <Link
           to="/app/proposal"
-          className="bg-white border border-gray-200/80 hover:border-gray-300 rounded-2xl p-4 transition"
+          className="rounded-[24px] p-4 sm:p-5 bg-[#111827] text-white border border-white/10 shadow-[0_10px_24px_-6px_rgba(17,24,39,0.28),inset_0_1px_0_rgba(255,255,255,0.12)] flex flex-col justify-between min-h-[132px] active:scale-[0.98] transition"
         >
-          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-gray-400">
+          <div className="flex items-center justify-between text-xs font-medium text-gray-300">
             <span>Docs</span>
-            <FileText className="w-3.5 h-3.5 text-gray-400" />
+            <ArrowUpRight className="w-4 h-4 text-gray-400" />
           </div>
-          <div className="mt-2.5 flex items-baseline justify-between gap-2">
-            <span className="text-lg sm:text-xl font-semibold tracking-tight text-gray-900 truncate">
+          <div className="mt-4">
+            <div className="text-xl sm:text-2xl font-bold tracking-tight leading-none truncate">
               {proposal?.status || 'Pending'}
-            </span>
-            <span className="text-[11px] text-gray-400 shrink-0">{invoice?.status || 'Unpaid'}</span>
+            </div>
+            <div className="text-xs text-gray-400 mt-1.5">
+              Invoice: {invoice?.status || 'Unpaid'}
+            </div>
           </div>
         </Link>
 
         <Link
           to="/app/inbox"
-          className="bg-white border border-gray-200/80 hover:border-gray-300 rounded-2xl p-4 transition"
+          className="rounded-[24px] p-4 sm:p-5 bg-white border border-gray-200/85 shadow-[0_4px_16px_rgba(17,24,39,0.04),inset_0_1px_0_rgba(255,255,255,0.95)] flex flex-col justify-between min-h-[132px] active:scale-[0.98] transition"
         >
-          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-gray-400">
+          <div className="flex items-center justify-between text-xs font-medium text-gray-500">
             <span>Inbox</span>
-            <MessageSquare className="w-3.5 h-3.5 text-gray-400" />
+            <ArrowUpRight className="w-4 h-4 text-gray-400" />
           </div>
-          <div className="mt-2.5 flex items-baseline justify-between">
-            <span
-              className={`text-2xl font-semibold tracking-tight ${
-                unreadMessages > 0 ? 'text-[#FF184C]' : 'text-gray-900'
-              }`}
-            >
-              {unreadMessages}
-            </span>
-            <span className="text-[11px] text-gray-400">unread</span>
+          <div className="mt-4">
+            <div className="flex items-center gap-2">
+              <span
+                className={`text-2xl sm:text-3xl font-bold tracking-tight leading-none ${
+                  unreadMessages > 0 ? 'text-[#FF184C]' : 'text-gray-900'
+                }`}
+              >
+                {unreadMessages}
+              </span>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+                unread
+              </span>
+            </div>
+            <div className="text-xs text-gray-400 mt-1">ALIAS Team</div>
           </div>
         </Link>
       </div>
 
-      {/* Upcoming Content + Quick Links */}
+      {/* Upcoming Content + Shortcuts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 bg-white border border-gray-200/80 rounded-2xl overflow-hidden">
-          <div className="px-4 sm:px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+        <div className="lg:col-span-2 rounded-[24px] bg-white border border-gray-200/85 shadow-[0_4px_16px_rgba(17,24,39,0.04),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-hidden">
+          <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-gray-900">Upcoming Content</h2>
             <Link
               to="/app/calendar"
-              className="text-xs font-medium text-[#FF184C] hover:text-[#E01442]"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#FF184C] hover:text-[#E01442]"
             >
               View all
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
           <div className="divide-y divide-gray-100">
             {calendarPosts.length === 0 ? (
-              <div className="px-4 sm:px-5 py-8 text-center text-xs text-gray-400">
+              <div className="px-5 py-8 text-center text-xs text-gray-400">
                 No upcoming posts scheduled.
               </div>
             ) : (
@@ -138,12 +194,15 @@ export default function DashboardPage({
                 <Link
                   key={post.id}
                   to="/app/calendar"
-                  className="px-4 sm:px-5 py-3 flex items-center justify-between gap-3 hover:bg-gray-50/70 transition"
+                  className="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-gray-50/70 transition"
                 >
-                  <div className="min-w-0">
-                    <div className="text-sm font-medium text-gray-900 truncate">{post.title}</div>
-                    <div className="text-[11px] text-gray-400 mt-0.5">
-                      Oct {post.day} · {post.platform}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="w-2 h-2 rounded-full bg-[#FF184C] shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium text-gray-900 truncate">{post.title}</div>
+                      <div className="text-[11px] text-gray-400 mt-0.5">
+                        Oct {post.day} · {post.platform}
+                      </div>
                     </div>
                   </div>
                   <span className="shrink-0 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600">
@@ -155,32 +214,32 @@ export default function DashboardPage({
           </div>
         </div>
 
-        <div className="bg-white border border-gray-200/80 rounded-2xl overflow-hidden">
-          <div className="px-4 sm:px-5 py-3.5 border-b border-gray-100">
+        <div className="rounded-[24px] bg-white border border-gray-200/85 shadow-[0_4px_16px_rgba(17,24,39,0.04),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-hidden">
+          <div className="px-5 py-4 border-b border-gray-100">
             <h2 className="text-sm font-semibold text-gray-900">Shortcuts</h2>
           </div>
 
           <div className="divide-y divide-gray-100">
             <Link
               to="/app/proposal"
-              className="px-4 sm:px-5 py-3.5 flex items-center justify-between text-xs font-medium text-gray-700 hover:bg-gray-50/70 transition"
+              className="px-5 py-3.5 flex items-center justify-between text-xs font-medium text-gray-700 hover:bg-gray-50/70 transition"
             >
               <span>Proposal, Contract &amp; Invoice</span>
-              <ArrowRight className="w-3.5 h-3.5 text-gray-400" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-gray-400" />
             </Link>
             <Link
               to="/app/inbox"
-              className="px-4 sm:px-5 py-3.5 flex items-center justify-between text-xs font-medium text-gray-700 hover:bg-gray-50/70 transition"
+              className="px-5 py-3.5 flex items-center justify-between text-xs font-medium text-gray-700 hover:bg-gray-50/70 transition"
             >
               <span>Message ALIAS Team</span>
-              <ArrowRight className="w-3.5 h-3.5 text-gray-400" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-gray-400" />
             </Link>
             <Link
               to="/app/settings"
-              className="px-4 sm:px-5 py-3.5 flex items-center justify-between text-xs font-medium text-gray-700 hover:bg-gray-50/70 transition"
+              className="px-5 py-3.5 flex items-center justify-between text-xs font-medium text-gray-700 hover:bg-gray-50/70 transition"
             >
               <span>Socials &amp; Contact Info</span>
-              <ArrowRight className="w-3.5 h-3.5 text-gray-400" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-gray-400" />
             </Link>
           </div>
         </div>
