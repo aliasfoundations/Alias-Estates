@@ -29,6 +29,7 @@ import { IosHapticBridge, triggerHaptic } from '../../lib/haptics';
 import { playNotificationChime } from '../../lib/notificationSound';
 import InboxPage from '../Crm/InboxPage';
 import ProfileSettings from '../Settings/ProfileSettings';
+import DocumentTemplateView, { getDefaultDocTemplate } from '../Crm/DocumentTemplateView';
 import PullToRefresh from '../Layout/PullToRefresh';
 
 const TABS = [
@@ -57,6 +58,7 @@ export default function AdminDashboard() {
   const [selectedId, setSelectedId] = useState(null);
   const [bundle, setBundle] = useState(null);
   const [activeTab, setActiveTab] = useState('info');
+  const [docSubTab, setDocSubTab] = useState('PROPOSAL');
   const [toast, setToast] = useState('');
 
   const activeBottomIdx =
@@ -274,19 +276,13 @@ export default function AdminDashboard() {
 
   const handleSaveDoc = async (docType) => {
     try {
-      const payload = docForms[docType] || {
-        title: docType,
-        status: docType === 'INVOICE' ? 'Unpaid' : 'Pending',
-        amount: '',
-        due_date: '',
-        summary: '',
-      };
+      const payload = docForms[docType] || getDefaultDocTemplate(docType, bundle?.client);
       await api.admin.saveDocument(selectedId, docType, {
         ...payload,
-        title: payload.title?.trim() || docType,
+        title: payload.title?.trim() || payload.details?.docNumber || payload.details?.invoiceNumber || docType,
       });
       await loadClientBundle(selectedId);
-      showToast(`${docType} updated.`);
+      showToast(`${docType} published to Client CRM.`);
     } catch (err) {
       showToast(err.message || `Failed to save ${docType}`);
     }
@@ -1218,96 +1214,84 @@ export default function AdminDashboard() {
             )}
 
             {/* TAB 4: PROPOSAL, CONTRACT & INVOICE */}
-            {activeTab === 'docs' && (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                {['PROPOSAL', 'CONTRACT', 'INVOICE'].map((docType) => {
-                  const doc = docForms[docType] || {};
-                  return (
-                    <div
-                      key={docType}
-                      className="bg-white border border-[#E5E7EB] rounded-2xl p-5 space-y-3"
-                    >
-                      <div className="text-xs font-bold uppercase tracking-wider text-[#FF184C]">
-                        {docType}
-                      </div>
-                      <input
-                        type="text"
-                        placeholder="Title"
-                        value={doc.title || ''}
-                        onChange={(e) =>
-                          setDocForms({
-                            ...docForms,
-                            [docType]: { ...doc, title: e.target.value },
-                          })
-                        }
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm"
-                      />
-                      <div className="grid grid-cols-2 gap-2">
-                        <input
-                          type="text"
-                          placeholder="Amount"
-                          value={doc.amount || ''}
-                          onChange={(e) =>
-                            setDocForms({
-                              ...docForms,
-                              [docType]: { ...doc, amount: e.target.value },
-                            })
-                          }
-                          className="px-3 py-2 rounded-xl border border-gray-200 text-sm"
-                        />
-                        <select
-                          value={doc.status || 'Pending'}
-                          onChange={(e) =>
-                            setDocForms({
-                              ...docForms,
-                              [docType]: { ...doc, status: e.target.value },
-                            })
-                          }
-                          className="px-3 py-2 rounded-xl border border-gray-200 text-sm"
+            {activeTab === 'docs' && (() => {
+              const currentDoc = docForms[docSubTab] || getDefaultDocTemplate(docSubTab, bundle.client);
+              return (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#E5E7EB] rounded-2xl p-4">
+                    <div className="inline-flex rounded-full bg-gray-100 p-1">
+                      {['PROPOSAL', 'CONTRACT', 'INVOICE'].map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => setDocSubTab(t)}
+                          className={`px-4 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                            docSubTab === t
+                              ? 'bg-[#FF184C] text-white shadow-xs'
+                              : 'text-gray-600 hover:text-gray-900'
+                          }`}
                         >
-                          <option value="Pending">Pending</option>
-                          <option value="Approved">Approved</option>
-                          <option value="Signed">Signed</option>
-                          <option value="Unpaid">Unpaid</option>
-                          <option value="Paid">Paid</option>
-                        </select>
-                      </div>
-                      <input
-                        type="text"
-                        placeholder="Due / Effective Date"
-                        value={doc.due_date || ''}
+                          {t}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={currentDoc.status || 'Pending'}
                         onChange={(e) =>
-                          setDocForms({
-                            ...docForms,
-                            [docType]: { ...doc, due_date: e.target.value },
-                          })
+                          setDocForms((prev) => ({
+                            ...prev,
+                            [docSubTab]: { ...currentDoc, status: e.target.value },
+                          }))
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm"
-                      />
-                      <textarea
-                        rows={3}
-                        placeholder="Summary"
-                        value={doc.summary || ''}
-                        onChange={(e) =>
-                          setDocForms({
-                            ...docForms,
-                            [docType]: { ...doc, summary: e.target.value },
-                          })
-                        }
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm"
-                      />
+                        className="px-3 py-2 rounded-full border border-gray-200 text-xs font-semibold text-gray-800 bg-white focus:outline-none focus:border-[#FF184C]"
+                      >
+                        <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Signed">Signed</option>
+                        <option value="Unpaid">Unpaid</option>
+                        <option value="Paid">Paid</option>
+                      </select>
+
                       <button
                         type="button"
-                        onClick={() => handleSaveDoc(docType)}
-                        className="w-full py-2 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white cursor-pointer"
+                        onClick={() =>
+                          setDocForms((prev) => ({
+                            ...prev,
+                            [docSubTab]: getDefaultDocTemplate(docSubTab, bundle.client),
+                          }))
+                        }
+                        className="px-3.5 py-2 rounded-full border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition cursor-pointer"
                       >
-                        Save {docType}
+                        Load ALIAS Template
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleSaveDoc(docSubTab)}
+                        className="px-5 py-2 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white shadow-xs transition cursor-pointer"
+                      >
+                        Publish {docSubTab} to Client
                       </button>
                     </div>
-                  );
-                })}
-              </div>
-            )}
+                  </div>
+
+                  <DocumentTemplateView
+                    docType={docSubTab}
+                    doc={currentDoc}
+                    client={bundle.client}
+                    editable={true}
+                    onChange={(nextDoc) =>
+                      setDocForms((prev) => ({
+                        ...prev,
+                        [docSubTab]: nextDoc,
+                      }))
+                    }
+                  />
+                </div>
+              );
+            })()}
 
             {/* TAB 5: MESSAGE INBOX */}
             {activeTab === 'inbox' && (
