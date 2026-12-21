@@ -30,6 +30,7 @@ import {
   LayoutDashboard,
   Lock,
   Unlock,
+  Link2,
 } from 'lucide-react';
 
 const STORAGE_KEY = 'alias_miro_board_v1';
@@ -164,6 +165,48 @@ function getStarPoints(w, h) {
   return pts;
 }
 
+function getDashArray(lineStyle, sw = 3) {
+  if (lineStyle === 'dashed') return [Math.max(8, sw * 2.8), Math.max(6, sw * 2)];
+  if (lineStyle === 'dotted') return [0.5, Math.max(6, sw * 2.2)];
+  return null;
+}
+
+function getConnectorGeometry(fromItem, toItem) {
+  const fw = fromItem.w || 160;
+  const fh = fromItem.h || 100;
+  const tw = toItem.w || 160;
+  const th = toItem.h || 100;
+  const fc = { x: fromItem.x + fw / 2, y: fromItem.y + fh / 2 };
+  const tc = { x: toItem.x + tw / 2, y: toItem.y + th / 2 };
+  const dx = tc.x - fc.x;
+  const dy = tc.y - fc.y;
+
+  let start;
+  let end;
+  if (Math.abs(dx) >= Math.abs(dy)) {
+    start = { x: dx >= 0 ? fromItem.x + fw : fromItem.x, y: fc.y };
+    end = { x: dx >= 0 ? toItem.x : toItem.x + tw, y: tc.y };
+  } else {
+    start = { x: fc.x, y: dy >= 0 ? fromItem.y + fh : fromItem.y };
+    end = { x: tc.x, y: dy >= 0 ? toItem.y : toItem.y + th };
+  }
+
+  const pad = 16;
+  const minX = Math.min(start.x, end.x) - pad;
+  const minY = Math.min(start.y, end.y) - pad;
+  const w = Math.max(32, Math.abs(end.x - start.x) + pad * 2);
+  const h = Math.max(32, Math.abs(end.y - start.y) + pad * 2);
+
+  return {
+    x: minX,
+    y: minY,
+    w,
+    h,
+    p1: { x: start.x - minX, y: start.y - minY },
+    p2: { x: end.x - minX, y: end.y - minY },
+  };
+}
+
 function ShapeSvg({ item }) {
   const w = Math.max(20, item.w);
   const h = Math.max(20, item.h);
@@ -171,6 +214,19 @@ function ShapeSvg({ item }) {
   const pad = sw + 2;
   const stroke = item.color || '#111827';
   const fill = item.fill || 'transparent';
+  const dash = getDashArray(item.lineStyle, sw);
+  const dashStr = dash ? dash.join(',') : undefined;
+
+  const lx1 = item.p1 ? item.p1.x : pad;
+  const ly1 = item.p1 ? item.p1.y : item.shapeType === 'arrow' ? h - pad : h / 2;
+  const lx2 = item.p2 ? item.p2.x : w - pad;
+  const ly2 = item.p2 ? item.p2.y : item.shapeType === 'arrow' ? pad : h / 2;
+  const ang = Math.atan2(ly2 - ly1, lx2 - lx1);
+  const headLen = Math.max(11, sw * 3.2);
+  const ax1 = lx2 - headLen * Math.cos(ang - Math.PI / 6);
+  const ay1 = ly2 - headLen * Math.sin(ang - Math.PI / 6);
+  const ax2 = lx2 - headLen * Math.cos(ang + Math.PI / 6);
+  const ay2 = ly2 - headLen * Math.sin(ang + Math.PI / 6);
 
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="overflow-visible">
@@ -183,6 +239,8 @@ function ShapeSvg({ item }) {
           fill={fill}
           stroke={stroke}
           strokeWidth={sw}
+          strokeDasharray={dashStr}
+          strokeLinecap="round"
         />
       )}
       {item.shapeType === 'roundRect' && (
@@ -196,6 +254,8 @@ function ShapeSvg({ item }) {
           fill={fill}
           stroke={stroke}
           strokeWidth={sw}
+          strokeDasharray={dashStr}
+          strokeLinecap="round"
         />
       )}
       {item.shapeType === 'circle' && (
@@ -207,6 +267,8 @@ function ShapeSvg({ item }) {
           fill={fill}
           stroke={stroke}
           strokeWidth={sw}
+          strokeDasharray={dashStr}
+          strokeLinecap="round"
         />
       )}
       {item.shapeType === 'triangle' && (
@@ -216,6 +278,8 @@ function ShapeSvg({ item }) {
           stroke={stroke}
           strokeWidth={sw}
           strokeLinejoin="round"
+          strokeDasharray={dashStr}
+          strokeLinecap="round"
         />
       )}
       {item.shapeType === 'diamond' && (
@@ -225,6 +289,8 @@ function ShapeSvg({ item }) {
           stroke={stroke}
           strokeWidth={sw}
           strokeLinejoin="round"
+          strokeDasharray={dashStr}
+          strokeLinecap="round"
         />
       )}
       {item.shapeType === 'star' && (
@@ -236,23 +302,26 @@ function ShapeSvg({ item }) {
           stroke={stroke}
           strokeWidth={sw}
           strokeLinejoin="round"
+          strokeDasharray={dashStr}
+          strokeLinecap="round"
         />
       )}
       {item.shapeType === 'line' && (
         <line
-          x1={pad}
-          y1={h / 2}
-          x2={w - pad}
-          y2={h / 2}
+          x1={lx1}
+          y1={ly1}
+          x2={lx2}
+          y2={ly2}
           stroke={stroke}
           strokeWidth={sw}
           strokeLinecap="round"
+          strokeDasharray={dashStr}
         />
       )}
       {item.shapeType === 'arrow' && (
         <g stroke={stroke} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" fill="none">
-          <line x1={pad} y1={h - pad} x2={w - pad} y2={pad} />
-          <polyline points={`${w - pad - 14},${pad} ${w - pad},${pad} ${w - pad},${pad + 14}`} />
+          <line x1={lx1} y1={ly1} x2={lx2} y2={ly2} strokeDasharray={dashStr} />
+          <polyline points={`${ax1},${ay1} ${lx2},${ly2} ${ax2},${ay2}`} />
         </g>
       )}
     </svg>
@@ -260,8 +329,9 @@ function ShapeSvg({ item }) {
 }
 
 function drawShapeToCanvas(ctx, item) {
-  const { x, y, w, h, shapeType, color, strokeWidth: sw = 3, fill = 'transparent' } = item;
+  const { x, y, w, h, shapeType, color, strokeWidth: sw = 3, fill = 'transparent', lineStyle } = item;
   const pad = sw + 2;
+  const dash = getDashArray(lineStyle, sw);
   ctx.save();
   ctx.translate(x, y);
   ctx.strokeStyle = color || '#111827';
@@ -269,6 +339,7 @@ function drawShapeToCanvas(ctx, item) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.fillStyle = fill;
+  if (dash) ctx.setLineDash(dash);
 
   if (shapeType === 'rect') {
     if (fill !== 'transparent') ctx.fillRect(pad, pad, w - pad * 2, h - pad * 2);
@@ -308,19 +379,31 @@ function drawShapeToCanvas(ctx, item) {
     if (fill !== 'transparent') ctx.fill();
     ctx.stroke();
   } else if (shapeType === 'line') {
+    const lx1 = item.p1 ? item.p1.x : pad;
+    const ly1 = item.p1 ? item.p1.y : h / 2;
+    const lx2 = item.p2 ? item.p2.x : w - pad;
+    const ly2 = item.p2 ? item.p2.y : h / 2;
     ctx.beginPath();
-    ctx.moveTo(pad, h / 2);
-    ctx.lineTo(w - pad, h / 2);
+    ctx.moveTo(lx1, ly1);
+    ctx.lineTo(lx2, ly2);
     ctx.stroke();
   } else if (shapeType === 'arrow') {
+    const lx1 = item.p1 ? item.p1.x : pad;
+    const ly1 = item.p1 ? item.p1.y : h - pad;
+    const lx2 = item.p2 ? item.p2.x : w - pad;
+    const ly2 = item.p2 ? item.p2.y : pad;
+    const ang = Math.atan2(ly2 - ly1, lx2 - lx1);
+    const headLen = Math.max(11, sw * 3.2);
     ctx.beginPath();
-    ctx.moveTo(pad, h - pad);
-    ctx.lineTo(w - pad, pad);
+    ctx.moveTo(lx1, ly1);
+    ctx.lineTo(lx2, ly2);
     ctx.stroke();
+
+    ctx.setLineDash([]);
     ctx.beginPath();
-    ctx.moveTo(w - pad - 14, pad);
-    ctx.lineTo(w - pad, pad);
-    ctx.lineTo(w - pad, pad + 14);
+    ctx.moveTo(lx2 - headLen * Math.cos(ang - Math.PI / 6), ly2 - headLen * Math.sin(ang - Math.PI / 6));
+    ctx.lineTo(lx2, ly2);
+    ctx.lineTo(lx2 - headLen * Math.cos(ang + Math.PI / 6), ly2 - headLen * Math.sin(ang + Math.PI / 6));
     ctx.stroke();
   }
   ctx.restore();
@@ -333,6 +416,8 @@ export default function BoardPage() {
   const [tool, setTool] = useState('pen');
   const [brushType, setBrushType] = useState('pen');
   const [shapeType, setShapeType] = useState('rect');
+  const [lineStyle, setLineStyle] = useState('solid');
+  const [connectFromId, setConnectFromId] = useState(null);
   const [brushMenuOpen, setBrushMenuOpen] = useState(false);
   const [shapeMenuOpen, setShapeMenuOpen] = useState(false);
   const [colorPickerTarget, setColorPickerTarget] = useState(null); // 'global' | 'shape-stroke' | 'shape-fill'
@@ -710,6 +795,7 @@ export default function BoardPage() {
     if (tool === 'shape') {
       e.currentTarget.setPointerCapture?.(e.pointerId);
       shapeStartRef.current = pt;
+      const isLineOrArrow = shapeType === 'line' || shapeType === 'arrow';
       setDraftShape({
         id: `shp-${Date.now()}`,
         kind: 'shape',
@@ -721,6 +807,8 @@ export default function BoardPage() {
         color,
         strokeWidth: Math.max(2, strokeWidth),
         fill: 'transparent',
+        lineStyle,
+        ...(isLineOrArrow ? { p1: { x: 0, y: 0 }, p2: { x: 10, y: 0 } } : {}),
       });
       return;
     }
@@ -747,11 +835,54 @@ export default function BoardPage() {
 
     if (shapeStartRef.current && draftShape) {
       const start = shapeStartRef.current;
-      const x = Math.min(start.x, pt.x);
-      const y = Math.min(start.y, pt.y);
-      const w = Math.max(24, Math.abs(pt.x - start.x));
-      const h = Math.max(24, Math.abs(pt.y - start.y));
-      setDraftShape({ ...draftShape, x, y, w, h });
+      let endPt = { ...pt };
+      const isLineOrArrow = draftShape.shapeType === 'line' || draftShape.shapeType === 'arrow';
+
+      if (e.shiftKey) {
+        if (isLineOrArrow) {
+          const dx = endPt.x - start.x;
+          const dy = endPt.y - start.y;
+          const angle = Math.atan2(dy, dx);
+          const snapped = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
+          const dist = Math.hypot(dx, dy);
+          endPt = {
+            x: start.x + Math.cos(snapped) * dist,
+            y: start.y + Math.sin(snapped) * dist,
+          };
+        } else {
+          const side = Math.max(24, Math.max(Math.abs(endPt.x - start.x), Math.abs(endPt.y - start.y)));
+          endPt = {
+            x: endPt.x < start.x ? start.x - side : start.x + side,
+            y: endPt.y < start.y ? start.y - side : start.y + side,
+          };
+        }
+      }
+
+      if (isLineOrArrow) {
+        const pad = 16;
+        const minX = Math.min(start.x, endPt.x) - pad;
+        const minY = Math.min(start.y, endPt.y) - pad;
+        const w = Math.max(32, Math.abs(endPt.x - start.x) + pad * 2);
+        const h = Math.max(32, Math.abs(endPt.y - start.y) + pad * 2);
+        setDraftShape({
+          ...draftShape,
+          x: minX,
+          y: minY,
+          w,
+          h,
+          p1: { x: start.x - minX, y: start.y - minY },
+          p2: { x: endPt.x - minX, y: endPt.y - minY },
+          _startWorld: start,
+          _endWorld: endPt,
+        });
+        return;
+      }
+
+      const x = Math.min(start.x, endPt.x);
+      const y = Math.min(start.y, endPt.y);
+      const w = Math.max(24, Math.abs(endPt.x - start.x));
+      const h = Math.max(24, Math.abs(endPt.y - start.y));
+      setDraftShape({ ...draftShape, x, y, w, h, _shift: e.shiftKey });
       return;
     }
 
@@ -767,10 +898,47 @@ export default function BoardPage() {
     }
     if (shapeStartRef.current && draftShape) {
       shapeStartRef.current = null;
-      const finalShape =
-        draftShape.w < 30 && draftShape.h < 30
-          ? { ...draftShape, w: 140, h: 110 }
-          : draftShape;
+      const { _startWorld, _endWorld, _shift, ...cleanDraft } = draftShape;
+      let finalShape =
+        cleanDraft.w < 30 && cleanDraft.h < 30
+          ? {
+              ...cleanDraft,
+              w: 140,
+              h: _shift ? 140 : 110,
+              ...(cleanDraft.shapeType === 'line' || cleanDraft.shapeType === 'arrow'
+                ? { p1: { x: 16, y: 55 }, p2: { x: 124, y: 55 } }
+                : {}),
+            }
+          : cleanDraft;
+
+      // Auto-connect if line/arrow starts on one shape and ends on another
+      if (
+        (finalShape.shapeType === 'line' || finalShape.shapeType === 'arrow') &&
+        _startWorld &&
+        _endWorld
+      ) {
+        const hitItem = (pt) =>
+          items.find(
+            (it) =>
+              it.shapeType !== 'line' &&
+              it.shapeType !== 'arrow' &&
+              pt.x >= it.x - 14 &&
+              pt.x <= it.x + (it.w || 160) + 14 &&
+              pt.y >= it.y - 14 &&
+              pt.y <= it.y + (it.h || 100) + 14
+          );
+        const fromIt = hitItem(_startWorld);
+        const toIt = hitItem(_endWorld);
+        if (fromIt && toIt && fromIt.id !== toIt.id) {
+          finalShape = {
+            ...finalShape,
+            fromId: fromIt.id,
+            toId: toIt.id,
+            ...getConnectorGeometry(fromIt, toIt),
+          };
+        }
+      }
+
       setDraftShape(null);
       pushHistory(strokes, items);
       setItems((prev) => [...prev, finalShape]);
@@ -789,6 +957,38 @@ export default function BoardPage() {
   const startItemDrag = (e, item, mode = 'move') => {
     if (isLocked) return;
     e.stopPropagation();
+
+    if (
+      connectFromId &&
+      mode === 'move' &&
+      item.id !== connectFromId &&
+      item.shapeType !== 'line' &&
+      item.shapeType !== 'arrow'
+    ) {
+      const fromIt = items.find((x) => x.id === connectFromId);
+      if (fromIt) {
+        const geom = getConnectorGeometry(fromIt, item);
+        const connId = `shp-${Date.now()}`;
+        const connector = {
+          id: connId,
+          kind: 'shape',
+          shapeType: shapeType === 'line' ? 'line' : 'arrow',
+          color,
+          strokeWidth: Math.max(2, strokeWidth),
+          fill: 'transparent',
+          lineStyle,
+          fromId: fromIt.id,
+          toId: item.id,
+          ...geom,
+        };
+        pushHistory(strokes, items);
+        setItems((prev) => [...prev, connector]);
+        setSelectedItemId(connId);
+      }
+      setConnectFromId(null);
+      return;
+    }
+
     setSelectedItemId(item.id);
     if (tool !== 'select') setTool('select');
     const startPt = toWorld(e.clientX, e.clientY);
@@ -815,8 +1015,8 @@ export default function BoardPage() {
       const pt = toWorld(e.clientX, e.clientY);
       const dx = pt.x - drag.startPt.x;
       const dy = pt.y - drag.startPt.y;
-      setItems((prev) =>
-        prev.map((it) => {
+      setItems((prev) => {
+        const next = prev.map((it) => {
           if (it.id !== drag.id) return it;
           if (drag.mode === 'resize-x') {
             return {
@@ -840,6 +1040,10 @@ export default function BoardPage() {
                 h: Math.round(nextW / ratio),
               };
             }
+            if (e.shiftKey && it.kind === 'shape' && it.shapeType !== 'line' && it.shapeType !== 'arrow') {
+              const side = Math.max(40, Math.max(drag.origW + dx, drag.origH + dy));
+              return { ...it, w: side, h: side };
+            }
             return {
               ...it,
               w: Math.max(40, drag.origW + dx),
@@ -847,8 +1051,21 @@ export default function BoardPage() {
             };
           }
           return { ...it, x: drag.origX + dx, y: drag.origY + dy };
-        })
-      );
+        });
+
+        // Recompute any dynamic connectors linked to the moved/resized item
+        const byId = new Map(next.map((x) => [x.id, x]));
+        return next.map((it) => {
+          if (it.fromId && it.toId && (it.fromId === drag.id || it.toId === drag.id)) {
+            const fromIt = byId.get(it.fromId);
+            const toIt = byId.get(it.toId);
+            if (fromIt && toIt) {
+              return { ...it, ...getConnectorGeometry(fromIt, toIt) };
+            }
+          }
+          return it;
+        });
+      });
     };
     const onUp = () => {
       panStartRef.current = null;
@@ -1074,6 +1291,7 @@ export default function BoardPage() {
         if (tool === 'select') {
           setSelectedItemId(null);
           setEditingItemId(null);
+          setConnectFromId(null);
           setBrushMenuOpen(false);
           setShapeMenuOpen(false);
           setColorPickerTarget(null);
@@ -1512,7 +1730,62 @@ export default function BoardPage() {
             ))}
           </select>
         </div>
+
+        <span className="h-4 w-px bg-gray-200 shrink-0" />
+
+        {/* Line Style Selector (Solid / Dashed / Dotted) */}
+        <div className="flex items-center gap-1 shrink-0" title="Line style">
+          {[
+            { id: 'solid', label: 'Solid', border: 'border-solid' },
+            { id: 'dashed', label: 'Dashed', border: 'border-dashed' },
+            { id: 'dotted', label: 'Dotted', border: 'border-dotted' },
+          ].map((ls) => {
+            const selectedShape = items.find((it) => it.id === selectedItemId && it.kind === 'shape');
+            const activeStyle = selectedShape ? selectedShape.lineStyle || 'solid' : lineStyle;
+            const isActive = activeStyle === ls.id;
+            return (
+              <button
+                key={ls.id}
+                type="button"
+                title={ls.label}
+                onClick={() => {
+                  setLineStyle(ls.id);
+                  if (selectedItemId) {
+                    setItems((prev) =>
+                      prev.map((it) =>
+                        it.id === selectedItemId && it.kind === 'shape'
+                          ? { ...it, lineStyle: ls.id }
+                          : it
+                      )
+                    );
+                  }
+                }}
+                className={`w-7 h-7 rounded-full flex items-center justify-center cursor-pointer transition ${
+                  isActive ? 'bg-gray-900 text-white' : 'hover:bg-gray-100 text-gray-700'
+                }`}
+              >
+                <span className={`w-4 border-t-2 border-current ${ls.border}`} />
+              </button>
+            );
+          })}
+        </div>
       </div>
+      )}
+
+      {connectFromId && (
+        <div
+          onPointerDown={(e) => e.stopPropagation()}
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-40 bg-gray-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg flex items-center gap-2.5"
+        >
+          <span>Tap another shape to join</span>
+          <button
+            type="button"
+            onClick={() => setConnectFromId(null)}
+            className="px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[11px] cursor-pointer"
+          >
+            Cancel
+          </button>
+        </div>
       )}
 
       {/* Bottom-Right Zoom & Center Controls */}
@@ -1670,7 +1943,69 @@ export default function BoardPage() {
                       </div>
 
                       <span className="h-3.5 w-px bg-gray-200" />
+
+                      {/* Line Style (Solid / Dashed / Dotted) */}
+                      <div className="flex items-center gap-0.5">
+                        {[
+                          { id: 'solid', label: 'Solid', border: 'border-solid' },
+                          { id: 'dashed', label: 'Dashed', border: 'border-dashed' },
+                          { id: 'dotted', label: 'Dotted', border: 'border-dotted' },
+                        ].map((ls) => (
+                          <button
+                            key={ls.id}
+                            type="button"
+                            title={`${ls.label} line`}
+                            onClick={() =>
+                              setItems((prev) =>
+                                prev.map((x) => (x.id === it.id ? { ...x, lineStyle: ls.id } : x))
+                              )
+                            }
+                            className={`w-6 h-6 rounded-full flex items-center justify-center cursor-pointer transition ${
+                              (it.lineStyle || 'solid') === ls.id
+                                ? 'bg-gray-900 text-white'
+                                : 'text-gray-600 hover:bg-gray-100'
+                            }`}
+                          >
+                            <span className={`w-3.5 border-t-2 border-current ${ls.border}`} />
+                          </button>
+                        ))}
+                      </div>
+
+                      {(it.shapeType === 'line' || it.shapeType === 'arrow') && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setItems((prev) =>
+                              prev.map((x) =>
+                                x.id === it.id
+                                  ? { ...x, shapeType: x.shapeType === 'arrow' ? 'line' : 'arrow' }
+                                  : x
+                              )
+                            )
+                          }
+                          title="Switch Line / Arrow"
+                          className="px-2 py-0.5 rounded-full text-[11px] font-semibold text-gray-700 hover:bg-gray-100 cursor-pointer"
+                        >
+                          {it.shapeType === 'arrow' ? 'Arrow →' : 'Line —'}
+                        </button>
+                      )}
+
+                      <span className="h-3.5 w-px bg-gray-200" />
                     </>
+                  )}
+                  {it.shapeType !== 'line' && it.shapeType !== 'arrow' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConnectFromId(it.id);
+                        setSelectedItemId(null);
+                      }}
+                      title="Join to another shape with a line/arrow"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold text-[#FF184C] hover:bg-rose-50 cursor-pointer"
+                    >
+                      <Link2 className="w-3.5 h-3.5" />
+                      <span>Connect</span>
+                    </button>
                   )}
                   {it.kind === 'text' && (
                     <button
