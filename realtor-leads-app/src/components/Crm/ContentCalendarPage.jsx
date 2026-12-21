@@ -164,9 +164,11 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
                         className="w-14 h-14 rounded-xl object-cover shrink-0"
                       />
                     ) : (
-                      <div className="w-14 h-14 rounded-xl bg-rose-50 border border-rose-100 flex flex-col items-center justify-center text-[#FF184C] shrink-0">
-                        <FolderOpen className="w-5 h-5" />
-                        <span className="text-[9px] font-bold uppercase mt-0.5">Drive</span>
+                      <div className="w-14 h-14 rounded-xl bg-rose-50 border border-rose-100 flex flex-col items-center justify-center text-[#FF184C] shrink-0 px-1">
+                        <FolderOpen className="w-4 h-4" />
+                        <span className="text-[8px] font-bold uppercase mt-0.5 truncate max-w-full">
+                          {slot.status || 'Posted'}
+                        </span>
                       </div>
                     )}
                     <div className="flex-1 min-w-0">
@@ -253,11 +255,15 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
                       </>
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-rose-50 via-white to-gray-50 border border-rose-100 rounded-xl p-2 flex flex-col justify-between text-left">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-[#FF184C] text-white">
-                            {slot.type || 'Post'}
+                        <div className="flex items-center justify-between gap-1">
+                          <span
+                            className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md text-white ${
+                              isGreen ? 'bg-emerald-500' : 'bg-[#FF184C]'
+                            }`}
+                          >
+                            {slot.status || 'Posted'}
                           </span>
-                          {slot.image && <ExternalLink className="w-3 h-3 text-[#FF184C]" />}
+                          {slot.image && <ExternalLink className="w-3 h-3 text-[#FF184C] shrink-0" />}
                         </div>
                         <span className="text-[10px] font-semibold text-neutral-900 line-clamp-2 leading-tight">
                           {slot.title}
@@ -315,8 +321,19 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
                       <FolderOpen className="w-5 h-5 text-white" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-sm font-bold text-neutral-900 truncate">
-                        Open Media in Google Drive
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-neutral-900 truncate">
+                          Open Media in Google Drive
+                        </span>
+                        <span
+                          className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${
+                            selectedPost.status === 'Posted' || selectedPost.status === 'Approved'
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : 'bg-rose-100 text-[#FF184C]'
+                          }`}
+                        >
+                          {selectedPost.status || 'Posted'}
+                        </span>
                       </div>
                       <div className="text-[11px] text-neutral-500 truncate">
                         View {selectedPost.type || 'content'} assets &amp; files
