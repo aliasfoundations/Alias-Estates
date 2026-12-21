@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CheckCircle2, FileText, FileCheck, Receipt, Printer, Download, Eye, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import DocumentTemplateView from './DocumentTemplateView';
+import PdfCanvasViewer from './PdfCanvasViewer';
 
 const DOC_TABS = [
   { key: 'PROPOSAL', label: 'Proposal', icon: FileText },
@@ -209,11 +210,7 @@ export default function ProposalPage({ documents = [], onUpdateDocStatus }) {
               </a>
             </div>
           </div>
-          <iframe
-            src={viewerDoc.src}
-            title={viewerDoc.title}
-            className="w-full flex-1 border-0 bg-white"
-          />
+          <PdfCanvasViewer src={viewerDoc.src} />
         </div>
       )}
     </div>
