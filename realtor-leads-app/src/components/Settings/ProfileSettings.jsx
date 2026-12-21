@@ -8,16 +8,33 @@ function resizeAvatarToDataUrl(file) {
     reader.onload = () => {
       const img = new window.Image();
       img.onload = () => {
-        const size = 256;
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
         const minSide = Math.min(img.width, img.height);
         const sx = (img.width - minSide) / 2;
         const sy = (img.height - minSide) / 2;
-        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-        resolve(canvas.toDataURL('image/jpeg', 0.85));
+
+        const sizes = [128, 96, 72, 64];
+        const qualities = [0.8, 0.65, 0.5, 0.38, 0.28];
+        let best = '';
+
+        for (const size of sizes) {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+          for (const q of qualities) {
+            const url = canvas.toDataURL('image/jpeg', q);
+            best = url;
+            if (url.length <= 5000) {
+              resolve(url);
+              return;
+            }
+          }
+        }
+        resolve(best);
       };
       img.onerror = () => reject(new Error('Invalid image file'));
       img.src = reader.result;
