@@ -66,24 +66,19 @@ export async function syncAllWithSupabase() {
   }
 
   try {
-    // 1. Push any local PC records that aren't in Supabase yet
-    for (const table of TABLES_ORDER) {
-      const localRows = db.prepare(`SELECT * FROM ${table}`).all();
-      if (localRows.length > 0) {
-        const { error } = await supabase
-          .from(table)
-          .upsert(localRows, { onConflict: 'id', ignoreDuplicates: true });
-        if (error) {
-          console.warn(`[Supabase initial push:${table}]`, error.message);
-          return { synced: false, error: error.message };
-        }
-      }
-    }
-
-    // 2. Pull latest from Supabase into PC SQLite backup
+    // 1. Pull authoritative data from Supabase into local SQLite first
     for (const table of TABLES_ORDER) {
       const { data, error } = await supabase.from(table).select('*');
       if (error || !Array.isArray(data) || data.length === 0) continue;
+
+      if (table === 'realtors') {
+        const delByEmail = db.prepare('DELETE FROM realtors WHERE email = ? AND id != ?');
+        for (const row of data) {
+          if (row.email && row.id) {
+            delByEmail.run(row.email, row.id);
+          }
+        }
+      }
 
       const cols = Object.keys(data[0]);
       const placeholders = cols.map(() => '?').join(', ');
@@ -92,6 +87,20 @@ export async function syncAllWithSupabase() {
       );
       for (const row of data) {
         stmt.run(...cols.map((c) => row[c] ?? null));
+      }
+    }
+
+    // 2. Push any local-only records that aren't in Supabase yet
+    for (const table of TABLES_ORDER) {
+      const localRows = db.prepare(`SELECT * FROM ${table}`).all();
+      if (localRows.length > 0) {
+        const conflictCol = table === 'realtors' ? 'email' : 'id';
+        const { error } = await supabase
+          .from(table)
+          .upsert(localRows, { onConflict: conflictCol, ignoreDuplicates: true });
+        if (error) {
+          console.warn(`[Supabase initial push:${table}]`, error.message);
+        }
       }
     }
 
