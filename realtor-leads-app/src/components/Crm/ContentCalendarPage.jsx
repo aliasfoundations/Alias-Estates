@@ -254,10 +254,10 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
                         </div>
                       </>
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-rose-50 via-white to-gray-50 border border-rose-100 rounded-xl p-2 flex flex-col justify-between text-left">
+                      <div className="w-full h-full bg-gradient-to-br from-rose-50 via-white to-rose-50/40 border border-rose-200/70 rounded-xl p-2 flex flex-col justify-between text-left">
                         <div className="flex items-center justify-between gap-1">
                           <span
-                            className={`text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md text-white ${
+                            className={`text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md text-white ${
                               isGreen ? 'bg-emerald-500' : 'bg-[#FF184C]'
                             }`}
                           >
@@ -265,7 +265,17 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
                           </span>
                           {slot.image && <ExternalLink className="w-3 h-3 text-[#FF184C] shrink-0" />}
                         </div>
-                        <span className="text-[10px] font-semibold text-neutral-900 line-clamp-2 leading-tight">
+
+                        <div className="flex flex-col items-center justify-center my-auto py-1">
+                          <div className="w-8 h-8 rounded-xl bg-white border border-rose-200/80 shadow-xs flex items-center justify-center text-[#FF184C]">
+                            <FolderOpen className="w-4 h-4" />
+                          </div>
+                          <span className="mt-1 text-[9px] font-bold uppercase tracking-wider text-neutral-700">
+                            {slot.type || 'Post'}
+                          </span>
+                        </div>
+
+                        <span className="text-[10px] font-bold text-neutral-900 line-clamp-1 leading-tight">
                           {slot.title}
                         </span>
                       </div>
