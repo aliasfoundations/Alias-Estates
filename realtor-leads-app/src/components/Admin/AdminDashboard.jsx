@@ -762,11 +762,22 @@ export default function AdminDashboard() {
                           </div>
                         </div>
                       </div>
-                      {c.unreadCount > 0 && (
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-[#FF184C] shrink-0">
-                          {c.unreadCount} new
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                            c.subscription_plan === 'Quarterly'
+                              ? 'bg-indigo-50 text-indigo-700'
+                              : 'bg-gray-100 text-gray-700'
+                          }`}
+                        >
+                          {c.subscription_plan === 'Quarterly' ? 'Quarterly' : 'Monthly'}
                         </span>
-                      )}
+                        {c.unreadCount > 0 && (
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-[#FF184C]">
+                            {c.unreadCount} new
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <div className="flex items-center justify-between pt-3 border-t border-gray-100 text-xs text-gray-500">
@@ -989,7 +1000,7 @@ export default function AdminDashboard() {
                   <div className="text-2xl sm:text-3xl font-bold tracking-tight leading-none">
                     {clients.length}
                   </div>
-                  <div className="text-xs font-medium text-white/85 mt-1">Active Clients</div>
+                  <div className="text-xs font-medium text-white/85 mt-1">Total Clients</div>
                 </div>
               </button>
 
@@ -1094,6 +1105,15 @@ export default function AdminDashboard() {
                       </div>
 
                       <div className="flex items-center gap-2.5 shrink-0">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                            c.subscription_plan === 'Quarterly'
+                              ? 'bg-indigo-50 text-indigo-700'
+                              : 'bg-gray-100 text-gray-700'
+                          }`}
+                        >
+                          {c.subscription_plan === 'Quarterly' ? 'Quarterly' : 'Monthly'}
+                        </span>
                         <span className="hidden sm:inline text-xs text-gray-400">
                           {c.postCount || 0} posts · {c.contentCount || 0} content
                         </span>
@@ -1126,6 +1146,46 @@ export default function AdminDashboard() {
                   {bundle.client.email} • {bundle.client.brokerage || 'ALIAS Estates'}
                 </p>
               </div>
+
+              {(() => {
+                const subDoc = (bundle?.documents || []).find((d) => d.doc_type === 'SUBSCRIPTION');
+                const currentPlan = subDoc?.status === 'Quarterly' ? 'Quarterly' : 'Monthly';
+                return (
+                  <div className="inline-flex items-center gap-1 rounded-full bg-gray-100 p-1 self-start sm:self-auto">
+                    {['Monthly', 'Quarterly'].map((plan) => (
+                      <button
+                        key={plan}
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await api.admin.saveDocument(selectedId, 'SUBSCRIPTION', {
+                              title: 'Subscription Plan',
+                              status: plan,
+                              amount: '',
+                              due_date: '',
+                              summary: 'Client subscription model',
+                              details: {},
+                            });
+                            await Promise.all([loadClientBundle(selectedId), loadClients()]);
+                            showToast(`Subscription tag set to ${plan}.`);
+                          } catch (err) {
+                            showToast(err.message || 'Could not update subscription tag.');
+                          }
+                        }}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                          currentPlan === plan
+                            ? plan === 'Quarterly'
+                              ? 'bg-indigo-600 text-white shadow-xs'
+                              : 'bg-gray-900 text-white shadow-xs'
+                            : 'text-gray-600 hover:text-gray-900'
+                        }`}
+                      >
+                        {plan}
+                      </button>
+                    ))}
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Admin Tabs */}
@@ -1840,6 +1900,25 @@ export default function AdminDashboard() {
                   }
                   className="px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm"
                 />
+              </div>
+              <div className="flex items-center justify-between gap-2 px-1">
+                <span className="text-xs font-semibold text-gray-600">Subscription Model</span>
+                <div className="inline-flex rounded-full bg-gray-100 p-1">
+                  {['Monthly', 'Quarterly'].map((plan) => (
+                    <button
+                      key={plan}
+                      type="button"
+                      onClick={() => setNewClientForm({ ...newClientForm, subscription_plan: plan })}
+                      className={`px-3.5 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
+                        (newClientForm.subscription_plan || 'Monthly') === plan
+                          ? 'bg-gray-900 text-white'
+                          : 'text-gray-600 hover:text-gray-900'
+                      }`}
+                    >
+                      {plan}
+                    </button>
+                  ))}
+                </div>
               </div>
               <button
                 type="submit"

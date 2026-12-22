@@ -422,13 +422,17 @@ router.get('/admin/clients', requireAdmin, (_req, res) => {
       const contentCount = db
         .prepare('SELECT COUNT(*) AS cnt FROM crm_content_items WHERE client_id = ?')
         .get(c.id).cnt;
-      return { ...safe, unreadCount, postCount, contentCount };
+      const subDoc = db
+        .prepare("SELECT status FROM crm_documents WHERE client_id = ? AND doc_type = 'SUBSCRIPTION'")
+        .get(c.id);
+      const subscription_plan = subDoc?.status === 'Quarterly' ? 'Quarterly' : 'Monthly';
+      return { ...safe, unreadCount, postCount, contentCount, subscription_plan };
     });
   return res.json({ clients });
 });
 
 router.post('/admin/clients', requireAdmin, (req, res) => {
-  const { full_name, email, password, phone, brokerage, city_market } = req.body || {};
+  const { full_name, email, password, phone, brokerage, city_market, subscription_plan } = req.body || {};
   if (!full_name || !email || !password) {
     return res.status(400).json({ error: 'Name, email, and password are required.' });
   }
@@ -460,9 +464,18 @@ router.post('/admin/clients', requireAdmin, (req, res) => {
   );
 
   seedClientCrmData(id, String(full_name).trim(), city_market ? String(city_market).trim() : 'Your Market');
+  const plan = subscription_plan === 'Quarterly' ? 'Quarterly' : 'Monthly';
+  const subId = crypto.randomUUID();
+  db.prepare(`
+    INSERT INTO crm_documents (id, client_id, doc_type, title, status, amount, due_date, summary, details_json)
+    VALUES (?, ?, 'SUBSCRIPTION', 'Subscription Plan', ?, '', '', 'Client subscription model', '{}')
+  `).run(subId, id, plan);
+  const subRow = db.prepare('SELECT * FROM crm_documents WHERE id = ?').get(subId);
+  syncRowToSupabase('crm_documents', subRow);
+
   const created = db.prepare('SELECT * FROM realtors WHERE id = ?').get(id);
   syncRowToSupabase('realtors', created);
-  return res.status(201).json({ client: sanitizeRealtor(created) });
+  return res.status(201).json({ client: { ...sanitizeRealtor(created), subscription_plan: plan } });
 });
 
 router.get('/admin/clients/:clientId', requireAdmin, (req, res) => {
@@ -645,7 +658,7 @@ router.delete('/admin/content/:id', requireAdmin, (req, res) => {
 
 router.put('/admin/clients/:clientId/documents/:docType', requireAdmin, (req, res) => {
   const docType = String(req.params.docType).toUpperCase();
-  if (!['PROPOSAL', 'CONTRACT', 'INVOICE'].includes(docType)) {
+  if (!['PROPOSAL', 'CONTRACT', 'INVOICE', 'SUBSCRIPTION'].includes(docType)) {
     return res.status(400).json({ error: 'Invalid document type' });
   }
 
