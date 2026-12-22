@@ -487,7 +487,7 @@ export function seedClientCrmData(clientId, fullName = 'Client', cityMarket = 'Y
     `).run(
       crypto.randomUUID(),
       clientId,
-      `Welcome to your private ALIAS Estates Client CRM, ${fullName}! You can find your invoice and contract in the Docs tab, and chat with us anytime in the Inbox tab.`
+      `Welcome to your private ALIAS Estates Client CRM, ${fullName}! Your proposal, contract, and invoice are ready in the Docs tab — click there to review them. Your content calendar is currently getting ready and will be live soon.`
     );
   }
 }
