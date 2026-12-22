@@ -23,6 +23,9 @@ import {
   RefreshCw,
   Settings,
   Upload,
+  Eye,
+  ArrowLeft,
+  Download,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api, createCrmEventSource } from '../../lib/apiClient';
@@ -32,6 +35,7 @@ import InboxPage from '../Crm/InboxPage';
 import ProfileSettings from '../Settings/ProfileSettings';
 import DocumentTemplateView, { getDefaultDocTemplate } from '../Crm/DocumentTemplateView';
 import PullToRefresh from '../Layout/PullToRefresh';
+import PdfCanvasViewer from '../Crm/PdfCanvasViewer';
 
 const TABS = [
   { key: 'info', label: 'Client Info & Socials', icon: Users },
@@ -61,6 +65,56 @@ export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('info');
   const [docSubTab, setDocSubTab] = useState('PROPOSAL');
   const [toast, setToast] = useState('');
+  const [viewerDoc, setViewerDoc] = useState(null);
+  const [allClientDocs, setAllClientDocs] = useState([]);
+  const [loadingAllDocs, setLoadingAllDocs] = useState(false);
+
+  const loadAllClientDocs = useCallback(async () => {
+    setLoadingAllDocs(true);
+    try {
+      const res = await api.admin.listClients();
+      const list = res.clients || [];
+      setClients(list);
+      const bundles = await Promise.all(
+        list.map((c) =>
+          api.admin.getClient(c.id).catch(() => ({ client: c, documents: [] }))
+        )
+      );
+      setAllClientDocs(
+        bundles.map((b) => ({
+          client: b.client,
+          documents: b.documents || [],
+        }))
+      );
+    } finally {
+      setLoadingAllDocs(false);
+    }
+  }, []);
+
+  const handleAdminDownload = async (src, filename) => {
+    if (!src) return;
+    try {
+      const res = await fetch(src, { credentials: 'same-origin' });
+      const blob = new Blob([await res.arrayBuffer()], { type: 'application/pdf' });
+      const file = new File([blob], filename, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        return;
+      }
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        window.open(src, '_blank', 'noopener,noreferrer');
+      }
+    }
+  };
 
   const activeBottomIdx =
     adminView === 'clients' || selectedId
@@ -315,6 +369,7 @@ export default function AdminDashboard() {
   const adminNav = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'clients', label: 'Clients', icon: Users },
+    { id: 'docs', label: 'Client Docs', icon: FileText },
     { id: 'boards', label: 'Strategy Boards', icon: PenTool },
     { id: 'inbox', label: 'Inbox', icon: MessageSquare, badge: totalUnread },
     { id: 'settings', label: 'Settings', icon: Settings },
@@ -353,6 +408,8 @@ export default function AdminDashboard() {
                 setMobileOpen(false);
                 if (item.id === 'boards' || item.id === 'clients' || item.id === 'inbox') {
                   loadClients();
+                } else if (item.id === 'docs') {
+                  loadAllClientDocs();
                 }
               }}
               className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer ${
@@ -508,6 +565,136 @@ export default function AdminDashboard() {
           />
         ) : !selectedId && adminView === 'settings' ? (
           <ProfileSettings isAdmin />
+        ) : !selectedId && adminView === 'docs' ? (
+          <div className="space-y-6 max-w-4xl">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
+                  All Client <span className="font-playfair-accent">Documents</span>
+                </h1>
+                <p className="mt-1 text-sm text-gray-500">
+                  View and manage Proposal, Contract, and Invoice PDFs across all clients.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={loadAllClientDocs}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 transition cursor-pointer self-start sm:self-auto"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loadingAllDocs ? 'animate-spin' : ''}`} />
+                Refresh
+              </button>
+            </div>
+
+            {loadingAllDocs && allClientDocs.length === 0 ? (
+              <div className="bg-white border border-gray-200/80 rounded-3xl p-10 text-center text-sm text-gray-500">
+                Loading client documents...
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {allClientDocs.map(({ client: c, documents: docs }) => (
+                  <div
+                    key={c.id}
+                    className="bg-white border border-gray-200/80 rounded-3xl overflow-hidden shadow-[0_4px_16px_rgba(17,24,39,0.03)]"
+                  >
+                    <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-full bg-gray-900 text-white text-xs font-bold flex items-center justify-center overflow-hidden shrink-0">
+                          {c.avatar_url ? (
+                            <img src={c.avatar_url} alt={c.full_name} className="w-full h-full object-cover" />
+                          ) : (
+                            (c.full_name || 'C').slice(0, 2).toUpperCase()
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-gray-900 truncate">{c.full_name}</div>
+                          <div className="text-xs text-gray-500 truncate">{c.email}</div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedId(c.id);
+                          setActiveTab('docs');
+                        }}
+                        className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-800 transition cursor-pointer shrink-0"
+                      >
+                        Manage
+                      </button>
+                    </div>
+
+                    <div className="divide-y divide-gray-100">
+                      {['PROPOSAL', 'CONTRACT', 'INVOICE'].map((docType) => {
+                        const d = docs.find((item) => item.doc_type === docType);
+                        const pdfSrc = d?.details?.pdfDataUrl || d?.details?.pdfUrl;
+                        const fname =
+                          d?.details?.pdfFileName ||
+                          (d?.details?.pdfUrl ? d.details.pdfUrl.split('/').pop() : '') ||
+                          `${docType.toLowerCase()}.pdf`;
+                        return (
+                          <div
+                            key={docType}
+                            className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                                  {docType}
+                                </span>
+                                {d ? (
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                    Uploaded · {d.status}
+                                  </span>
+                                ) : (
+                                  <span className="text-[11px] text-gray-400">Not uploaded</span>
+                                )}
+                              </div>
+                              {d && (
+                                <div className="text-xs font-medium text-gray-700 truncate mt-0.5">
+                                  {d.title} {fname ? `(${fname})` : ''}
+                                </div>
+                              )}
+                            </div>
+
+                            {pdfSrc ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setViewerDoc({
+                                    src: pdfSrc,
+                                    title: `${c.full_name} — ${d.title || docType}`,
+                                    filename: fname,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gray-900 hover:bg-gray-800 text-white transition cursor-pointer shrink-0"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                                View
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedId(c.id);
+                                  setDocSubTab(docType);
+                                  setActiveTab('docs');
+                                }}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-gray-200 text-gray-700 hover:bg-gray-50 transition cursor-pointer shrink-0"
+                              >
+                                <Upload className="w-3.5 h-3.5" />
+                                Upload
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         ) : !selectedId && adminView === 'clients' ? (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -733,6 +920,16 @@ export default function AdminDashboard() {
                 className="px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-gray-200/80 text-gray-600 shadow-[0_2px_6px_rgba(17,24,39,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:text-gray-900 transition cursor-pointer shrink-0"
               >
                 Clients ({clients.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAdminView('docs');
+                  loadAllClientDocs();
+                }}
+                className="px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-gray-200/80 text-gray-600 shadow-[0_2px_6px_rgba(17,24,39,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:text-gray-900 transition cursor-pointer shrink-0"
+              >
+                Client Docs
               </button>
               <button
                 type="button"
@@ -1217,12 +1414,11 @@ export default function AdminDashboard() {
             {/* TAB 4: PROPOSAL, CONTRACT & INVOICE */}
             {activeTab === 'docs' && (() => {
               const publishedDoc = (bundle?.documents || []).find((d) => d.doc_type === docSubTab);
-              const currentDoc = publishedDoc || docForms[docSubTab] || {};
-              const hasPdf = Boolean(currentDoc?.details?.pdfDataUrl || currentDoc?.details?.pdfUrl);
+              const pdfSrc = publishedDoc?.details?.pdfDataUrl || publishedDoc?.details?.pdfUrl;
               const docFileName =
-                currentDoc?.details?.pdfFileName ||
-                (currentDoc?.details?.pdfUrl ? currentDoc.details.pdfUrl.split('/').pop() : '') ||
-                (hasPdf ? `${currentDoc.title || docSubTab}.pdf` : '');
+                publishedDoc?.details?.pdfFileName ||
+                (publishedDoc?.details?.pdfUrl ? publishedDoc.details.pdfUrl.split('/').pop() : '') ||
+                (pdfSrc ? `${publishedDoc?.title || docSubTab}.pdf` : '');
 
               return (
                 <div className="space-y-4 max-w-2xl">
@@ -1246,6 +1442,10 @@ export default function AdminDashboard() {
 
                     {publishedDoc && (
                       <div className="flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          Uploaded
+                        </span>
                         <select
                           value={publishedDoc.status || 'Pending'}
                           onChange={async (e) => {
@@ -1273,75 +1473,102 @@ export default function AdminDashboard() {
                           <option value="Unpaid">Unpaid</option>
                           <option value="Paid">Paid</option>
                         </select>
-
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            await api.admin.deleteDocument(selectedId, docSubTab);
-                            await loadClientBundle(selectedId);
-                            showToast(`${docSubTab} removed from Client CRM.`);
-                          }}
-                          className="px-3.5 py-2 rounded-full border border-red-200 text-xs font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer"
-                        >
-                          Remove
-                        </button>
                       </div>
                     )}
                   </div>
 
                   <div className="bg-white border border-[#E5E7EB] rounded-3xl p-6 sm:p-8 text-center space-y-5">
-                    <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-100 text-[#FF184C] flex items-center justify-center mx-auto">
-                      <FileText className="w-6 h-6" />
+                    <div
+                      className={`w-12 h-12 rounded-2xl border flex items-center justify-center mx-auto ${
+                        publishedDoc
+                          ? 'bg-emerald-50 border-emerald-100 text-emerald-600'
+                          : 'bg-rose-50 border-rose-100 text-[#FF184C]'
+                      }`}
+                    >
+                      {publishedDoc ? <Check className="w-6 h-6" /> : <FileText className="w-6 h-6" />}
                     </div>
 
                     <div className="space-y-1">
                       <h3 className="text-base sm:text-lg font-bold text-gray-900">
-                        {publishedDoc ? currentDoc.title || docSubTab : `No ${docSubTab.toLowerCase()} uploaded yet`}
+                        {publishedDoc ? publishedDoc.title || docSubTab : `No ${docSubTab.toLowerCase()} uploaded yet`}
                       </h3>
                       <p className="text-xs sm:text-sm text-gray-500">
-                        {docFileName
-                          ? `Published to ${bundle.client?.full_name || 'client'}'s dashboard (${docFileName})`
+                        {publishedDoc
+                          ? `Uploaded to ${bundle.client?.full_name || 'client'}'s dashboard${docFileName ? ` (${docFileName})` : ''}. Delete the current document first to upload a new one.`
                           : `Upload a PDF file to save it directly to ${bundle.client?.full_name || 'the client'}'s ${docSubTab.toLowerCase()} tab.`}
                       </p>
                     </div>
 
-                    <label className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white shadow-xs transition cursor-pointer">
-                      <Upload className="w-4 h-4" />
-                      Upload PDF
-                      <input
-                        type="file"
-                        accept="application/pdf"
-                        className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          e.target.value = '';
-                          if (!file) return;
-                          const reader = new FileReader();
-                          reader.onload = async () => {
-                            try {
-                              const cleanTitle = file.name.replace(/\.pdf$/i, '');
-                              const defaultStatus = docSubTab === 'INVOICE' ? 'Unpaid' : 'Pending';
-                              await api.admin.saveDocument(selectedId, docSubTab, {
-                                title: cleanTitle,
-                                status: publishedDoc?.status || defaultStatus,
-                                amount: publishedDoc?.amount || '',
-                                due_date: publishedDoc?.due_date || '',
-                                summary: `${docSubTab} PDF document`,
-                                details: {
-                                  pdfDataUrl: reader.result,
-                                  pdfFileName: file.name,
-                                },
-                              });
-                              await loadClientBundle(selectedId);
-                              showToast(`${file.name} saved to client's dashboard.`);
-                            } catch (err) {
-                              showToast(err.message || `Failed to upload ${file.name}`);
+                    {publishedDoc ? (
+                      <div className="flex flex-wrap items-center justify-center gap-3">
+                        {pdfSrc && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setViewerDoc({
+                                src: pdfSrc,
+                                title: `${bundle.client?.full_name || 'Client'} — ${publishedDoc.title || docSubTab}`,
+                                filename: docFileName || `${docSubTab.toLowerCase()}.pdf`,
+                              })
                             }
-                          };
-                          reader.readAsDataURL(file);
-                        }}
-                      />
-                    </label>
+                            className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-semibold bg-gray-900 hover:bg-gray-800 text-white shadow-xs transition cursor-pointer"
+                          >
+                            <Eye className="w-4 h-4" />
+                            View PDF
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await api.admin.deleteDocument(selectedId, docSubTab);
+                            await loadClientBundle(selectedId);
+                            showToast(`${docSubTab} deleted. You can now upload a new PDF.`);
+                          }}
+                          className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-semibold border border-red-200 text-red-600 hover:bg-red-50 transition cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          Delete
+                        </button>
+                      </div>
+                    ) : (
+                      <label className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white shadow-xs transition cursor-pointer">
+                        <Upload className="w-4 h-4" />
+                        Upload PDF
+                        <input
+                          type="file"
+                          accept="application/pdf"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            if (!file) return;
+                            const reader = new FileReader();
+                            reader.onload = async () => {
+                              try {
+                                const cleanTitle = file.name.replace(/\.pdf$/i, '');
+                                const defaultStatus = docSubTab === 'INVOICE' ? 'Unpaid' : 'Pending';
+                                await api.admin.saveDocument(selectedId, docSubTab, {
+                                  title: cleanTitle,
+                                  status: defaultStatus,
+                                  amount: '',
+                                  due_date: '',
+                                  summary: `${docSubTab} PDF document`,
+                                  details: {
+                                    pdfDataUrl: reader.result,
+                                    pdfFileName: file.name,
+                                  },
+                                });
+                                await loadClientBundle(selectedId);
+                                showToast(`${file.name} uploaded to client's dashboard.`);
+                              } catch (err) {
+                                showToast(err.message || `Failed to upload ${file.name}`);
+                              }
+                            };
+                            reader.readAsDataURL(file);
+                          }}
+                        />
+                      </label>
+                    )}
                   </div>
                 </div>
               );
@@ -1622,6 +1849,34 @@ export default function AdminDashboard() {
               </button>
             </form>
           </div>
+        </div>
+      )}
+      {viewerDoc && (
+        <div className="fixed inset-0 z-[100] flex flex-col bg-[#F5F5F7]">
+          <div className="pt-[env(safe-area-inset-top)] bg-white border-b border-gray-200 shadow-xs shrink-0">
+            <div className="flex items-center justify-between gap-3 px-4 py-3">
+              <button
+                type="button"
+                onClick={() => setViewerDoc(null)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-gray-900 hover:bg-gray-800 text-white transition cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Back
+              </button>
+              <div className="text-xs sm:text-sm font-semibold text-gray-900 truncate">
+                {viewerDoc.title}
+              </div>
+              <button
+                type="button"
+                onClick={() => handleAdminDownload(viewerDoc.src, viewerDoc.filename)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white transition shrink-0 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Download</span>
+              </button>
+            </div>
+          </div>
+          <PdfCanvasViewer src={viewerDoc.src} />
         </div>
       )}
     </div>
