@@ -1587,57 +1587,75 @@ export default function AdminDashboard() {
                     className="bg-white border border-[#E5E7EB] rounded-2xl p-5 space-y-4"
                   >
                     <h3 className="text-sm font-bold text-gray-900">Add Posted Reel Metrics</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-                      <input
-                        type="text"
-                        required
-                        placeholder="Label (e.g. Reel 1 / Oct W1)"
-                        value={newReelMetric.label}
-                        onChange={(e) => setNewReelMetric({ ...newReelMetric, label: e.target.value })}
-                        className="lg:col-span-2 px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
-                      />
-                      <input
-                        type="date"
-                        value={newReelMetric.date}
-                        onChange={(e) => setNewReelMetric({ ...newReelMetric, date: e.target.value })}
-                        className="px-3.5 py-2 rounded-xl border border-gray-200 text-sm text-gray-800 bg-white"
-                      />
-                      <input
-                        type="number"
-                        min="0"
-                        placeholder="Views"
-                        value={newReelMetric.views}
-                        onChange={(e) => setNewReelMetric({ ...newReelMetric, views: e.target.value })}
-                        className="px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
-                      />
-                      <input
-                        type="number"
-                        min="0"
-                        placeholder="Likes"
-                        value={newReelMetric.likes}
-                        onChange={(e) => setNewReelMetric({ ...newReelMetric, likes: e.target.value })}
-                        className="px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
-                      />
-                      <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="sm:col-span-2 space-y-1">
+                        <label className="text-[11px] font-semibold text-gray-500">Reel / Period Label</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. Reel 1 / Oct W1"
+                          value={newReelMetric.label}
+                          onChange={(e) => setNewReelMetric({ ...newReelMetric, label: e.target.value })}
+                          className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-gray-500">Date</label>
+                        <input
+                          type="date"
+                          value={newReelMetric.date}
+                          onChange={(e) => setNewReelMetric({ ...newReelMetric, date: e.target.value })}
+                          className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm text-gray-800 bg-white"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-gray-500">Views</label>
                         <input
                           type="number"
                           min="0"
-                          placeholder="Comments"
+                          placeholder="0"
+                          value={newReelMetric.views}
+                          onChange={(e) => setNewReelMetric({ ...newReelMetric, views: e.target.value })}
+                          className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-gray-500">Likes</label>
+                        <input
+                          type="number"
+                          min="0"
+                          placeholder="0"
+                          value={newReelMetric.likes}
+                          onChange={(e) => setNewReelMetric({ ...newReelMetric, likes: e.target.value })}
+                          className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-gray-500">Comments</label>
+                        <input
+                          type="number"
+                          min="0"
+                          placeholder="0"
                           value={newReelMetric.comments}
                           onChange={(e) =>
                             setNewReelMetric({ ...newReelMetric, comments: e.target.value })
                           }
-                          className="px-3 py-2 rounded-xl border border-gray-200 text-sm"
+                          className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
                         />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-semibold text-gray-500">Shares</label>
                         <input
                           type="number"
                           min="0"
-                          placeholder="Shares"
+                          placeholder="0"
                           value={newReelMetric.shares}
                           onChange={(e) =>
                             setNewReelMetric({ ...newReelMetric, shares: e.target.value })
                           }
-                          className="px-3 py-2 rounded-xl border border-gray-200 text-sm"
+                          className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
                         />
                       </div>
                     </div>
