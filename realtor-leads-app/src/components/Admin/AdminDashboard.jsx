@@ -73,12 +73,17 @@ export default function AdminDashboard() {
   const [loadingAllDocs, setLoadingAllDocs] = useState(false);
   const [newReelMetric, setNewReelMetric] = useState({
     label: '',
+    reelUrl: '',
     date: '',
     views: '',
     likes: '',
     comments: '',
     shares: '',
   });
+  const [fetchingReel, setFetchingReel] = useState(false);
+  const [refreshingReels, setRefreshingReels] = useState(false);
+  const [editingReelId, setEditingReelId] = useState(null);
+  const [editingReelValues, setEditingReelValues] = useState({ views: '', shares: '' });
 
   const cumulativeClientBreakdown = React.useMemo(() => {
     return clients
@@ -1565,15 +1570,18 @@ export default function AdminDashboard() {
                         const nextEntry = {
                           id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
                           label: newReelMetric.label.trim(),
+                          reelUrl: newReelMetric.reelUrl.trim(),
                           date: newReelMetric.date.trim(),
                           views: Number(newReelMetric.views) || 0,
                           likes: Number(newReelMetric.likes) || 0,
                           comments: Number(newReelMetric.comments) || 0,
                           shares: Number(newReelMetric.shares) || 0,
+                          lastSyncedAt: newReelMetric.reelUrl.trim() ? new Date().toISOString() : '',
                         };
                         await saveEntries([...entries, nextEntry], 'Reel metrics added.');
                         setNewReelMetric({
                           label: '',
+                          reelUrl: '',
                           date: '',
                           views: '',
                           likes: '',
@@ -1586,7 +1594,56 @@ export default function AdminDashboard() {
                     }}
                     className="bg-white border border-[#E5E7EB] rounded-2xl p-5 space-y-4"
                   >
-                    <h3 className="text-sm font-bold text-gray-900">Add Posted Reel Metrics</h3>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-sm font-bold text-gray-900">Add Posted Reel Metrics</h3>
+                      <span className="text-[11px] text-gray-400">
+                        Likes &amp; Comments auto-refresh every 4h for linked Reels
+                      </span>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-gray-500">
+                        Instagram Reel Link (Optional — auto-fills Likes &amp; Comments)
+                      </label>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="url"
+                          placeholder="https://www.instagram.com/reel/..."
+                          value={newReelMetric.reelUrl}
+                          onChange={(e) =>
+                            setNewReelMetric({ ...newReelMetric, reelUrl: e.target.value })
+                          }
+                          className="flex-1 px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
+                        />
+                        <button
+                          type="button"
+                          disabled={!newReelMetric.reelUrl.trim() || fetchingReel}
+                          onClick={async () => {
+                            setFetchingReel(true);
+                            try {
+                              const res = await api.admin.fetchReelStats(newReelMetric.reelUrl);
+                              setNewReelMetric((prev) => ({
+                                ...prev,
+                                likes: String(res.likes ?? prev.likes),
+                                comments: String(res.comments ?? prev.comments),
+                              }));
+                              showToast(
+                                `Fetched ${res.likes} likes & ${res.comments} comments. Enter Views & Shares manually.`
+                              );
+                            } catch (err) {
+                              showToast(err.message || 'Could not fetch likes/comments from Reel.');
+                            } finally {
+                              setFetchingReel(false);
+                            }
+                          }}
+                          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white transition cursor-pointer shrink-0"
+                        >
+                          <RefreshCw className={`w-3.5 h-3.5 ${fetchingReel ? 'animate-spin' : ''}`} />
+                          {fetchingReel ? 'Fetching...' : 'Fetch Likes & Comments'}
+                        </button>
+                      </div>
+                    </div>
+
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="sm:col-span-2 space-y-1">
                         <label className="text-[11px] font-semibold text-gray-500">Reel / Period Label</label>
@@ -1611,7 +1668,7 @@ export default function AdminDashboard() {
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-gray-500">Views</label>
+                        <label className="text-[11px] font-semibold text-gray-500">Views (Manual)</label>
                         <input
                           type="number"
                           min="0"
@@ -1622,7 +1679,7 @@ export default function AdminDashboard() {
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-gray-500">Likes</label>
+                        <label className="text-[11px] font-semibold text-gray-500">Likes (Auto / Edit)</label>
                         <input
                           type="number"
                           min="0"
@@ -1633,7 +1690,7 @@ export default function AdminDashboard() {
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-gray-500">Comments</label>
+                        <label className="text-[11px] font-semibold text-gray-500">Comments (Auto / Edit)</label>
                         <input
                           type="number"
                           min="0"
@@ -1646,7 +1703,7 @@ export default function AdminDashboard() {
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-gray-500">Shares</label>
+                        <label className="text-[11px] font-semibold text-gray-500">Shares (Manual)</label>
                         <input
                           type="number"
                           min="0"
@@ -1669,39 +1726,154 @@ export default function AdminDashboard() {
                   </form>
 
                   {entries.length > 0 && (
-                    <div className="bg-white border border-[#E5E7EB] rounded-2xl divide-y divide-gray-100">
-                      {entries.map((item) => (
-                        <div key={item.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
-                          <div>
-                            <div className="text-sm font-bold text-gray-900">
-                              {item.label}{' '}
-                              {item.date ? (
-                                <span className="text-xs font-normal text-gray-400 ml-1">• {item.date}</span>
-                              ) : null}
-                            </div>
-                            <div className="text-xs text-gray-500 mt-0.5 tabular-nums">
-                              {item.views} views · {item.likes} likes · {item.comments} comments · {item.shares} shares
-                            </div>
-                          </div>
+                    <div className="bg-white border border-[#E5E7EB] rounded-2xl overflow-hidden">
+                      <div className="px-4 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-2 bg-[#FAFAFB]">
+                        <span className="text-xs font-bold text-gray-700">
+                          Saved Reel Entries ({entries.length})
+                        </span>
+                        {entries.some((e) => e.reelUrl) && (
                           <button
                             type="button"
+                            disabled={refreshingReels}
                             onClick={async () => {
+                              setRefreshingReels(true);
                               try {
-                                await saveEntries(
-                                  entries.filter((e) => e.id !== item.id),
-                                  'Metric entry deleted.'
+                                const res = await api.admin.refreshClientReels(selectedId);
+                                await Promise.all([loadClientBundle(selectedId), loadClients()]);
+                                showToast(
+                                  res.updatedCount > 0
+                                    ? `Refreshed Likes & Comments for ${res.updatedCount} reel(s).`
+                                    : 'No linked reels returned updated metadata.'
                                 );
                               } catch (err) {
-                                showToast(err.message || 'Failed to delete entry.');
+                                showToast(err.message || 'Refresh failed.');
+                              } finally {
+                                setRefreshingReels(false);
                               }
                             }}
-                            className="p-2 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
-                            aria-label="Delete metric entry"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 transition cursor-pointer"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <RefreshCw className={`w-3 h-3 ${refreshingReels ? 'animate-spin' : ''}`} />
+                            Refresh Likes &amp; Comments Now
                           </button>
-                        </div>
-                      ))}
+                        )}
+                      </div>
+                      <div className="divide-y divide-gray-100">
+                        {entries.map((item) => {
+                          const isEditing = editingReelId === item.id;
+                          return (
+                            <div key={item.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
+                              <div className="min-w-0 flex-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-sm font-bold text-gray-900">{item.label}</span>
+                                  {item.date && (
+                                    <span className="text-xs text-gray-400">• {item.date}</span>
+                                  )}
+                                  {item.reelUrl && (
+                                    <a
+                                      href={item.reelUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#FF184C] hover:underline"
+                                    >
+                                      Open Reel
+                                      <ExternalLink className="w-3 h-3" />
+                                    </a>
+                                  )}
+                                </div>
+                                {isEditing ? (
+                                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                                    <input
+                                      type="number"
+                                      min="0"
+                                      placeholder="Views"
+                                      value={editingReelValues.views}
+                                      onChange={(e) =>
+                                        setEditingReelValues({ ...editingReelValues, views: e.target.value })
+                                      }
+                                      className="w-28 px-2.5 py-1 rounded-lg border border-gray-200 text-xs"
+                                    />
+                                    <input
+                                      type="number"
+                                      min="0"
+                                      placeholder="Shares"
+                                      value={editingReelValues.shares}
+                                      onChange={(e) =>
+                                        setEditingReelValues({ ...editingReelValues, shares: e.target.value })
+                                      }
+                                      className="w-28 px-2.5 py-1 rounded-lg border border-gray-200 text-xs"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={async () => {
+                                        const next = entries.map((e) =>
+                                          e.id === item.id
+                                            ? {
+                                                ...e,
+                                                views: Number(editingReelValues.views) || 0,
+                                                shares: Number(editingReelValues.shares) || 0,
+                                              }
+                                            : e
+                                        );
+                                        await saveEntries(next, 'Views & Shares updated.');
+                                        setEditingReelId(null);
+                                      }}
+                                      className="px-3 py-1 rounded-lg text-xs font-semibold bg-gray-900 text-white cursor-pointer"
+                                    >
+                                      Save
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditingReelId(null)}
+                                      className="px-2.5 py-1 rounded-lg text-xs text-gray-500 hover:bg-gray-100 cursor-pointer"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <div className="text-xs text-gray-500 mt-0.5 tabular-nums">
+                                    {item.views} views · {item.likes} likes · {item.comments} comments · {item.shares} shares
+                                  </div>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {!isEditing && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingReelId(item.id);
+                                      setEditingReelValues({
+                                        views: String(item.views ?? 0),
+                                        shares: String(item.shares ?? 0),
+                                      });
+                                    }}
+                                    className="px-3 py-1.5 rounded-full border border-gray-200 text-[11px] font-semibold text-gray-700 hover:bg-gray-50 transition cursor-pointer"
+                                  >
+                                    Update Views/Shares
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    try {
+                                      await saveEntries(
+                                        entries.filter((e) => e.id !== item.id),
+                                        'Metric entry deleted.'
+                                      );
+                                    } catch (err) {
+                                      showToast(err.message || 'Failed to delete entry.');
+                                    }
+                                  }}
+                                  className="p-2 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                                  aria-label="Delete metric entry"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
                 </div>

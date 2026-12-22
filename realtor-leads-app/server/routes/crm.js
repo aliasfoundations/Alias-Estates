@@ -846,4 +846,146 @@ router.delete('/admin/boards/:id', requireAdmin, (req, res) => {
   return res.json({ ok: true });
 });
 
+function parseCompactCount(raw) {
+  if (!raw) return null;
+  const cleaned = String(raw).trim().replace(/,/g, '').toUpperCase();
+  const match = cleaned.match(/^(\d+(?:\.\d+)?)\s*([KM])?$/);
+  if (!match) return null;
+  const num = Number(match[1]);
+  if (Number.isNaN(num)) return null;
+  if (match[2] === 'M') return Math.round(num * 1_000_000);
+  if (match[2] === 'K') return Math.round(num * 1_000);
+  return Math.round(num);
+}
+
+async function fetchPublicReelStats(rawUrl) {
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(String(rawUrl || '').trim());
+  } catch {
+    return { ok: false, error: 'Please enter a valid Instagram Reel URL.' };
+  }
+  if (!/(^|\.)instagram\.com$/i.test(parsedUrl.hostname)) {
+    return { ok: false, error: 'URL must be an instagram.com link.' };
+  }
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    const res = await fetch(parsedUrl.toString(), {
+      signal: controller.signal,
+      headers: {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        'Accept-Language': 'en-US,en;q=0.9',
+      },
+    });
+    clearTimeout(timer);
+    if (!res.ok) {
+      return { ok: false, error: `Instagram returned status ${res.status}.` };
+    }
+    const html = await res.text();
+    const ogMatch =
+      html.match(/<meta[^>]+property=["']og:description["'][^>]+content=["']([^"']+)["']/i) ||
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:description["']/i);
+    if (!ogMatch) {
+      return { ok: false, error: 'Could not read public likes/comments from this Reel.' };
+    }
+
+    const desc = ogMatch[1];
+    const likesMatch = desc.match(/([\d.,]+\s*[KM]?)\s+likes?/i);
+    const commentsMatch = desc.match(/([\d.,]+\s*[KM]?)\s+comments?/i);
+    const likes = likesMatch ? parseCompactCount(likesMatch[1]) : null;
+    const comments = commentsMatch ? parseCompactCount(commentsMatch[1]) : null;
+
+    if (likes === null && comments === null) {
+      return { ok: false, error: 'Likes/comments were not visible in public metadata.' };
+    }
+
+    return {
+      ok: true,
+      likes: likes ?? 0,
+      comments: comments ?? 0,
+    };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Failed to fetch Reel metadata.' };
+  }
+}
+
+async function refreshClientReelMetrics(clientId) {
+  const row = db
+    .prepare("SELECT * FROM crm_documents WHERE client_id = ? AND doc_type = 'REELS_METRICS'")
+    .get(clientId);
+  if (!row) return { updatedCount: 0, entries: [] };
+
+  let details = {};
+  try {
+    details = row.details_json ? JSON.parse(row.details_json) : {};
+  } catch {
+    details = {};
+  }
+  const entries = Array.isArray(details.entries) ? details.entries : [];
+  let updatedCount = 0;
+
+  const nextEntries = [];
+  for (const item of entries) {
+    if (item.reelUrl) {
+      const stats = await fetchPublicReelStats(item.reelUrl);
+      if (stats.ok) {
+        updatedCount += 1;
+        nextEntries.push({
+          ...item,
+          likes: stats.likes,
+          comments: stats.comments,
+          lastSyncedAt: new Date().toISOString(),
+        });
+        continue;
+      }
+    }
+    nextEntries.push(item);
+  }
+
+  if (updatedCount > 0) {
+    db.prepare(`
+      UPDATE crm_documents
+      SET details_json = ?, updated_at = datetime('now')
+      WHERE id = ?
+    `).run(JSON.stringify({ ...details, entries: nextEntries }), row.id);
+    const updated = db.prepare('SELECT * FROM crm_documents WHERE id = ?').get(row.id);
+    syncRowToSupabase('crm_documents', updated);
+    emitUpdate(clientId, 'documents_updated', { docType: 'REELS_METRICS' });
+  }
+
+  return { updatedCount, entries: nextEntries };
+}
+
+router.post('/admin/reels/fetch', requireAdmin, async (req, res) => {
+  const { url } = req.body || {};
+  const stats = await fetchPublicReelStats(url);
+  if (!stats.ok) {
+    return res.status(400).json({ error: stats.error });
+  }
+  return res.json(stats);
+});
+
+router.post('/admin/clients/:clientId/reels/refresh', requireAdmin, async (req, res) => {
+  const result = await refreshClientReelMetrics(req.params.clientId);
+  return res.json(result);
+});
+
+const FOUR_HOURS_MS = 4 * 60 * 60 * 1000;
+async function refreshAllReelsMetricsJob() {
+  try {
+    const rows = db
+      .prepare("SELECT client_id FROM crm_documents WHERE doc_type = 'REELS_METRICS'")
+      .all();
+    for (const r of rows) {
+      await refreshClientReelMetrics(r.client_id);
+    }
+  } catch (err) {
+    console.warn('Reels 4h auto-refresh error:', err?.message || err);
+  }
+}
+setInterval(refreshAllReelsMetricsJob, FOUR_HOURS_MS).unref?.();
+
 export default router;

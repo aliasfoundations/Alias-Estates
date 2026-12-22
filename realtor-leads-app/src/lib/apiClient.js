@@ -188,6 +188,15 @@ export const api = {
       }),
     listBoards: () => request('/api/crm/admin/boards'),
     deleteBoard: (id) => request(`/api/crm/admin/boards/${id}`, { method: 'DELETE' }),
+    fetchReelStats: (url) =>
+      request('/api/crm/admin/reels/fetch', {
+        method: 'POST',
+        body: JSON.stringify({ url }),
+      }),
+    refreshClientReels: (clientId) =>
+      request(`/api/crm/admin/clients/${clientId}/reels/refresh`, {
+        method: 'POST',
+      }),
   },
   dm: {
     contacts: () => request('/api/crm/dm/contacts'),
