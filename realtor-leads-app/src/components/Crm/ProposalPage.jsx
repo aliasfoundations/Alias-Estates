@@ -22,11 +22,11 @@ export default function ProposalPage({ documents = [], onUpdateDocStatus }) {
     try {
       const res = await fetch(src, { credentials: 'same-origin' });
       if (!res.ok) throw new Error(`Download failed (${res.status})`);
-      const blob = await res.blob();
+      const blob = new Blob([await res.arrayBuffer()], { type: 'application/pdf' });
       const file = new File([blob], filename, { type: 'application/pdf' });
 
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: filename });
+        await navigator.share({ files: [file] });
         return;
       }
 
