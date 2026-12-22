@@ -26,6 +26,7 @@ import {
   Eye,
   ArrowLeft,
   Download,
+  BarChart3,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api, createCrmEventSource } from '../../lib/apiClient';
@@ -36,11 +37,13 @@ import ProfileSettings from '../Settings/ProfileSettings';
 import DocumentTemplateView, { getDefaultDocTemplate } from '../Crm/DocumentTemplateView';
 import PullToRefresh from '../Layout/PullToRefresh';
 import PdfCanvasViewer from '../Crm/PdfCanvasViewer';
+import ReelsMetricsChart from '../Crm/ReelsMetricsChart';
 
 const TABS = [
   { key: 'info', label: 'Client Info & Socials', icon: Users },
   { key: 'calendar', label: 'Content Calendar', icon: CalendarDays },
   { key: 'content', label: 'Content For You', icon: Sparkles },
+  { key: 'reels', label: 'Reels Metrics', icon: BarChart3 },
   { key: 'docs', label: 'Proposal, Contract & Invoice', icon: FileText },
   { key: 'inbox', label: 'Message Inbox', icon: MessageSquare },
 ];
@@ -68,6 +71,40 @@ export default function AdminDashboard() {
   const [viewerDoc, setViewerDoc] = useState(null);
   const [allClientDocs, setAllClientDocs] = useState([]);
   const [loadingAllDocs, setLoadingAllDocs] = useState(false);
+  const [newReelMetric, setNewReelMetric] = useState({
+    label: '',
+    date: '',
+    views: '',
+    likes: '',
+    comments: '',
+    shares: '',
+  });
+
+  const cumulativeReelsEntries = React.useMemo(() => {
+    const map = new Map();
+    for (const c of clients) {
+      const list = Array.isArray(c.reelsMetrics) ? c.reelsMetrics : [];
+      for (const item of list) {
+        const key = String(item.label || item.date || 'Reel').trim();
+        const existing = map.get(key) || {
+          id: key,
+          label: key,
+          date: item.date || '',
+          views: 0,
+          likes: 0,
+          comments: 0,
+          shares: 0,
+        };
+        existing.views += Number(item.views) || 0;
+        existing.likes += Number(item.likes) || 0;
+        existing.comments += Number(item.comments) || 0;
+        existing.shares += Number(item.shares) || 0;
+        if (!existing.date && item.date) existing.date = item.date;
+        map.set(key, existing);
+      }
+    }
+    return Array.from(map.values());
+  }, [clients]);
 
   const loadAllClientDocs = useCallback(async () => {
     setLoadingAllDocs(true);
@@ -1057,6 +1094,13 @@ export default function AdminDashboard() {
               </button>
             </div>
 
+            {/* Cumulative Reels Performance Graph (All Clients) */}
+            <ReelsMetricsChart
+              entries={cumulativeReelsEntries}
+              title="Cumulative Reels Performance"
+              subtitle="Combined views, likes, comments, and shares across all clients"
+            />
+
             {/* Client Accounts Beveled List */}
             <div className="rounded-[24px] bg-white border border-gray-200/85 shadow-[0_4px_16px_rgba(17,24,39,0.04),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
@@ -1470,6 +1514,166 @@ export default function AdminDashboard() {
                 </div>
               </div>
             )}
+
+            {/* TAB 3B: REELS METRICS */}
+            {activeTab === 'reels' && (() => {
+              const reelsDoc = (bundle?.documents || []).find((d) => d.doc_type === 'REELS_METRICS');
+              const entries = Array.isArray(reelsDoc?.details?.entries) ? reelsDoc.details.entries : [];
+
+              const saveEntries = async (nextEntries, toastText) => {
+                await api.admin.saveDocument(selectedId, 'REELS_METRICS', {
+                  title: 'Reels Metrics',
+                  status: 'Active',
+                  amount: '',
+                  due_date: '',
+                  summary: 'Posted reels performance metrics',
+                  details: { entries: nextEntries },
+                });
+                await Promise.all([loadClientBundle(selectedId), loadClients()]);
+                if (toastText) showToast(toastText);
+              };
+
+              return (
+                <div className="space-y-6 max-w-4xl">
+                  <ReelsMetricsChart
+                    entries={entries}
+                    title={`${bundle.client?.full_name || 'Client'} — Reels Performance`}
+                    subtitle="Displayed live on the client's dashboard and aggregated into your cumulative admin graph"
+                  />
+
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (!newReelMetric.label.trim()) return;
+                      try {
+                        const nextEntry = {
+                          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                          label: newReelMetric.label.trim(),
+                          date: newReelMetric.date.trim(),
+                          views: Number(newReelMetric.views) || 0,
+                          likes: Number(newReelMetric.likes) || 0,
+                          comments: Number(newReelMetric.comments) || 0,
+                          shares: Number(newReelMetric.shares) || 0,
+                        };
+                        await saveEntries([...entries, nextEntry], 'Reel metrics added.');
+                        setNewReelMetric({
+                          label: '',
+                          date: '',
+                          views: '',
+                          likes: '',
+                          comments: '',
+                          shares: '',
+                        });
+                      } catch (err) {
+                        showToast(err.message || 'Failed to save reel metrics.');
+                      }
+                    }}
+                    className="bg-white border border-[#E5E7EB] rounded-2xl p-5 space-y-4"
+                  >
+                    <h3 className="text-sm font-bold text-gray-900">Add Posted Reel Metrics</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                      <input
+                        type="text"
+                        required
+                        placeholder="Label (e.g. Reel 1 / Oct W1)"
+                        value={newReelMetric.label}
+                        onChange={(e) => setNewReelMetric({ ...newReelMetric, label: e.target.value })}
+                        className="lg:col-span-2 px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
+                      />
+                      <input
+                        type="text"
+                        placeholder="Date (e.g. Oct 25)"
+                        value={newReelMetric.date}
+                        onChange={(e) => setNewReelMetric({ ...newReelMetric, date: e.target.value })}
+                        className="px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
+                      />
+                      <input
+                        type="number"
+                        min="0"
+                        placeholder="Views"
+                        value={newReelMetric.views}
+                        onChange={(e) => setNewReelMetric({ ...newReelMetric, views: e.target.value })}
+                        className="px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
+                      />
+                      <input
+                        type="number"
+                        min="0"
+                        placeholder="Likes"
+                        value={newReelMetric.likes}
+                        onChange={(e) => setNewReelMetric({ ...newReelMetric, likes: e.target.value })}
+                        className="px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="number"
+                          min="0"
+                          placeholder="Comments"
+                          value={newReelMetric.comments}
+                          onChange={(e) =>
+                            setNewReelMetric({ ...newReelMetric, comments: e.target.value })
+                          }
+                          className="px-3 py-2 rounded-xl border border-gray-200 text-sm"
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          placeholder="Shares"
+                          value={newReelMetric.shares}
+                          onChange={(e) =>
+                            setNewReelMetric({ ...newReelMetric, shares: e.target.value })
+                          }
+                          className="px-3 py-2 rounded-xl border border-gray-200 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-xs font-semibold bg-[#FF184C] text-white hover:bg-[#E01442] cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add Reel Metrics
+                    </button>
+                  </form>
+
+                  {entries.length > 0 && (
+                    <div className="bg-white border border-[#E5E7EB] rounded-2xl divide-y divide-gray-100">
+                      {entries.map((item) => (
+                        <div key={item.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <div className="text-sm font-bold text-gray-900">
+                              {item.label}{' '}
+                              {item.date ? (
+                                <span className="text-xs font-normal text-gray-400 ml-1">• {item.date}</span>
+                              ) : null}
+                            </div>
+                            <div className="text-xs text-gray-500 mt-0.5 tabular-nums">
+                              {item.views} views · {item.likes} likes · {item.comments} comments · {item.shares} shares
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await saveEntries(
+                                  entries.filter((e) => e.id !== item.id),
+                                  'Metric entry deleted.'
+                                );
+                              } catch (err) {
+                                showToast(err.message || 'Failed to delete entry.');
+                              }
+                            }}
+                            className="p-2 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                            aria-label="Delete metric entry"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* TAB 4: PROPOSAL, CONTRACT & INVOICE */}
             {activeTab === 'docs' && (() => {

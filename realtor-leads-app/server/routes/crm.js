@@ -426,7 +426,17 @@ router.get('/admin/clients', requireAdmin, (_req, res) => {
         .prepare("SELECT status FROM crm_documents WHERE client_id = ? AND doc_type = 'SUBSCRIPTION'")
         .get(c.id);
       const subscription_plan = subDoc?.status === 'Quarterly' ? 'Quarterly' : 'Monthly';
-      return { ...safe, unreadCount, postCount, contentCount, subscription_plan };
+      const reelsDoc = db
+        .prepare("SELECT details_json FROM crm_documents WHERE client_id = ? AND doc_type = 'REELS_METRICS'")
+        .get(c.id);
+      let reelsMetrics = [];
+      try {
+        const parsed = reelsDoc?.details_json ? JSON.parse(reelsDoc.details_json) : {};
+        if (Array.isArray(parsed?.entries)) reelsMetrics = parsed.entries;
+      } catch {
+        reelsMetrics = [];
+      }
+      return { ...safe, unreadCount, postCount, contentCount, subscription_plan, reelsMetrics };
     });
   return res.json({ clients });
 });
@@ -658,7 +668,7 @@ router.delete('/admin/content/:id', requireAdmin, (req, res) => {
 
 router.put('/admin/clients/:clientId/documents/:docType', requireAdmin, (req, res) => {
   const docType = String(req.params.docType).toUpperCase();
-  if (!['PROPOSAL', 'CONTRACT', 'INVOICE', 'SUBSCRIPTION'].includes(docType)) {
+  if (!['PROPOSAL', 'CONTRACT', 'INVOICE', 'SUBSCRIPTION', 'REELS_METRICS'].includes(docType)) {
     return res.status(400).json({ error: 'Invalid document type' });
   }
 

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, Sparkles, FileText, MessageSquare, ArrowUpRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import ReelsMetricsChart from '../Crm/ReelsMetricsChart';
 
 export default function DashboardPage({
   calendarPosts = [],
@@ -23,6 +24,8 @@ export default function DashboardPage({
   const proposal = documents.find((d) => d.doc_type === 'PROPOSAL');
   const contract = documents.find((d) => d.doc_type === 'CONTRACT');
   const invoice = documents.find((d) => d.doc_type === 'INVOICE');
+  const reelsDoc = documents.find((d) => d.doc_type === 'REELS_METRICS');
+  const reelsEntries = Array.isArray(reelsDoc?.details?.entries) ? reelsDoc.details.entries : [];
 
   return (
     <div className="space-y-4">
@@ -152,6 +155,14 @@ export default function DashboardPage({
       </div>
 
       {/* Upcoming Content + Shortcuts */}
+      {/* Reels Performance Graph */}
+      <ReelsMetricsChart
+        entries={reelsEntries}
+        title="Reels Performance"
+        subtitle="Views, likes, comments, and shares across your posted reels"
+      />
+
+      {/* Upcoming Content + Quick Shortcuts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 rounded-[24px] bg-white border border-gray-200/85 shadow-[0_4px_16px_rgba(17,24,39,0.04),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-hidden">
           <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
