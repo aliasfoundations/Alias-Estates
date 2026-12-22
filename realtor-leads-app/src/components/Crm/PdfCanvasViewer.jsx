@@ -34,14 +34,24 @@ export default function PdfCanvasViewer({ src }) {
       if (container) container.innerHTML = '';
 
       try {
-        const res = await fetch(src, { credentials: 'same-origin' });
-        if (!res.ok) {
-          throw new Error(`Failed to fetch PDF (${res.status})`);
+        let pdfBytes;
+        if (src.startsWith('data:')) {
+          const base64 = src.split(',')[1] || '';
+          const binary = atob(base64);
+          pdfBytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i += 1) {
+            pdfBytes[i] = binary.charCodeAt(i);
+          }
+        } else {
+          const res = await fetch(src, { credentials: 'same-origin' });
+          if (!res.ok) {
+            throw new Error(`Failed to fetch PDF (${res.status})`);
+          }
+          pdfBytes = new Uint8Array(await res.arrayBuffer());
         }
-        const arrayBuf = await res.arrayBuffer();
         if (cancelled || !containerRef.current) return;
 
-        loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuf) });
+        loadingTask = pdfjsLib.getDocument({ data: pdfBytes });
         const pdf = await loadingTask.promise;
         if (cancelled || !containerRef.current) return;
 

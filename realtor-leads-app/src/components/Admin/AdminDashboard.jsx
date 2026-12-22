@@ -22,6 +22,7 @@ import {
   MapPin,
   RefreshCw,
   Settings,
+  Upload,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api, createCrmEventSource } from '../../lib/apiClient';
@@ -1215,9 +1216,16 @@ export default function AdminDashboard() {
 
             {/* TAB 4: PROPOSAL, CONTRACT & INVOICE */}
             {activeTab === 'docs' && (() => {
-              const currentDoc = docForms[docSubTab] || getDefaultDocTemplate(docSubTab, bundle.client);
+              const publishedDoc = (bundle?.documents || []).find((d) => d.doc_type === docSubTab);
+              const currentDoc = publishedDoc || docForms[docSubTab] || {};
+              const hasPdf = Boolean(currentDoc?.details?.pdfDataUrl || currentDoc?.details?.pdfUrl);
+              const docFileName =
+                currentDoc?.details?.pdfFileName ||
+                (currentDoc?.details?.pdfUrl ? currentDoc.details.pdfUrl.split('/').pop() : '') ||
+                (hasPdf ? `${currentDoc.title || docSubTab}.pdf` : '');
+
               return (
-                <div className="space-y-4">
+                <div className="space-y-4 max-w-2xl">
                   <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#E5E7EB] rounded-2xl p-4">
                     <div className="inline-flex rounded-full bg-gray-100 p-1">
                       {['PROPOSAL', 'CONTRACT', 'INVOICE'].map((t) => (
@@ -1236,102 +1244,105 @@ export default function AdminDashboard() {
                       ))}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <select
-                        value={currentDoc.status || 'Pending'}
-                        onChange={(e) =>
-                          setDocForms((prev) => ({
-                            ...prev,
-                            [docSubTab]: { ...currentDoc, status: e.target.value },
-                          }))
-                        }
-                        className="px-3 py-2 rounded-full border border-gray-200 text-xs font-semibold text-gray-800 bg-white focus:outline-none focus:border-[#FF184C]"
-                      >
-                        <option value="Pending">Pending</option>
-                        <option value="Approved">Approved</option>
-                        <option value="Signed">Signed</option>
-                        <option value="Unpaid">Unpaid</option>
-                        <option value="Paid">Paid</option>
-                      </select>
-
-                      <label className="px-3.5 py-2 rounded-full border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition cursor-pointer">
-                        Upload PDF
-                        <input
-                          type="file"
-                          accept="application/pdf"
-                          className="hidden"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            e.target.value = '';
-                            if (!file) return;
-                            const reader = new FileReader();
-                            reader.onload = () => {
-                              setDocForms((prev) => ({
-                                ...prev,
-                                [docSubTab]: {
-                                  ...currentDoc,
-                                  title: file.name.replace(/\.pdf$/i, ''),
-                                  details: {
-                                    ...(currentDoc.details || {}),
-                                    pdfDataUrl: reader.result,
-                                    pdfFileName: file.name,
-                                  },
-                                },
-                              }));
-                              showToast(`Loaded ${file.name} — click Publish to send.`);
-                            };
-                            reader.readAsDataURL(file);
+                    {publishedDoc && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <select
+                          value={publishedDoc.status || 'Pending'}
+                          onChange={async (e) => {
+                            const nextStatus = e.target.value;
+                            try {
+                              await api.admin.saveDocument(selectedId, docSubTab, {
+                                title: publishedDoc.title,
+                                status: nextStatus,
+                                amount: publishedDoc.amount || '',
+                                due_date: publishedDoc.due_date || '',
+                                summary: publishedDoc.summary || '',
+                                details: publishedDoc.details || {},
+                              });
+                              await loadClientBundle(selectedId);
+                              showToast(`${docSubTab} status updated to ${nextStatus}.`);
+                            } catch (err) {
+                              showToast(err.message || `Failed to update ${docSubTab} status`);
+                            }
                           }}
-                        />
-                      </label>
+                          className="px-3 py-2 rounded-full border border-gray-200 text-xs font-semibold text-gray-800 bg-white focus:outline-none focus:border-[#FF184C]"
+                        >
+                          <option value="Pending">Pending</option>
+                          <option value="Approved">Approved</option>
+                          <option value="Signed">Signed</option>
+                          <option value="Unpaid">Unpaid</option>
+                          <option value="Paid">Paid</option>
+                        </select>
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDocForms((prev) => ({
-                            ...prev,
-                            [docSubTab]: getDefaultDocTemplate(docSubTab, bundle.client),
-                          }))
-                        }
-                        className="px-3.5 py-2 rounded-full border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition cursor-pointer"
-                      >
-                        Load ALIAS Template
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await api.admin.deleteDocument(selectedId, docSubTab);
-                          await loadClientBundle(selectedId);
-                          showToast(`${docSubTab} removed from Client CRM.`);
-                        }}
-                        className="px-3.5 py-2 rounded-full border border-red-200 text-xs font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer"
-                      >
-                        Remove
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleSaveDoc(docSubTab)}
-                        className="px-5 py-2 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white shadow-xs transition cursor-pointer"
-                      >
-                        Publish {docSubTab} to Client
-                      </button>
-                    </div>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await api.admin.deleteDocument(selectedId, docSubTab);
+                            await loadClientBundle(selectedId);
+                            showToast(`${docSubTab} removed from Client CRM.`);
+                          }}
+                          className="px-3.5 py-2 rounded-full border border-red-200 text-xs font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    )}
                   </div>
 
-                  <DocumentTemplateView
-                    docType={docSubTab}
-                    doc={currentDoc}
-                    client={bundle.client}
-                    editable={true}
-                    onChange={(nextDoc) =>
-                      setDocForms((prev) => ({
-                        ...prev,
-                        [docSubTab]: nextDoc,
-                      }))
-                    }
-                  />
+                  <div className="bg-white border border-[#E5E7EB] rounded-3xl p-6 sm:p-8 text-center space-y-5">
+                    <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-100 text-[#FF184C] flex items-center justify-center mx-auto">
+                      <FileText className="w-6 h-6" />
+                    </div>
+
+                    <div className="space-y-1">
+                      <h3 className="text-base sm:text-lg font-bold text-gray-900">
+                        {publishedDoc ? currentDoc.title || docSubTab : `No ${docSubTab.toLowerCase()} uploaded yet`}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-gray-500">
+                        {docFileName
+                          ? `Published to ${bundle.client?.full_name || 'client'}'s dashboard (${docFileName})`
+                          : `Upload a PDF file to save it directly to ${bundle.client?.full_name || 'the client'}'s ${docSubTab.toLowerCase()} tab.`}
+                      </p>
+                    </div>
+
+                    <label className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white shadow-xs transition cursor-pointer">
+                      <Upload className="w-4 h-4" />
+                      Upload Document
+                      <input
+                        type="file"
+                        accept="application/pdf"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = async () => {
+                            try {
+                              const cleanTitle = file.name.replace(/\.pdf$/i, '');
+                              const defaultStatus = docSubTab === 'INVOICE' ? 'Unpaid' : 'Pending';
+                              await api.admin.saveDocument(selectedId, docSubTab, {
+                                title: cleanTitle,
+                                status: publishedDoc?.status || defaultStatus,
+                                amount: publishedDoc?.amount || '',
+                                due_date: publishedDoc?.due_date || '',
+                                summary: `${docSubTab} PDF document`,
+                                details: {
+                                  pdfDataUrl: reader.result,
+                                  pdfFileName: file.name,
+                                },
+                              });
+                              await loadClientBundle(selectedId);
+                              showToast(`${file.name} saved to client's dashboard.`);
+                            } catch (err) {
+                              showToast(err.message || `Failed to upload ${file.name}`);
+                            }
+                          };
+                          reader.readAsDataURL(file);
+                        }}
+                      />
+                    </label>
+                  </div>
                 </div>
               );
             })()}
