@@ -80,6 +80,21 @@ export default function AdminDashboard() {
     shares: '',
   });
 
+  const cumulativeClientBreakdown = React.useMemo(() => {
+    return clients
+      .map((c) => {
+        const list = Array.isArray(c.reelsMetrics) ? c.reelsMetrics : [];
+        const views = list.reduce((s, e) => s + (Number(e.views) || 0), 0);
+        const engagements = list.reduce(
+          (s, e) => s + (Number(e.likes) || 0) + (Number(e.comments) || 0) + (Number(e.shares) || 0),
+          0
+        );
+        return { id: c.id, name: c.full_name, views, engagements };
+      })
+      .filter((c) => c.views > 0 || c.engagements > 0)
+      .sort((a, b) => b.views - a.views);
+  }, [clients]);
+
   const cumulativeReelsEntries = React.useMemo(() => {
     const map = new Map();
     for (const c of clients) {
@@ -1097,6 +1112,7 @@ export default function AdminDashboard() {
             {/* Cumulative Reels Performance Graph (All Clients) */}
             <ReelsMetricsChart
               entries={cumulativeReelsEntries}
+              clientBreakdown={cumulativeClientBreakdown}
               title="Cumulative Reels Performance"
               subtitle="Combined views, likes, comments, and shares across all clients"
             />
