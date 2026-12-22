@@ -1307,7 +1307,7 @@ export default function AdminDashboard() {
 
                     <label className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white shadow-xs transition cursor-pointer">
                       <Upload className="w-4 h-4" />
-                      Upload Document
+                      Upload PDF
                       <input
                         type="file"
                         accept="application/pdf"
