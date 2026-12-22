@@ -1,48 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Check, Camera, Trash2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-
-function resizeAvatarToDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new window.Image();
-      img.onload = () => {
-        const minSide = Math.min(img.width, img.height);
-        const sx = (img.width - minSide) / 2;
-        const sy = (img.height - minSide) / 2;
-
-        const sizes = [128, 96, 72, 64];
-        const qualities = [0.8, 0.65, 0.5, 0.38, 0.28];
-        let best = '';
-
-        for (const size of sizes) {
-          const canvas = document.createElement('canvas');
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext('2d');
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = 'high';
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-
-          for (const q of qualities) {
-            const url = canvas.toDataURL('image/jpeg', q);
-            best = url;
-            if (url.length <= 5000) {
-              resolve(url);
-              return;
-            }
-          }
-        }
-        resolve(best);
-      };
-      img.onerror = () => reject(new Error('Invalid image file'));
-      img.src = reader.result;
-    };
-    reader.onerror = () => reject(new Error('Failed to read image'));
-    reader.readAsDataURL(file);
-  });
-}
+import AvatarCropModal from './AvatarCropModal';
 
 export default function ProfileSettings({ isAdmin = false }) {
   const { realtor, updateProfile } = useAuth();
@@ -70,6 +29,8 @@ export default function ProfileSettings({ isAdmin = false }) {
   const [savedMsg, setSavedMsg] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [cropSrc, setCropSrc] = useState('');
+  const [savingAvatar, setSavingAvatar] = useState(false);
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
@@ -109,18 +70,33 @@ export default function ProfileSettings({ isAdmin = false }) {
     .slice(0, 2)
     .toUpperCase();
 
-  const handleAvatarUpload = async (e) => {
+  const handleAvatarUpload = (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
     setError('');
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setCropSrc(reader.result);
+      }
+    };
+    reader.onerror = () => setError('Failed to read image.');
+    reader.readAsDataURL(file);
+  };
+
+  const handleConfirmCrop = async (dataUrl) => {
+    setSavingAvatar(true);
+    setError('');
     try {
-      const dataUrl = await resizeAvatarToDataUrl(file);
       setForm((prev) => ({ ...prev, avatar_url: dataUrl }));
       await updateProfile({ avatar_url: dataUrl });
+      setCropSrc('');
       setSavedMsg('Profile picture updated.');
     } catch (err) {
       setError(err.message || 'Could not upload profile picture.');
+    } finally {
+      setSavingAvatar(false);
     }
   };
 
@@ -137,6 +113,14 @@ export default function ProfileSettings({ isAdmin = false }) {
 
   return (
     <div className="space-y-6 max-w-2xl">
+      {cropSrc && (
+        <AvatarCropModal
+          imageSrc={cropSrc}
+          saving={savingAvatar}
+          onCancel={() => setCropSrc('')}
+          onConfirm={handleConfirmCrop}
+        />
+      )}
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-gray-900">
           {isAdmin ? 'Admin ' : 'Profile & '}
