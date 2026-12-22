@@ -63,37 +63,6 @@ export default function DashboardPage({
         </Link>
       </div>
 
-      {/* Beveled Pill Filter Strip */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-        <span className="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#FF184C] text-white shadow-[0_6px_16px_-4px_rgba(255,24,76,0.45)] shrink-0">
-          Overview
-        </span>
-        <Link
-          to="/app/calendar"
-          className="px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-gray-200/80 text-gray-600 shadow-[0_2px_6px_rgba(17,24,39,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:text-gray-900 transition shrink-0"
-        >
-          Calendar
-        </Link>
-        <Link
-          to="/app/content"
-          className="px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-gray-200/80 text-gray-600 shadow-[0_2px_6px_rgba(17,24,39,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:text-gray-900 transition shrink-0"
-        >
-          Content
-        </Link>
-        <Link
-          to="/app/proposal"
-          className="px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-gray-200/80 text-gray-600 shadow-[0_2px_6px_rgba(17,24,39,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:text-gray-900 transition shrink-0"
-        >
-          Docs
-        </Link>
-        <Link
-          to="/app/settings"
-          className="px-4 py-1.5 rounded-full text-xs font-medium bg-white border border-gray-200/80 text-gray-600 shadow-[0_2px_6px_rgba(17,24,39,0.03),inset_0_1px_0_rgba(255,255,255,0.9)] hover:text-gray-900 transition shrink-0"
-        >
-          Settings
-        </Link>
-      </div>
-
       {/* ALIAS Bento 2x2 Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <Link
