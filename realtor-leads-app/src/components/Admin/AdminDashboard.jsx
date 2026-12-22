@@ -1597,11 +1597,10 @@ export default function AdminDashboard() {
                         className="lg:col-span-2 px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
                       />
                       <input
-                        type="text"
-                        placeholder="Date (e.g. Oct 25)"
+                        type="date"
                         value={newReelMetric.date}
                         onChange={(e) => setNewReelMetric({ ...newReelMetric, date: e.target.value })}
-                        className="px-3.5 py-2 rounded-xl border border-gray-200 text-sm"
+                        className="px-3.5 py-2 rounded-xl border border-gray-200 text-sm text-gray-800 bg-white"
                       />
                       <input
                         type="number"
