@@ -125,13 +125,6 @@ export default function PlaybookPage() {
       const res = await fetch(PLAYBOOK_PDF_URL, { credentials: 'same-origin' });
       if (!res.ok) throw new Error(`Download failed (${res.status})`);
       const blob = new Blob([await res.arrayBuffer()], { type: 'application/pdf' });
-      const file = new File([blob], 'ALIAS-Playbook.pdf', { type: 'application/pdf' });
-
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file] });
-        return;
-      }
-
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = blobUrl;
@@ -139,11 +132,14 @@ export default function PlaybookPage() {
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-    } catch (err) {
-      if (err?.name !== 'AbortError') {
-        window.open(PLAYBOOK_PDF_URL, '_blank', 'noopener,noreferrer');
-      }
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+    } catch {
+      const a = document.createElement('a');
+      a.href = PLAYBOOK_PDF_URL;
+      a.download = 'ALIAS-Playbook.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     } finally {
       setDownloading(false);
     }
