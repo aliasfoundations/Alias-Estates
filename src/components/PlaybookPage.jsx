@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Download, ExternalLink, Send } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Check, ChevronDown, Download, ExternalLink, Send } from 'lucide-react';
 
 const GOOGLE_FORM_ACTION_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLSf4f7Qq_P0eppleWl7YdTX9xCHHixLFXucPy_haHnKEz24zHA/formResponse';
@@ -19,6 +19,84 @@ const GOAL_OPTIONS = [
   'Just exploring for now',
 ];
 
+function AliasSelect({ label, placeholder, value, options, onChange, error }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <label className="block text-[13px] font-semibold text-neutral-700 mb-1.5">
+        {label}
+      </label>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className={`w-full px-4 py-2.5 rounded-xl border text-[15px] text-left flex items-center justify-between gap-2 bg-white transition cursor-pointer ${
+          open
+            ? 'border-[#FF184C] ring-2 ring-[#FF184C]/25'
+            : error
+            ? 'border-[#FF184C]'
+            : 'border-neutral-300 hover:border-neutral-400'
+        }`}
+      >
+        <span className={value ? 'text-neutral-900 truncate' : 'text-neutral-400 truncate'}>
+          {value || placeholder}
+        </span>
+        <ChevronDown
+          size={16}
+          className={`text-neutral-500 shrink-0 transition-transform duration-200 ${
+            open ? 'rotate-180 text-[#FF184C]' : ''
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 right-0 mt-2 z-40 rounded-2xl bg-white border border-neutral-200/90 shadow-[0_14px_38px_rgba(0,0,0,0.09)] p-1.5 space-y-0.5">
+          {options.map((opt) => {
+            const active = value === opt;
+            return (
+              <button
+                key={opt}
+                type="button"
+                onClick={() => {
+                  onChange(opt);
+                  setOpen(false);
+                }}
+                className={`w-full px-3.5 py-2.5 rounded-xl text-[14px] text-left flex items-center justify-between gap-2 transition cursor-pointer ${
+                  active
+                    ? 'bg-rose-50 text-[#FF184C] font-semibold'
+                    : 'text-neutral-700 hover:bg-neutral-100/80 hover:text-neutral-900'
+                }`}
+              >
+                <span>{opt}</span>
+                {active && <Check size={15} className="text-[#FF184C] shrink-0" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function PlaybookPage() {
   const [formState, setFormState] = useState({
     fullName: '',
@@ -30,6 +108,7 @@ export default function PlaybookPage() {
   });
   const [loadingPlaybook, setLoadingPlaybook] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
+  const [validationError, setValidationError] = useState('');
 
   useEffect(() => {
     if (!loadingPlaybook || unlocked) return undefined;
@@ -49,6 +128,11 @@ export default function PlaybookPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (loadingPlaybook) return;
+    if (!formState.role || !formState.goal) {
+      setValidationError('Please select both your role and your 90-day goal.');
+      return;
+    }
+    setValidationError('');
 
     const body = new URLSearchParams();
     body.append('entry.355242606', formState.fullName.trim());
@@ -247,47 +331,33 @@ export default function PlaybookPage() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-[13px] font-semibold text-neutral-700 mb-1.5">
-                  What best describes your role? *
-                </label>
-                <select
-                  required
-                  value={formState.role}
-                  onChange={(e) => setFormState({ ...formState, role: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-[15px] text-neutral-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#FF184C]/30 focus:border-[#FF184C]"
-                >
-                  <option value="" disabled>
-                    Select your role...
-                  </option>
-                  {ROLE_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <AliasSelect
+                label="What best describes your role? *"
+                placeholder="Select your role..."
+                value={formState.role}
+                options={ROLE_OPTIONS}
+                error={Boolean(validationError && !formState.role)}
+                onChange={(role) => {
+                  setFormState({ ...formState, role });
+                  setValidationError('');
+                }}
+              />
 
-              <div>
-                <label className="block text-[13px] font-semibold text-neutral-700 mb-1.5">
-                  What&apos;s your #1 goal for the next 90 days? *
-                </label>
-                <select
-                  required
-                  value={formState.goal}
-                  onChange={(e) => setFormState({ ...formState, goal: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-[15px] text-neutral-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#FF184C]/30 focus:border-[#FF184C]"
-                >
-                  <option value="" disabled>
-                    Select your 90-day goal...
-                  </option>
-                  {GOAL_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <AliasSelect
+                label="What's your #1 goal for the next 90 days? *"
+                placeholder="Select your 90-day goal..."
+                value={formState.goal}
+                options={GOAL_OPTIONS}
+                error={Boolean(validationError && !formState.goal)}
+                onChange={(goal) => {
+                  setFormState({ ...formState, goal });
+                  setValidationError('');
+                }}
+              />
+
+              {validationError && (
+                <p className="text-xs font-medium text-[#FF184C]">{validationError}</p>
+              )}
 
               <div className="pt-2">
                 <button
