@@ -262,7 +262,7 @@ export default function PlaybookPage() {
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <a
-                  href={`${PLAYBOOK_PDF_URL}?download=1`}
+                  href="/download-playbook.php"
                   download="ALIAS-Playbook.pdf"
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-[15px] font-bold text-white bg-[#FF184C] hover:bg-[#E01442] shadow-[0_8px_24px_rgba(255,24,76,0.28)] transition"
                 >
