@@ -104,7 +104,6 @@ export default function PlaybookPage() {
   });
   const [loadingPlaybook, setLoadingPlaybook] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
-  const [downloading, setDownloading] = useState(false);
   const [validationError, setValidationError] = useState('');
 
   useEffect(() => {
@@ -117,33 +116,6 @@ export default function PlaybookPage() {
 
     return () => clearTimeout(timer);
   }, [loadingPlaybook, unlocked]);
-
-  const handleDownloadPlaybook = async () => {
-    if (downloading) return;
-    setDownloading(true);
-    try {
-      const res = await fetch(PLAYBOOK_PDF_URL, { credentials: 'same-origin' });
-      if (!res.ok) throw new Error(`Download failed (${res.status})`);
-      const blob = new Blob([await res.arrayBuffer()], { type: 'application/pdf' });
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = blobUrl;
-      a.download = 'ALIAS-Playbook.pdf';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
-    } catch {
-      const a = document.createElement('a');
-      a.href = PLAYBOOK_PDF_URL;
-      a.download = 'ALIAS-Playbook.pdf';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    } finally {
-      setDownloading(false);
-    }
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -289,15 +261,14 @@ export default function PlaybookPage() {
                 Click below to download your copy of The Modern Realtor&apos;s Content &amp; Authority Playbook.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <button
-                  type="button"
-                  disabled={downloading}
-                  onClick={handleDownloadPlaybook}
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-[15px] font-bold text-white bg-[#FF184C] hover:bg-[#E01442] disabled:opacity-60 shadow-[0_8px_24px_rgba(255,24,76,0.28)] transition cursor-pointer"
+                <a
+                  href={`${PLAYBOOK_PDF_URL}?download=1`}
+                  download="ALIAS-Playbook.pdf"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-[15px] font-bold text-white bg-[#FF184C] hover:bg-[#E01442] shadow-[0_8px_24px_rgba(255,24,76,0.28)] transition"
                 >
                   <Download size={17} />
-                  {downloading ? 'Preparing PDF...' : 'Download Playbook PDF'}
-                </button>
+                  Download Playbook PDF
+                </a>
                 <a
                   href={PLAYBOOK_PDF_URL}
                   target="_blank"
