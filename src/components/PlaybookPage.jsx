@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, ChevronDown, Download, ExternalLink, Send } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, Download, ExternalLink, Send } from 'lucide-react';
 
 const GOOGLE_FORM_ACTION_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLSf4f7Qq_P0eppleWl7YdTX9xCHHixLFXucPy_haHnKEz24zHA/formResponse';
@@ -19,79 +19,73 @@ const GOAL_OPTIONS = [
   'Just exploring for now',
 ];
 
-function AliasSelect({ label, placeholder, value, options, onChange, error }) {
-  const [open, setOpen] = useState(false);
-  const wrapRef = useRef(null);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const onPointerDown = (e) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
-        setOpen(false);
-      }
-    };
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    window.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open]);
+function ChoiceGroup({ label, options, value, otherValue, onSelect, onOtherChange, hasError }) {
+  const isOther = value === '__other__';
 
   return (
-    <div ref={wrapRef} className="relative">
-      <label className="block text-[13px] font-semibold text-neutral-700 mb-1.5">
+    <div className="space-y-2">
+      <label className="block text-[13px] font-semibold text-neutral-700">
         {label}
       </label>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className={`w-full px-4 py-2.5 rounded-xl border text-[15px] text-left flex items-center justify-between gap-2 bg-white transition cursor-pointer ${
-          open
-            ? 'border-[#FF184C] ring-2 ring-[#FF184C]/25'
-            : error
-            ? 'border-[#FF184C]'
-            : 'border-neutral-300 hover:border-neutral-400'
-        }`}
-      >
-        <span className={value ? 'text-neutral-900 truncate' : 'text-neutral-400 truncate'}>
-          {value || placeholder}
-        </span>
-        <ChevronDown
-          size={16}
-          className={`text-neutral-500 shrink-0 transition-transform duration-200 ${
-            open ? 'rotate-180 text-[#FF184C]' : ''
-          }`}
-        />
-      </button>
-
-      {open && (
-        <div className="absolute left-0 right-0 mt-2 z-40 rounded-2xl bg-white border border-neutral-200/90 shadow-[0_14px_38px_rgba(0,0,0,0.09)] p-1.5 space-y-0.5">
-          {options.map((opt) => {
-            const active = value === opt;
-            return (
-              <button
-                key={opt}
-                type="button"
-                onClick={() => {
-                  onChange(opt);
-                  setOpen(false);
-                }}
-                className={`w-full px-3.5 py-2.5 rounded-xl text-[14px] text-left flex items-center justify-between gap-2 transition cursor-pointer ${
-                  active
-                    ? 'bg-rose-50 text-[#FF184C] font-semibold'
-                    : 'text-neutral-700 hover:bg-neutral-100/80 hover:text-neutral-900'
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {options.map((opt) => {
+          const active = value === opt;
+          return (
+            <button
+              key={opt}
+              type="button"
+              onClick={() => onSelect(opt)}
+              className={`px-3.5 py-2.5 rounded-xl border text-[13.5px] text-left font-medium transition cursor-pointer flex items-center gap-2.5 ${
+                active
+                  ? 'border-[#FF184C] bg-rose-50/70 text-[#FF184C] font-semibold'
+                  : hasError
+                  ? 'border-rose-300 bg-white text-neutral-700 hover:border-neutral-400'
+                  : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50/60'
+              }`}
+            >
+              <span
+                className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                  active ? 'border-[#FF184C]' : 'border-neutral-300'
                 }`}
               >
-                <span>{opt}</span>
-                {active && <Check size={15} className="text-[#FF184C] shrink-0" />}
-              </button>
-            );
-          })}
-        </div>
+                {active && <span className="w-2 h-2 rounded-full bg-[#FF184C]" />}
+              </span>
+              <span className="leading-snug">{opt}</span>
+            </button>
+          );
+        })}
+
+        <button
+          type="button"
+          onClick={() => onSelect('__other__')}
+          className={`px-3.5 py-2.5 rounded-xl border text-[13.5px] text-left font-medium transition cursor-pointer flex items-center gap-2.5 sm:col-span-2 ${
+            isOther
+              ? 'border-[#FF184C] bg-rose-50/70 text-[#FF184C] font-semibold'
+              : hasError
+              ? 'border-rose-300 bg-white text-neutral-700 hover:border-neutral-400'
+              : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50/60'
+          }`}
+        >
+          <span
+            className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+              isOther ? 'border-[#FF184C]' : 'border-neutral-300'
+            }`}
+          >
+            {isOther && <span className="w-2 h-2 rounded-full bg-[#FF184C]" />}
+          </span>
+          <span>Other</span>
+        </button>
+      </div>
+
+      {isOther && (
+        <input
+          type="text"
+          required
+          placeholder="Please type your answer..."
+          value={otherValue}
+          onChange={(e) => onOtherChange(e.target.value)}
+          className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-[15px] text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#FF184C]/30 focus:border-[#FF184C]"
+        />
       )}
     </div>
   );
@@ -103,8 +97,10 @@ export default function PlaybookPage() {
     email: '',
     instagram: '',
     role: '',
+    roleOther: '',
     city: '',
     goal: '',
+    goalOther: '',
   });
   const [loadingPlaybook, setLoadingPlaybook] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
@@ -128,8 +124,11 @@ export default function PlaybookPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (loadingPlaybook) return;
-    if (!formState.role || !formState.goal) {
-      setValidationError('Please select both your role and your 90-day goal.');
+
+    const roleMissing = !formState.role || (formState.role === '__other__' && !formState.roleOther.trim());
+    const goalMissing = !formState.goal || (formState.goal === '__other__' && !formState.goalOther.trim());
+    if (roleMissing || goalMissing) {
+      setValidationError('Please choose or type both your role and your 90-day goal.');
       return;
     }
     setValidationError('');
@@ -138,9 +137,22 @@ export default function PlaybookPage() {
     body.append('entry.355242606', formState.fullName.trim());
     body.append('entry.2084592719', formState.email.trim());
     body.append('entry.1405784207', formState.instagram.trim());
-    body.append('entry.1822437647', formState.role);
+
+    if (formState.role === '__other__') {
+      body.append('entry.1822437647', '__other_option__');
+      body.append('entry.1822437647.other_option_response', formState.roleOther.trim());
+    } else {
+      body.append('entry.1822437647', formState.role);
+    }
+
     body.append('entry.1881001471', formState.city.trim());
-    body.append('entry.1018130281', formState.goal);
+
+    if (formState.goal === '__other__') {
+      body.append('entry.1018130281', '__other_option__');
+      body.append('entry.1018130281.other_option_response', formState.goalOther.trim());
+    } else {
+      body.append('entry.1018130281', formState.goal);
+    }
 
     setLoadingPlaybook(true);
     try {
@@ -273,7 +285,7 @@ export default function PlaybookPage() {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[13px] font-semibold text-neutral-700 mb-1.5">
@@ -331,28 +343,30 @@ export default function PlaybookPage() {
                 </div>
               </div>
 
-              <AliasSelect
+              <ChoiceGroup
                 label="What best describes your role? *"
-                placeholder="Select your role..."
-                value={formState.role}
                 options={ROLE_OPTIONS}
-                error={Boolean(validationError && !formState.role)}
-                onChange={(role) => {
+                value={formState.role}
+                otherValue={formState.roleOther}
+                hasError={Boolean(validationError && !formState.role)}
+                onSelect={(role) => {
                   setFormState({ ...formState, role });
                   setValidationError('');
                 }}
+                onOtherChange={(roleOther) => setFormState({ ...formState, roleOther })}
               />
 
-              <AliasSelect
+              <ChoiceGroup
                 label="What's your #1 goal for the next 90 days? *"
-                placeholder="Select your 90-day goal..."
-                value={formState.goal}
                 options={GOAL_OPTIONS}
-                error={Boolean(validationError && !formState.goal)}
-                onChange={(goal) => {
+                value={formState.goal}
+                otherValue={formState.goalOther}
+                hasError={Boolean(validationError && !formState.goal)}
+                onSelect={(goal) => {
                   setFormState({ ...formState, goal });
                   setValidationError('');
                 }}
+                onOtherChange={(goalOther) => setFormState({ ...formState, goalOther })}
               />
 
               {validationError && (
