@@ -514,7 +514,13 @@ router.patch('/admin/clients/:clientId', requireAdmin, (req, res) => {
     instagram_handle,
     facebook_url,
     website_url,
+    password,
   } = req.body || {};
+
+  const nextHash =
+    password && String(password).length >= 8
+      ? bcrypt.hashSync(String(password), 12)
+      : current.password_hash;
 
   db.prepare(`
     UPDATE realtors
@@ -526,6 +532,7 @@ router.patch('/admin/clients/:clientId', requireAdmin, (req, res) => {
         instagram_handle = ?,
         facebook_url = ?,
         website_url = ?,
+        password_hash = ?,
         updated_at = datetime('now')
     WHERE id = ?
   `).run(
@@ -537,6 +544,7 @@ router.patch('/admin/clients/:clientId', requireAdmin, (req, res) => {
     instagram_handle !== undefined ? String(instagram_handle).trim() : current.instagram_handle,
     facebook_url !== undefined ? String(facebook_url).trim() : current.facebook_url,
     website_url !== undefined ? String(website_url).trim() : current.website_url,
+    nextHash,
     current.id
   );
 
