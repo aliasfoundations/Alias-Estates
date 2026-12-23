@@ -14,6 +14,7 @@ import ConnectSection from './components/ConnectSection';
 import CtaFooterSection from './components/CtaFooterSection';
 import AuditModal from './components/AuditModal';
 const BoardPage = lazy(() => import('./components/BoardPage'));
+const PlaybookPage = lazy(() => import('./components/PlaybookPage'));
 
 const resolveViewFromLocation = () => {
   if (typeof window === 'undefined') return 'landing';
@@ -22,6 +23,9 @@ const resolveViewFromLocation = () => {
 
   if (path === '/board' || path === '/miro' || hash === '#/board') {
     return 'board';
+  }
+  if (path === '/playbook' || hash === '#/playbook') {
+    return 'playbook';
   }
   return 'landing';
 };
@@ -50,6 +54,14 @@ export default function App() {
     return (
       <Suspense fallback={<div className="min-h-screen bg-[#fafafa] flex items-center justify-center text-sm text-neutral-500">Loading Strategy Board...</div>}>
         <BoardPage />
+      </Suspense>
+    );
+  }
+
+  if (currentView === 'playbook') {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#fafafa] flex items-center justify-center text-sm text-neutral-500">Loading Playbook...</div>}>
+        <PlaybookPage />
       </Suspense>
     );
   }
