@@ -21,17 +21,17 @@ DirectoryIndex index.html admin.html
   <FilesMatch "\.(html)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate"
   </FilesMatch>
-  <Files "playbook.pdf">
-    <If "%{QUERY_STRING} =~ /download=1/">
-      Header set Content-Disposition "attachment; filename=\"ALIAS-Playbook.pdf\""
-      Header set Cache-Control "no-store"
-    </If>
-  </Files>
+  Header set Content-Disposition "attachment; filename=\"ALIAS-Playbook.pdf\"" env=FORCE_DOWNLOAD
+  Header set Cache-Control "no-store" env=FORCE_DOWNLOAD
 </IfModule>
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Mark playbook.pdf?download=1 for Content-Disposition: attachment
+  RewriteCond %{QUERY_STRING} (^|&)download=1(&|$)
+  RewriteRule ^playbook\.pdf$ - [E=FORCE_DOWNLOAD:1]
 
   # Handle directory requests for /crm-admin and /crm directly
   RewriteRule ^crm-admin/?$ /crm-admin/index.html [L]
