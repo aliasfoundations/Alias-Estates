@@ -1,12 +1,33 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { FileText, Download, ArrowLeft, ExternalLink } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, Download, ExternalLink, Send } from 'lucide-react';
 
-const GOOGLE_FORM_EMBED_URL =
-  'https://docs.google.com/forms/d/e/1FAIpQLSf4f7Qq_P0eppleWl7YdTX9xCHHixLFXucPy_haHnKEz24zHA/viewform?embedded=true';
+const GOOGLE_FORM_ACTION_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSf4f7Qq_P0eppleWl7YdTX9xCHHixLFXucPy_haHnKEz24zHA/formResponse';
 const PLAYBOOK_PDF_URL = '/playbook.pdf';
 
+const ROLE_OPTIONS = [
+  'Solo Real Estate Agent',
+  'Team Lead',
+  'Brokerage Owner',
+  'Luxury / New Development Advisor',
+];
+
+const GOAL_OPTIONS = [
+  'Stay consistent with Reels & build local authority',
+  'Generate more inbound buyer & seller leads',
+  'Scale faster with done-for-you content & ads',
+  'Just exploring for now',
+];
+
 export default function PlaybookPage() {
-  const loadCountRef = useRef(0);
+  const [formState, setFormState] = useState({
+    fullName: '',
+    email: '',
+    instagram: '',
+    role: '',
+    city: '',
+    goal: '',
+  });
   const [loadingPlaybook, setLoadingPlaybook] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
 
@@ -25,16 +46,33 @@ export default function PlaybookPage() {
     return () => clearTimeout(timer);
   }, [loadingPlaybook, unlocked]);
 
-  const handleIframeLoad = () => {
-    loadCountRef.current += 1;
-    // 1st load = initial form render; 2nd+ load = formResponse confirmation after Submit
-    if (loadCountRef.current >= 2 && !loadingPlaybook && !unlocked) {
-      setLoadingPlaybook(true);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (loadingPlaybook) return;
+
+    const body = new URLSearchParams();
+    body.append('entry.355242606', formState.fullName.trim());
+    body.append('entry.2084592719', formState.email.trim());
+    body.append('entry.1405784207', formState.instagram.trim());
+    body.append('entry.1822437647', formState.role);
+    body.append('entry.1881001471', formState.city.trim());
+    body.append('entry.1018130281', formState.goal);
+
+    setLoadingPlaybook(true);
+    try {
+      await fetch(GOOGLE_FORM_ACTION_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString(),
+      });
+    } catch {
+      // no-cors throws only on offline; proceed to unlock
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#111827] flex flex-col">
+    <div className="min-h-screen bg-white text-neutral-900 flex flex-col">
       {loadingPlaybook && (
         <div className="fixed inset-0 z-[100] bg-[#FAFAFA] flex flex-col items-center justify-center">
           <style>{`
@@ -87,11 +125,11 @@ export default function PlaybookPage() {
         </div>
       )}
 
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-200/80">
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-neutral-200/80">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
           <a
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-gray-600 hover:text-gray-900 transition"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-600 hover:text-neutral-900 transition"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to ALIAS Estates
@@ -105,62 +143,163 @@ export default function PlaybookPage() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
-        <div className="text-center space-y-2.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-100 text-[#FF184C] text-[11px] font-bold uppercase tracking-wider">
-            <FileText className="w-3.5 h-3.5" />
-            Exclusive Resource
+      <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-12 sm:py-16">
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-neutral-200 text-[13px] font-semibold text-neutral-700 mb-5 shadow-xs">
+            <span>Exclusive Resource</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900">
-            Get the ALIAS <span className="font-serif italic text-[#FF184C]">Playbook</span>
+
+          <h1 className="text-[28px] md:text-[36px] lg:text-[42px] font-bold tracking-tight text-neutral-900 leading-[1.25] mb-3">
+            Get the ALIAS{' '}
+            <span className="font-playfair italic font-bold text-[#FF184C]">Playbook</span>
           </h1>
-          <p className="text-sm text-gray-500 max-w-lg mx-auto">
-            Fill out the quick form below to unlock and open the ALIAS Playbook PDF.
+
+          <p className="text-[15px] sm:text-[16px] text-neutral-600 leading-[1.6] max-w-xl mx-auto">
+            Tell us a bit about your market and goals—your Playbook PDF will open right after you submit.
           </p>
         </div>
 
-        {unlocked && (
-          <div className="rounded-3xl bg-white border border-gray-200/90 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-sm sm:text-base font-bold text-gray-900">
-                Your ALIAS Playbook is ready
+        <div className="rounded-3xl bg-white border border-neutral-200/90 p-7 sm:p-10 shadow-[0_15px_45px_rgba(0,0,0,0.05)] text-left">
+          {unlocked ? (
+            <div className="py-6 text-center max-w-md mx-auto space-y-5">
+              <h2 className="text-[24px] font-bold text-neutral-900">
+                Your ALIAS Playbook is ready, {formState.fullName.split(' ')[0] || 'friend'}!
               </h2>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Use the buttons below if it didn&apos;t open automatically.
+              <p className="text-[15px] text-neutral-600 leading-[1.6]">
+                Use the buttons below if the PDF didn&apos;t open automatically.
               </p>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <a
+                  href={PLAYBOOK_PDF_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-[14px] font-bold text-white bg-[#FF184C] hover:bg-[#E01442] transition"
+                >
+                  <ExternalLink size={16} />
+                  Open Playbook PDF
+                </a>
+                <a
+                  href={PLAYBOOK_PDF_URL}
+                  download="ALIAS-Playbook.pdf"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-[14px] font-bold text-white bg-neutral-900 hover:bg-neutral-800 transition"
+                >
+                  <Download size={16} />
+                  Download PDF
+                </a>
+              </div>
             </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[13px] font-semibold text-neutral-700 mb-1.5">
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Sarah Mitchell"
+                    value={formState.fullName}
+                    onChange={(e) => setFormState({ ...formState, fullName: e.target.value })}
+                    className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-[15px] text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#FF184C]/30 focus:border-[#FF184C]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[13px] font-semibold text-neutral-700 mb-1.5">
+                    Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="sarah@realty.com"
+                    value={formState.email}
+                    onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                    className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-[15px] text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#FF184C]/30 focus:border-[#FF184C]"
+                  />
+                </div>
+              </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <a
-                href={PLAYBOOK_PDF_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white transition"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                Open PDF
-              </a>
-              <a
-                href={PLAYBOOK_PDF_URL}
-                download="ALIAS-Playbook.pdf"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold bg-gray-900 hover:bg-gray-800 text-white transition"
-              >
-                <Download className="w-3.5 h-3.5" />
-                Download
-              </a>
-            </div>
-          </div>
-        )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[13px] font-semibold text-neutral-700 mb-1.5">
+                    What&apos;s your Instagram Handle?
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="@sarahmitchellrealty"
+                    value={formState.instagram}
+                    onChange={(e) => setFormState({ ...formState, instagram: e.target.value })}
+                    className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-[15px] text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#FF184C]/30 focus:border-[#FF184C]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[13px] font-semibold text-neutral-700 mb-1.5">
+                    What is your City / Market? *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Austin, TX"
+                    value={formState.city}
+                    onChange={(e) => setFormState({ ...formState, city: e.target.value })}
+                    className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-[15px] text-neutral-900 focus:outline-none focus:ring-2 focus:ring-[#FF184C]/30 focus:border-[#FF184C]"
+                  />
+                </div>
+              </div>
 
-        <div className="rounded-3xl bg-white border border-gray-200/90 shadow-[0_8px_30px_rgba(17,24,39,0.04)] overflow-hidden">
-          <iframe
-            src={GOOGLE_FORM_EMBED_URL}
-            title="ALIAS Playbook Request Form"
-            onLoad={handleIframeLoad}
-            className="w-full h-[780px] sm:h-[840px] border-0"
-          >
-            Loading…
-          </iframe>
+              <div>
+                <label className="block text-[13px] font-semibold text-neutral-700 mb-1.5">
+                  What best describes your role? *
+                </label>
+                <select
+                  required
+                  value={formState.role}
+                  onChange={(e) => setFormState({ ...formState, role: e.target.value })}
+                  className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-[15px] text-neutral-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#FF184C]/30 focus:border-[#FF184C]"
+                >
+                  <option value="" disabled>
+                    Select your role...
+                  </option>
+                  {ROLE_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[13px] font-semibold text-neutral-700 mb-1.5">
+                  What&apos;s your #1 goal for the next 90 days? *
+                </label>
+                <select
+                  required
+                  value={formState.goal}
+                  onChange={(e) => setFormState({ ...formState, goal: e.target.value })}
+                  className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-[15px] text-neutral-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#FF184C]/30 focus:border-[#FF184C]"
+                >
+                  <option value="" disabled>
+                    Select your 90-day goal...
+                  </option>
+                  {GOAL_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  className="w-full py-3.5 px-6 rounded-full text-[15px] font-bold text-white bg-[#FF184C] hover:bg-[#E01442] shadow-[0_8px_24px_rgba(255,24,76,0.28)] transition flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Send size={16} />
+                  Unlock &amp; Open Playbook
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </main>
     </div>
