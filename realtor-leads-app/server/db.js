@@ -182,7 +182,6 @@ function seedDemoData() {
   const passwordHash = bcrypt.hashSync('AliasDemo2026!', 12);
 
   const elenaId = crypto.randomUUID();
-  const marcusId = crypto.randomUUID();
 
   const insertRealtor = db.prepare(`
     INSERT INTO realtors (id, email, password_hash, full_name, phone, brokerage, city_market, role, webhook_key, notify_hot_email, notify_hot_sms)
@@ -201,20 +200,6 @@ function seedDemoData() {
     'alias_wk_elena_9f4b2c8e1a7d3f6b',
     1,
     1
-  );
-
-  insertRealtor.run(
-    marcusId,
-    'marcus@aliasestates.com',
-    passwordHash,
-    'Marcus Sterling',
-    '+1 (310) 555-0148',
-    'ALIAS Estates Beverly Hills',
-    'Los Angeles, CA',
-    'ADMIN',
-    'alias_wk_marcus_7c2e9a1b4d8f5e3a',
-    1,
-    0
   );
 
   const demoLeads = [
@@ -358,27 +343,6 @@ function seedDemoData() {
       next_follow_up_at: null,
       created_at: isoOffsetHours(-400),
     },
-    // Second realtor's lead to prove strict multi-tenant isolation
-    {
-      realtor_id: marcusId,
-      full_name: 'Alexander Thorne',
-      email: 'athorne@thornecapital.com',
-      phone: '+1 (310) 555-8831',
-      lead_type: 'Buyer',
-      status: 'New',
-      source: 'Website Audit',
-      budget_min: 5500000,
-      budget_max: 7200000,
-      target_area: 'Trousdale Estates, Beverly Hills',
-      timeline: '0-3 months',
-      property_interest: 'Architectural Glass Compound',
-      beds_baths: '6 bd / 7 ba',
-      pre_approved: 1,
-      notes_summary: 'Private client inquiry for Trousdale pocket listing.',
-      last_contacted_at: null,
-      next_follow_up_at: isoOffsetHours(3),
-      created_at: isoOffsetHours(-2),
-    },
   ];
 
   const insertLead = db.prepare(`
@@ -493,6 +457,8 @@ export function seedClientCrmData(clientId, fullName = 'Client', cityMarket = 'Y
 }
 
 function ensureAdminAndClientCrmSeed() {
+  db.prepare("DELETE FROM realtors WHERE email = 'marcus@aliasestates.com'").run();
+
   const admins = [
     { email: 'admin@aliasestates.com', pass: 'AliasAdmin2026!', name: 'ALIAS Admin' },
     { email: 'bruce@aliasestates.com', pass: 'AliasBruce2026!', name: 'Bruce' },
