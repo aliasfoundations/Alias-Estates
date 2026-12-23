@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FileText, Download, ArrowLeft, CheckCircle2, ExternalLink } from 'lucide-react';
+import { FileText, Download, ArrowLeft, ExternalLink } from 'lucide-react';
 
 const GOOGLE_FORM_EMBED_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLSf4f7Qq_P0eppleWl7YdTX9xCHHixLFXucPy_haHnKEz24zHA/viewform?embedded=true';
@@ -7,40 +7,86 @@ const PLAYBOOK_PDF_URL = '/playbook.pdf';
 
 export default function PlaybookPage() {
   const loadCountRef = useRef(0);
-  const [submitted, setSubmitted] = useState(false);
-  const [countdown, setCountdown] = useState(3);
+  const [loadingPlaybook, setLoadingPlaybook] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
 
   useEffect(() => {
-    if (!submitted || unlocked) return undefined;
+    if (!loadingPlaybook || unlocked) return undefined;
 
-    if (countdown <= 0) {
+    const timer = setTimeout(() => {
       setUnlocked(true);
+      setLoadingPlaybook(false);
       const opened = window.open(PLAYBOOK_PDF_URL, '_blank', 'noopener,noreferrer');
       if (!opened) {
         window.location.href = PLAYBOOK_PDF_URL;
       }
-      return undefined;
-    }
-
-    const timer = setTimeout(() => {
-      setCountdown((prev) => prev - 1);
-    }, 1000);
+    }, 2500);
 
     return () => clearTimeout(timer);
-  }, [submitted, countdown, unlocked]);
+  }, [loadingPlaybook, unlocked]);
 
   const handleIframeLoad = () => {
     loadCountRef.current += 1;
     // 1st load = initial form render; 2nd+ load = formResponse confirmation after Submit
-    if (loadCountRef.current >= 2 && !submitted) {
-      setSubmitted(true);
-      setCountdown(3);
+    if (loadCountRef.current >= 2 && !loadingPlaybook && !unlocked) {
+      setLoadingPlaybook(true);
     }
   };
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] text-[#111827] flex flex-col">
+      {loadingPlaybook && (
+        <div className="fixed inset-0 z-[100] bg-[#FAFAFA] flex flex-col items-center justify-center">
+          <style>{`
+            @keyframes aliasLogoReveal {
+              0% {
+                opacity: 0;
+                transform: scale(0.84) translateY(8px);
+                clip-path: inset(0 100% 0 0);
+              }
+              55% {
+                opacity: 1;
+                transform: scale(1.03) translateY(0);
+                clip-path: inset(0 0% 0 0);
+              }
+              100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                clip-path: inset(0 0% 0 0);
+              }
+            }
+            @keyframes aliasSubFade {
+              0% { opacity: 0; transform: translateY(6px); }
+              100% { opacity: 1; transform: translateY(0); }
+            }
+            @keyframes aliasBarSweep {
+              0% { transform: scaleX(0); opacity: 0.35; }
+              55% { transform: scaleX(1); opacity: 1; }
+              100% { transform: scaleX(1); opacity: 0.85; }
+            }
+          `}</style>
+          <div className="flex flex-col items-center gap-3.5 px-6">
+            <div style={{ animation: 'aliasLogoReveal 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards' }}>
+              <img
+                src="/crm/assets/alias-logo.png"
+                alt="ALIAS Estates"
+                className="h-11 sm:h-12 w-auto object-contain"
+              />
+            </div>
+            <div
+              className="w-24 h-0.5 rounded-full bg-gradient-to-r from-[#FF184C] via-rose-400 to-[#FF184C] origin-left"
+              style={{ animation: 'aliasBarSweep 1600ms cubic-bezier(0.22, 1, 0.36, 1) 120ms infinite' }}
+            />
+            <div
+              className="text-sm font-semibold tracking-widest uppercase text-[#FF184C]"
+              style={{ animation: 'aliasSubFade 450ms ease-out 240ms both' }}
+            >
+              Playbook
+            </div>
+          </div>
+        </div>
+      )}
+
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-200/80">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
           <a
@@ -69,26 +115,19 @@ export default function PlaybookPage() {
             Get the ALIAS <span className="font-serif italic text-[#FF184C]">Playbook</span>
           </h1>
           <p className="text-sm text-gray-500 max-w-lg mx-auto">
-            Fill out the quick form below. As soon as you hit Submit, your Playbook PDF will open automatically in a few seconds.
+            Fill out the quick form below to unlock and open the ALIAS Playbook PDF.
           </p>
         </div>
 
-        {submitted && (
-          <div className="rounded-3xl bg-white border border-emerald-200 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-sm sm:text-base font-bold text-gray-900">
-                  {unlocked
-                    ? 'Your ALIAS Playbook is ready!'
-                    : `Form submitted! Opening your Playbook in ${countdown}s...`}
-                </h2>
-                <p className="text-xs text-gray-500 mt-0.5">
-                  If it didn&apos;t open automatically, use the button to open or download the PDF.
-                </p>
-              </div>
+        {unlocked && (
+          <div className="rounded-3xl bg-white border border-gray-200/90 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-sm sm:text-base font-bold text-gray-900">
+                Your ALIAS Playbook is ready
+              </h2>
+              <p className="text-xs text-gray-500 mt-0.5">
+                Use the buttons below if it didn&apos;t open automatically.
+              </p>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
