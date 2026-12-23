@@ -104,6 +104,7 @@ export default function PlaybookPage() {
   });
   const [loadingPlaybook, setLoadingPlaybook] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [validationError, setValidationError] = useState('');
 
   useEffect(() => {
@@ -112,14 +113,41 @@ export default function PlaybookPage() {
     const timer = setTimeout(() => {
       setUnlocked(true);
       setLoadingPlaybook(false);
-      const opened = window.open(PLAYBOOK_PDF_URL, '_blank', 'noopener,noreferrer');
-      if (!opened) {
-        window.location.href = PLAYBOOK_PDF_URL;
-      }
     }, 2500);
 
     return () => clearTimeout(timer);
   }, [loadingPlaybook, unlocked]);
+
+  const handleDownloadPlaybook = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      const res = await fetch(PLAYBOOK_PDF_URL, { credentials: 'same-origin' });
+      if (!res.ok) throw new Error(`Download failed (${res.status})`);
+      const blob = new Blob([await res.arrayBuffer()], { type: 'application/pdf' });
+      const file = new File([blob], 'ALIAS-Playbook.pdf', { type: 'application/pdf' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file] });
+        return;
+      }
+
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = 'ALIAS-Playbook.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        window.open(PLAYBOOK_PDF_URL, '_blank', 'noopener,noreferrer');
+      }
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -251,7 +279,7 @@ export default function PlaybookPage() {
           </h1>
 
           <p className="text-[15px] sm:text-[16px] text-neutral-600 leading-[1.6] max-w-xl mx-auto">
-            Tell us a bit about your market and goals—your Playbook PDF will open right after you submit.
+            Tell us a bit about your market and goals to unlock your Playbook PDF download link.
           </p>
         </div>
 
@@ -262,25 +290,26 @@ export default function PlaybookPage() {
                 Your ALIAS Playbook is ready, {formState.fullName.split(' ')[0] || 'friend'}!
               </h2>
               <p className="text-[15px] text-neutral-600 leading-[1.6]">
-                Use the buttons below if the PDF didn&apos;t open automatically.
+                Click below to download your copy of The Modern Realtor&apos;s Content &amp; Authority Playbook.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  disabled={downloading}
+                  onClick={handleDownloadPlaybook}
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-[15px] font-bold text-white bg-[#FF184C] hover:bg-[#E01442] disabled:opacity-60 shadow-[0_8px_24px_rgba(255,24,76,0.28)] transition cursor-pointer"
+                >
+                  <Download size={17} />
+                  {downloading ? 'Preparing PDF...' : 'Download Playbook PDF'}
+                </button>
                 <a
                   href={PLAYBOOK_PDF_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-[14px] font-bold text-white bg-[#FF184C] hover:bg-[#E01442] transition"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-[14px] font-semibold text-neutral-800 bg-neutral-100 hover:bg-neutral-200 transition"
                 >
                   <ExternalLink size={16} />
-                  Open Playbook PDF
-                </a>
-                <a
-                  href={PLAYBOOK_PDF_URL}
-                  download="ALIAS-Playbook.pdf"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-[14px] font-bold text-white bg-neutral-900 hover:bg-neutral-800 transition"
-                >
-                  <Download size={16} />
-                  Download PDF
+                  View Online
                 </a>
               </div>
             </div>
