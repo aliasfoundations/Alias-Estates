@@ -1,0 +1,28 @@
+import{a as e,c as t,i as n,o as r,s as i,t as a}from"./index-zWPCTGJi.js";import{t as o}from"./download-CeSjT5VG.js";var s={name:`arrow-left`,size:24,node:[[`path`,{d:`m12 19-7-7 7-7`,key:`1l729n`}],[`path`,{d:`M19 12H5`,key:`x3x0zl`}]]};s.node;var c=r(s),l=t(i(),1),u=a(),d=`https://docs.google.com/forms/d/e/1FAIpQLSf4f7Qq_P0eppleWl7YdTX9xCHHixLFXucPy_haHnKEz24zHA/viewform?embedded=true`,f=`/playbook.pdf`;function p(){let t=(0,l.useRef)(0),[r,i]=(0,l.useState)(!1),[a,s]=(0,l.useState)(!1);return(0,l.useEffect)(()=>{if(!r||a)return;let e=setTimeout(()=>{s(!0),i(!1),window.open(f,`_blank`,`noopener,noreferrer`)||(window.location.href=f)},2500);return()=>clearTimeout(e)},[r,a]),(0,u.jsxs)(`div`,{className:`min-h-screen bg-[#FAFAFA] text-[#111827] flex flex-col`,children:[r&&(0,u.jsxs)(`div`,{className:`fixed inset-0 z-[100] bg-[#FAFAFA] flex flex-col items-center justify-center`,children:[(0,u.jsx)(`style`,{children:`
+            @keyframes aliasLogoReveal {
+              0% {
+                opacity: 0;
+                transform: scale(0.84) translateY(8px);
+                clip-path: inset(0 100% 0 0);
+              }
+              55% {
+                opacity: 1;
+                transform: scale(1.03) translateY(0);
+                clip-path: inset(0 0% 0 0);
+              }
+              100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                clip-path: inset(0 0% 0 0);
+              }
+            }
+            @keyframes aliasSubFade {
+              0% { opacity: 0; transform: translateY(6px); }
+              100% { opacity: 1; transform: translateY(0); }
+            }
+            @keyframes aliasBarSweep {
+              0% { transform: scaleX(0); opacity: 0.35; }
+              55% { transform: scaleX(1); opacity: 1; }
+              100% { transform: scaleX(1); opacity: 0.85; }
+            }
+          `}),(0,u.jsxs)(`div`,{className:`flex flex-col items-center gap-3.5 px-6`,children:[(0,u.jsx)(`div`,{style:{animation:`aliasLogoReveal 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards`},children:(0,u.jsx)(`img`,{src:`/crm/assets/alias-logo.png`,alt:`ALIAS Estates`,className:`h-11 sm:h-12 w-auto object-contain`})}),(0,u.jsx)(`div`,{className:`w-24 h-0.5 rounded-full bg-gradient-to-r from-[#FF184C] via-rose-400 to-[#FF184C] origin-left`,style:{animation:`aliasBarSweep 1600ms cubic-bezier(0.22, 1, 0.36, 1) 120ms infinite`}}),(0,u.jsx)(`div`,{className:`text-sm font-semibold tracking-widest uppercase text-[#FF184C]`,style:{animation:`aliasSubFade 450ms ease-out 240ms both`},children:`Playbook`})]})]}),(0,u.jsx)(`header`,{className:`sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-200/80`,children:(0,u.jsxs)(`div`,{className:`max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4`,children:[(0,u.jsxs)(`a`,{href:`/`,className:`inline-flex items-center gap-2 text-xs font-semibold text-gray-600 hover:text-gray-900 transition`,children:[(0,u.jsx)(c,{className:`w-4 h-4`}),`Back to ALIAS Estates`]}),(0,u.jsxs)(`div`,{className:`flex items-center gap-2`,children:[(0,u.jsx)(`img`,{src:`/crm/assets/alias-logo.png`,alt:`ALIAS Estates`,className:`h-6 object-contain`}),(0,u.jsx)(`span`,{className:`text-xs font-bold uppercase tracking-widest text-[#FF184C]`,children:`Playbook`})]})]})}),(0,u.jsxs)(`main`,{className:`flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6`,children:[(0,u.jsxs)(`div`,{className:`text-center space-y-2.5`,children:[(0,u.jsxs)(`div`,{className:`inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-100 text-[#FF184C] text-[11px] font-bold uppercase tracking-wider`,children:[(0,u.jsx)(n,{className:`w-3.5 h-3.5`}),`Exclusive Resource`]}),(0,u.jsxs)(`h1`,{className:`text-3xl sm:text-4xl font-bold tracking-tight text-gray-900`,children:[`Get the ALIAS `,(0,u.jsx)(`span`,{className:`font-serif italic text-[#FF184C]`,children:`Playbook`})]}),(0,u.jsx)(`p`,{className:`text-sm text-gray-500 max-w-lg mx-auto`,children:`Fill out the quick form below to unlock and open the ALIAS Playbook PDF.`})]}),a&&(0,u.jsxs)(`div`,{className:`rounded-3xl bg-white border border-gray-200/90 shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4`,children:[(0,u.jsxs)(`div`,{children:[(0,u.jsx)(`h2`,{className:`text-sm sm:text-base font-bold text-gray-900`,children:`Your ALIAS Playbook is ready`}),(0,u.jsx)(`p`,{className:`text-xs text-gray-500 mt-0.5`,children:`Use the buttons below if it didn't open automatically.`})]}),(0,u.jsxs)(`div`,{className:`flex items-center gap-2 shrink-0`,children:[(0,u.jsxs)(`a`,{href:f,target:`_blank`,rel:`noopener noreferrer`,className:`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white transition`,children:[(0,u.jsx)(e,{className:`w-3.5 h-3.5`}),`Open PDF`]}),(0,u.jsxs)(`a`,{href:f,download:`ALIAS-Playbook.pdf`,className:`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold bg-gray-900 hover:bg-gray-800 text-white transition`,children:[(0,u.jsx)(o,{className:`w-3.5 h-3.5`}),`Download`]})]})]}),(0,u.jsx)(`div`,{className:`rounded-3xl bg-white border border-gray-200/90 shadow-[0_8px_30px_rgba(17,24,39,0.04)] overflow-hidden`,children:(0,u.jsx)(`iframe`,{src:d,title:`ALIAS Playbook Request Form`,onLoad:()=>{t.current+=1,t.current>=2&&!r&&!a&&i(!0)},className:`w-full h-[780px] sm:h-[840px] border-0`,children:`Loading…`})})]})]})}export{p as default};
