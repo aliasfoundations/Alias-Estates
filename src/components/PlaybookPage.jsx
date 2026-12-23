@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Download, ExternalLink, Send } from 'lucide-react';
+import { Download, ExternalLink, Send } from 'lucide-react';
 
 const GOOGLE_FORM_ACTION_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLSf4f7Qq_P0eppleWl7YdTX9xCHHixLFXucPy_haHnKEz24zHA/formResponse';
@@ -216,24 +216,6 @@ export default function PlaybookPage() {
           </div>
         </div>
       )}
-
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-neutral-200/80">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
-          <a
-            href="/"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-600 hover:text-neutral-900 transition"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to ALIAS Estates
-          </a>
-          <div className="flex items-center gap-2">
-            <img src="/crm/assets/alias-logo.png" alt="ALIAS Estates" className="h-6 object-contain" />
-            <span className="text-xs font-bold uppercase tracking-widest text-[#FF184C]">
-              Playbook
-            </span>
-          </div>
-        </div>
-      </header>
 
       <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-12 sm:py-16">
         <div className="text-center mb-10">
