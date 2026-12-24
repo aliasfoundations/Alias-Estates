@@ -6,6 +6,7 @@ DirectoryIndex index.html admin.html
 
 <IfModule mod_expires.c>
   ExpiresActive On
+  ExpiresByType image/x-icon "access plus 1 month"
   ExpiresByType font/otf "access plus 1 year"
   ExpiresByType font/ttf "access plus 1 year"
   ExpiresByType font/woff2 "access plus 1 year"
@@ -26,6 +27,10 @@ DirectoryIndex index.html admin.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Redirect www to canonical apex domain
+  RewriteCond %{HTTP_HOST} ^www\.aliasestates\.site$ [NC]
+  RewriteRule ^(.*)$ https://aliasestates.site/$1 [R=301,L]
 
   # Handle directory requests for /crm-admin and /crm directly
   RewriteRule ^crm-admin/?$ /crm-admin/index.html [L]
