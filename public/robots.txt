@@ -2,5 +2,3 @@ User-agent: *
 Allow: /
 Disallow: /crm
 Disallow: /crm-admin
-
-Sitemap: https://aliasestates.site/sitemap.xml
