@@ -127,8 +127,7 @@ export default function Hero({ onOpenAudit }) {
 
         {/* Subtitle (Body Text max: 16px mobile/tablet, 18px desktop, line-height 1.6x) */}
         <p className="text-[16px] md:text-[16px] lg:text-[18px] text-neutral-600 max-w-2xl mx-auto mb-7 sm:mb-9 leading-[1.6] font-normal px-2">
-          Your dedicated digital growth partner. We build your brand, manage your digital presence
-          and develop systems designed to grow your real estate business.
+          ALIAS Estates (by ALIAS Foundations) is your dedicated real estate marketing agency &amp; digital growth partner—building bespoke brokerage brands, 30-day content calendars, edited Reels, and inbound lead systems.
         </p>
 
         {/* CTA Button */}
@@ -155,7 +154,7 @@ export default function Hero({ onOpenAudit }) {
             <div className="flex items-center justify-center gap-2 mb-2">
               <img
                 src="/assets/alias-logo.png"
-                alt="ALIAS"
+                alt="ALIAS Estates — Real Estate Marketing Agency"
                 className="h-6 sm:h-8 w-auto object-contain mx-auto"
               />
             </div>

@@ -21,12 +21,12 @@ export default function CtaFooterSection({ onOpenAudit }) {
               <a href="#" className="inline-block">
                 <img
                   src="/assets/alias-logo.png"
-                  alt="ALIAS"
+                  alt="ALIAS Estates by ALIAS Foundations"
                   className="h-12 w-auto object-contain"
                 />
               </a>
               <p className="text-[16px] md:text-[16px] lg:text-[18px] text-neutral-500 leading-[1.6] max-w-sm font-normal">
-                The studio that creates, personalizes and posts content for real estate professionals.
+                ALIAS Estates — the real estate marketing agency and content studio that creates, personalizes, and publishes content for real estate professionals.
               </p>
               <div className="text-[14px] leading-[1.4] text-neutral-400 pt-2">
                 © {new Date().getFullYear()} ALIAS Foundations Inc. All rights reserved.
@@ -85,33 +85,23 @@ export default function CtaFooterSection({ onOpenAudit }) {
               </ul>
             </div>
 
-            {/* Column 4: Services & Guides */}
+            {/* Column 4: Legal */}
             <div className="md:col-span-3 space-y-3 text-left">
-              <div className="text-[14px] leading-[1.4] font-bold text-neutral-900 tracking-wider">Solutions</div>
+              <div className="text-[14px] leading-[1.4] font-bold text-neutral-900 tracking-wider">Legal</div>
               <ul className="space-y-2 text-[14px] leading-[1.4] text-neutral-600 font-medium">
                 <li>
-                  <a href="/real-estate-marketing-agency" className="hover:text-black transition-colors">
-                    Real Estate Marketing Agency
+                  <a href="#" className="hover:text-black transition-colors">
+                    Terms of Service
                   </a>
                 </li>
                 <li>
-                  <a href="/instagram-marketing-for-realtors" className="hover:text-black transition-colors">
-                    Instagram Marketing for Realtors
+                  <a href="#" className="hover:text-black transition-colors">
+                    Privacy Policy
                   </a>
                 </li>
                 <li>
-                  <a href="/real-estate-content-studio" className="hover:text-black transition-colors">
-                    Real Estate Content Studio
-                  </a>
-                </li>
-                <li>
-                  <a href="/luxury-real-estate-marketing" className="hover:text-black transition-colors">
-                    Luxury Real Estate Marketing
-                  </a>
-                </li>
-                <li>
-                  <a href="/playbook" className="hover:text-black transition-colors">
-                    2027 Realtor Playbook
+                  <a href="#" className="hover:text-black transition-colors">
+                    Your Privacy Choices
                   </a>
                 </li>
               </ul>

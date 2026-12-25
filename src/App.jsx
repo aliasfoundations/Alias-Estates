@@ -15,14 +15,6 @@ import CtaFooterSection from './components/CtaFooterSection';
 import AuditModal from './components/AuditModal';
 const BoardPage = lazy(() => import('./components/BoardPage'));
 const PlaybookPage = lazy(() => import('./components/PlaybookPage'));
-const SeoLandingPage = lazy(() => import('./components/SeoLandingPage'));
-
-const SEO_SLUGS = new Set([
-  '/real-estate-marketing-agency',
-  '/instagram-marketing-for-realtors',
-  '/real-estate-content-studio',
-  '/luxury-real-estate-marketing',
-]);
 
 const resolveViewFromLocation = () => {
   if (typeof window === 'undefined') return 'landing';
@@ -34,9 +26,6 @@ const resolveViewFromLocation = () => {
   }
   if (path === '/playbook' || hash === '#/playbook') {
     return 'playbook';
-  }
-  if (SEO_SLUGS.has(path)) {
-    return `seo:${path}`;
   }
   return 'landing';
 };
@@ -73,20 +62,6 @@ export default function App() {
     return (
       <Suspense fallback={<div className="min-h-screen bg-[#fafafa] flex items-center justify-center text-sm text-neutral-500">Loading Playbook...</div>}>
         <PlaybookPage />
-      </Suspense>
-    );
-  }
-
-  if (currentView.startsWith('seo:')) {
-    const slug = currentView.slice(4);
-    return (
-      <Suspense fallback={<div className="min-h-screen bg-[#fafafa] flex items-center justify-center text-sm text-neutral-500">Loading...</div>}>
-        <SeoLandingPage slug={slug} onOpenAudit={handleOpenAudit} />
-        <AuditModal
-          isOpen={isAuditModalOpen}
-          onClose={() => setIsAuditModalOpen(false)}
-          initialContext={modalContext}
-        />
       </Suspense>
     );
   }
