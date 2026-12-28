@@ -421,5 +421,5 @@ em {
 }
 
 .animate-alias-reveal {
-  animation: aliasPageReveal 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: aliasPageReveal 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
