@@ -3,9 +3,9 @@ import { db } from '../db.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'alias-estates-local-jwt-secret-key-2026';
 
-export function signToken(realtorId, rememberMe = false, email = '') {
+export function signToken(realtorId, rememberMe = true, email = '') {
   return jwt.sign({ sub: realtorId, email }, JWT_SECRET, {
-    expiresIn: rememberMe ? '30d' : '24h',
+    expiresIn: rememberMe ? '90d' : '30d',
   });
 }
 
@@ -26,13 +26,25 @@ export function requireAuth(req, res, next) {
     const authHeader = req.headers.authorization;
     const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
     const queryToken = typeof req.query?.token === 'string' ? req.query.token : null;
-    const token = cookieToken || bearerToken || queryToken;
+    const candidates = [bearerToken, cookieToken, queryToken].filter(Boolean);
 
-    if (!token) {
+    if (candidates.length === 0) {
       return res.status(401).json({ error: 'Authentication required' });
     }
 
-    const payload = jwt.verify(token, JWT_SECRET);
+    let payload = null;
+    for (const candidate of candidates) {
+      try {
+        payload = jwt.verify(candidate, JWT_SECRET);
+        break;
+      } catch {
+        // Try next token candidate (e.g. valid Bearer token when cookie is stale)
+      }
+    }
+
+    if (!payload) {
+      return res.status(401).json({ error: 'Session expired or invalid' });
+    }
     let realtor = db.prepare('SELECT * FROM realtors WHERE id = ? AND is_active = 1').get(payload.sub);
     if (!realtor && payload.email) {
       realtor = db.prepare('SELECT * FROM realtors WHERE email = ? AND is_active = 1').get(payload.email);

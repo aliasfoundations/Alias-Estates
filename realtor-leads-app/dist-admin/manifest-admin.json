@@ -1,0 +1,21 @@
+{
+  "name": "Vantage Admin — ALIAS Estates",
+  "short_name": "Vantage Admin",
+  "description": "ALIAS Estates Admin CRM for managing client calendars, content, documents, and strategy boards.",
+  "start_url": "/crm-admin/",
+  "display": "standalone",
+  "background_color": "#FAFAFA",
+  "theme_color": "#FF184C",
+  "icons": [
+    {
+      "src": "/crm-admin/assets/alias-app-icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/crm-admin/assets/alias-app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

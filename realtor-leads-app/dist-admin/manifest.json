@@ -1,0 +1,21 @@
+{
+  "name": "Vantage — ALIAS Estates",
+  "short_name": "Vantage",
+  "description": "Real-time buyer and seller lead qualification, pipeline tracking, and speed-to-lead CRM for ALIAS Estates realtors.",
+  "start_url": "/crm/app",
+  "display": "standalone",
+  "background_color": "#FAFAFA",
+  "theme_color": "#FF184C",
+  "icons": [
+    {
+      "src": "/crm/assets/alias-app-icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/crm/assets/alias-app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

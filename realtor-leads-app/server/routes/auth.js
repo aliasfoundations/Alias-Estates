@@ -37,13 +37,13 @@ function recordFailedAttempt(key) {
   }
 }
 
-function setSessionCookie(res, token, rememberMe = false) {
+function setSessionCookie(res, token, rememberMe = true) {
   const isProd = process.env.NODE_ENV === 'production';
   res.cookie('alias_token', token, {
     httpOnly: true,
     secure: isProd,
     sameSite: isProd ? 'none' : 'lax',
-    maxAge: rememberMe ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000,
+    maxAge: rememberMe ? 90 * 24 * 60 * 60 * 1000 : 30 * 24 * 60 * 60 * 1000,
     path: '/',
   });
 }
@@ -140,7 +140,9 @@ router.post('/logout', (_req, res) => {
 
 // GET /api/auth/me
 router.get('/me', requireAuth, (req, res) => {
-  return res.json({ realtor: req.realtor });
+  const refreshedToken = signToken(req.realtor.id, true, req.realtor.email);
+  setSessionCookie(res, refreshedToken, true);
+  return res.json({ realtor: req.realtor, token: refreshedToken });
 });
 
 // PATCH /api/auth/me

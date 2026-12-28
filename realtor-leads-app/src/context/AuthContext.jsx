@@ -14,6 +14,7 @@ export function AuthProvider({ children }) {
       .me()
       .then((res) => {
         if (active) {
+          if (res?.token) setAuthToken(res.token);
           setRealtor(res.realtor);
           setCachedUser(res.realtor);
         }
