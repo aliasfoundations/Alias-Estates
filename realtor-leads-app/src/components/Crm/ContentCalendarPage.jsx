@@ -1,16 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { X, CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, FolderOpen } from 'lucide-react';
+import { parseCalendarMedia } from '../../lib/calendarMedia';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-function isDirectImageUrl(url) {
-  if (!url) return false;
-  const lower = String(url).toLowerCase().trim();
-  if (lower.includes('drive.google.com') || lower.includes('docs.google.com')) return false;
-  if (lower.startsWith('data:image/')) return true;
-  if (lower.includes('images.unsplash.com')) return true;
-  return /\.(png|jpe?g|webp|gif|svg|avif)(\?.*)?$/i.test(lower);
-}
 
 export default function ContentCalendarPage({ posts = [], onUpdateStatus, onApproveAll, onOpenRequest }) {
   const [selectedPost, setSelectedPost] = useState(null);
@@ -138,6 +130,7 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
         <div className="space-y-2.5">
           {currentWeek?.days.map((slot) => {
             const isGreen = slot.status === 'Posted' || slot.status === 'Approved';
+            const media = parseCalendarMedia(slot.image);
             return (
               <div
                 key={`wk-day-${slot.day}`}
@@ -157,9 +150,9 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
 
                 {slot.hasPost ? (
                   <>
-                    {isDirectImageUrl(slot.image) ? (
+                    {media.previewImage ? (
                       <img
-                        src={slot.image}
+                        src={media.previewImage}
                         alt={slot.title}
                         className="w-14 h-14 rounded-xl object-cover shrink-0"
                       />
@@ -216,6 +209,7 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
             }
 
             const isGreen = slot.status === 'Posted' || slot.status === 'Approved';
+            const media = parseCalendarMedia(slot.image);
 
             return (
               <div
@@ -240,13 +234,18 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
 
                 {slot.hasPost && (
                   <div className="w-full flex-1 mt-1.5 rounded-xl overflow-hidden relative">
-                    {isDirectImageUrl(slot.image) ? (
+                    {media.previewImage ? (
                       <>
                         <img
-                          src={slot.image}
+                          src={media.previewImage}
                           alt={slot.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
+                        {media.driveUrl && (
+                          <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center text-[#FF184C] shadow-xs">
+                            <ExternalLink className="w-2.5 h-2.5" />
+                          </span>
+                        )}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent flex items-end p-2">
                           <span className="text-[10px] font-semibold text-white line-clamp-1 leading-tight">
                             {slot.title}
@@ -263,7 +262,7 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
                           >
                             {slot.status || 'Posted'}
                           </span>
-                          {slot.image && <ExternalLink className="w-3 h-3 text-[#FF184C] shrink-0" />}
+                          {media.driveUrl && <ExternalLink className="w-3 h-3 text-[#FF184C] shrink-0" />}
                         </div>
 
                         <div className="flex flex-col items-center justify-center my-auto py-1">
@@ -310,53 +309,59 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
 
             <h2 className="text-2xl font-bold text-neutral-900 mb-3">{selectedPost.title}</h2>
 
-            {selectedPost.image && (
-              isDirectImageUrl(selectedPost.image) ? (
-                <div className="aspect-video rounded-xl overflow-hidden mb-4">
-                  <img
-                    src={selectedPost.image}
-                    alt={selectedPost.title}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              ) : (
-                <a
-                  href={selectedPost.image}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mb-4 flex items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-br from-rose-50 via-white to-gray-50 text-neutral-900 border border-rose-200/80 shadow-[0_4px_16px_rgba(255,24,76,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] hover:border-[#FF184C]/50 transition group"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-[#FF184C] flex items-center justify-center shrink-0 shadow-xs">
-                      <FolderOpen className="w-5 h-5 text-white" />
+            {(() => {
+              const modalMedia = parseCalendarMedia(selectedPost.image);
+              return (
+                <>
+                  {modalMedia.previewImage && (
+                    <div className="aspect-video rounded-xl overflow-hidden mb-4 border border-neutral-100">
+                      <img
+                        src={modalMedia.previewImage}
+                        alt={selectedPost.title}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-sm font-bold text-neutral-900">
-                        Open in Google Drive
+                  )}
+                  {modalMedia.driveUrl && (
+                    <a
+                      href={modalMedia.driveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mb-4 flex items-center justify-between gap-3 p-4 rounded-2xl bg-gradient-to-br from-rose-50 via-white to-gray-50 text-neutral-900 border border-rose-200/80 shadow-[0_4px_16px_rgba(255,24,76,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] hover:border-[#FF184C]/50 transition group"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-[#FF184C] flex items-center justify-center shrink-0 shadow-xs">
+                          <FolderOpen className="w-5 h-5 text-white" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="text-sm font-bold text-neutral-900">
+                            Open in Google Drive
+                          </div>
+                          <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                            <span className="text-xs text-neutral-500">
+                              View {selectedPost.type || 'content'} assets
+                            </span>
+                            <span
+                              className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${
+                                selectedPost.status === 'Posted' || selectedPost.status === 'Approved'
+                                  ? 'bg-emerald-100 text-emerald-700'
+                                  : 'bg-rose-100 text-[#FF184C]'
+                              }`}
+                            >
+                              {selectedPost.status || 'Posted'}
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-2">
-                        <span className="text-xs text-neutral-500">
-                          View {selectedPost.type || 'content'} assets
-                        </span>
-                        <span
-                          className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${
-                            selectedPost.status === 'Posted' || selectedPost.status === 'Approved'
-                              ? 'bg-emerald-100 text-emerald-700'
-                              : 'bg-rose-100 text-[#FF184C]'
-                          }`}
-                        >
-                          {selectedPost.status || 'Posted'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <span className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FF184C] text-white group-hover:bg-[#E01442] transition">
-                    Open
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </span>
-                </a>
-              )
-            )}
+                      <span className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#FF184C] text-white group-hover:bg-[#E01442] transition">
+                        Open
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </span>
+                    </a>
+                  )}
+                </>
+              );
+            })()}
 
             {selectedPost.caption && (
               <div className="bg-neutral-50 rounded-xl p-3.5 border border-neutral-200 mb-5 text-sm text-neutral-700 leading-relaxed">
