@@ -140,7 +140,7 @@ export default function DashboardPage({
             </Link>
           </div>
 
-          <div className="divide-y divide-gray-100">
+          <div className="stagger-children divide-y divide-gray-100">
             {calendarPosts.length === 0 ? (
               <div className="px-5 py-8 text-center text-xs text-gray-400">
                 No upcoming posts scheduled.
@@ -153,7 +153,7 @@ export default function DashboardPage({
                   className="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-gray-50/70 transition"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-2 h-2 rounded-full bg-[#FF184C] shrink-0" />
+                    <span className="pulse-ring w-2 h-2 rounded-full bg-[#FF184C] shrink-0" />
                     <div className="min-w-0">
                       <div className="text-sm font-medium text-gray-900 truncate">{post.title}</div>
                       <div className="text-[11px] text-gray-400 mt-0.5">
@@ -175,7 +175,7 @@ export default function DashboardPage({
             <h2 className="text-sm font-semibold text-gray-900">Shortcuts</h2>
           </div>
 
-          <div className="divide-y divide-gray-100">
+          <div className="stagger-children divide-y divide-gray-100">
             <Link
               to="/app/proposal"
               className="px-5 py-3.5 flex items-center justify-between text-xs font-medium text-gray-700 hover:bg-gray-50/70 transition"

@@ -181,7 +181,7 @@ export default function ProfileSettings({ isAdmin = false }) {
   };
 
   return (
-    <div className="space-y-6 max-w-2xl">
+    <div className="stagger-children space-y-6 max-w-2xl">
       {cropSrc && (
         <AvatarCropModal
           imageSrc={cropSrc}
@@ -216,7 +216,7 @@ export default function ProfileSettings({ isAdmin = false }) {
       )}
 
       {/* Profile Picture Card */}
-      <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="glass-interactive bg-white border border-[#E5E7EB] rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 rounded-full bg-[#111827] text-white text-base font-bold flex items-center justify-center overflow-hidden shrink-0 border-2 border-gray-100 shadow-xs">
             {form.avatar_url ? (

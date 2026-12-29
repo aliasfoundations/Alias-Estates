@@ -184,7 +184,7 @@ export default function NotificationsPage({
 
       {filtered.length === 0 ? (
         <div className="liquid-glass-card rounded-2xl p-10 text-center space-y-2">
-          <div className="w-11 h-11 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center mx-auto">
+          <div className="float-soft w-11 h-11 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center mx-auto">
             <Bell className="w-5 h-5" />
           </div>
           <div className="text-sm font-semibold text-gray-800">No notifications yet</div>
@@ -193,18 +193,18 @@ export default function NotificationsPage({
           </p>
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <div className="stagger-children space-y-2.5">
           {filtered.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.id}
                 onClick={() => item.to && navigate(item.to)}
-                className={`liquid-glass-card rounded-2xl p-4 flex items-start gap-3.5 transition ${
+                className={`liquid-glass-card glass-interactive rounded-2xl p-4 flex items-start gap-3.5 transition ${
                   item.to ? 'cursor-pointer hover:border-[#FF184C]/30 active:scale-[0.99]' : ''
                 } ${item.unread ? 'ring-1 ring-[#FF184C]/25' : ''}`}
               >
-                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${item.accent}`}>
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${item.accent} ${item.unread ? 'pulse-ring' : ''}`}>
                   <Icon className="w-4.5 h-4.5" />
                 </div>
                 <div className="flex-1 min-w-0">

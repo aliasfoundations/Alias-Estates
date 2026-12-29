@@ -63,7 +63,7 @@ export default function ProposalPage({ documents = [], onUpdateDocStatus }) {
     doc?.status === 'Approved' || doc?.status === 'Signed' || doc?.status === 'Paid';
 
   return (
-    <div className="space-y-6 max-w-3xl mx-auto">
+    <div className="stagger-children space-y-6 max-w-3xl mx-auto">
       <div className="space-y-4 print:hidden">
         <div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
@@ -105,7 +105,7 @@ export default function ProposalPage({ documents = [], onUpdateDocStatus }) {
       </div>
 
       {!doc ? (
-        <div className="bg-white border border-gray-200/80 rounded-3xl p-10 text-center text-sm text-gray-500">
+        <div key={`empty-${activeTab}`} className="tab-enter bg-white border border-gray-200/80 rounded-3xl p-10 text-center text-sm text-gray-500">
           No {activeTab.toLowerCase()} has been published yet.
         </div>
       ) : (() => {

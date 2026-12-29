@@ -61,7 +61,7 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
             October 2026
           </h1>
           <p className="text-[13px] leading-[1.4] text-neutral-500 flex items-center gap-1.5 mt-1">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="pulse-ring w-2 h-2 rounded-full bg-emerald-500" />
             <span>{scheduledCount} posts scheduled • Auto-publishing on</span>
           </p>
         </div>
@@ -127,7 +127,7 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
         </div>
 
         {/* Days in Selected Week */}
-        <div className="space-y-2.5">
+        <div className="stagger-children space-y-2.5">
           {currentWeek?.days.map((slot) => {
             const isGreen = slot.status === 'Posted' || slot.status === 'Approved';
             const media = parseCalendarMedia(slot.image);
@@ -135,7 +135,7 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
               <div
                 key={`wk-day-${slot.day}`}
                 onClick={() => slot.hasPost && setSelectedPost(slot)}
-                className={`rounded-2xl border p-3 flex items-center gap-3 transition ${
+                className={`glass-interactive rounded-2xl border p-3 flex items-center gap-3 transition ${
                   slot.hasPost
                     ? 'bg-white border-neutral-200 hover:border-[#FF184C] cursor-pointer'
                     : 'bg-neutral-50/50 border-neutral-100 opacity-60'
