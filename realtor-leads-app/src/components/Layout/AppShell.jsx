@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { IosHapticBridge, triggerHaptic } from '../../lib/haptics';
+import { createSwipeHandlers } from '../../lib/swipeNav';
 import PullToRefresh from './PullToRefresh';
 
 const navItems = [
@@ -131,6 +132,24 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
     triggerHardwareVibe();
     setIsMorphing(true);
   };
+
+  const swipeHandlers = createSwipeHandlers({
+    isBlocked: () => mobileOpen,
+    onPrev: () => {
+      if (activeIndex > 0) {
+        triggerHardwareVibe();
+        setIsMorphing(true);
+        navigate(navItems[activeIndex - 1].to);
+      }
+    },
+    onNext: () => {
+      if (activeIndex < navItems.length - 1) {
+        triggerHardwareVibe();
+        setIsMorphing(true);
+        navigate(navItems[activeIndex + 1].to);
+      }
+    },
+  });
 
   const handleRefresh = async () => {
     if (refreshing) return;
@@ -303,7 +322,10 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
 
         <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.75rem)] lg:hidden shrink-0" />
         <PullToRefresh onRefresh={handleRefresh}>
-          <main className="flex-1 px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto overflow-x-clip">
+          <main
+            {...swipeHandlers}
+            className="flex-1 px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto overflow-x-clip"
+          >
             <div key={location.pathname} className={slideClass}>
               <Outlet />
             </div>
