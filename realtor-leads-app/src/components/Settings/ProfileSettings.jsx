@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Check, Camera, Trash2 } from 'lucide-react';
+import { Check, Camera, Trash2, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import AvatarCropModal from './AvatarCropModal';
 
@@ -31,9 +31,10 @@ export default function ProfileSettings({ isAdmin = false }) {
   const [saving, setSaving] = useState(false);
   const [cropSrc, setCropSrc] = useState('');
   const [savingAvatar, setSavingAvatar] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
+  const [confirmText, setConfirmText] = useState('');
 
-  const handleSaveProfile = async (e) => {
-    e.preventDefault();
+  const executeSaveProfile = async () => {
     setError('');
     setSavedMsg('');
     setSaving(true);
@@ -47,8 +48,7 @@ export default function ProfileSettings({ isAdmin = false }) {
     }
   };
 
-  const handleChangePassword = async (e) => {
-    e.preventDefault();
+  const executeChangePassword = async () => {
     setError('');
     setSavedMsg('');
     setSaving(true);
@@ -61,6 +61,75 @@ export default function ProfileSettings({ isAdmin = false }) {
     } finally {
       setSaving(false);
     }
+  };
+
+  const executeConfirmCrop = async (dataUrl) => {
+    setSavingAvatar(true);
+    setError('');
+    try {
+      setForm((prev) => ({ ...prev, avatar_url: dataUrl }));
+      await updateProfile({ avatar_url: dataUrl });
+      setCropSrc('');
+      setSavedMsg('Profile picture updated.');
+    } catch (err) {
+      setError(err.message || 'Could not upload profile picture.');
+    } finally {
+      setSavingAvatar(false);
+    }
+  };
+
+  const executeRemoveAvatar = async () => {
+    setError('');
+    try {
+      setForm((prev) => ({ ...prev, avatar_url: '' }));
+      await updateProfile({ avatar_url: '' });
+      setSavedMsg('Profile picture removed.');
+    } catch (err) {
+      setError(err.message || 'Could not remove profile picture.');
+    }
+  };
+
+  const openConfirmModal = (action) => {
+    setConfirmText('');
+    setPendingAction(action);
+  };
+
+  const handleConfirmModalSubmit = async (e) => {
+    e.preventDefault();
+    if (!pendingAction || confirmText.trim() !== 'CONFIRM') return;
+    const action = pendingAction;
+    setPendingAction(null);
+    setConfirmText('');
+    if (action.type === 'profile') await executeSaveProfile();
+    else if (action.type === 'password') await executeChangePassword();
+    else if (action.type === 'avatar_save') await executeConfirmCrop(action.payload);
+    else if (action.type === 'avatar_remove') await executeRemoveAvatar();
+  };
+
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    if (!isAdmin) {
+      openConfirmModal({
+        type: 'profile',
+        title: 'Confirm Profile Changes',
+        description: 'Type CONFIRM below to save your updated profile details and alert preferences.',
+      });
+      return;
+    }
+    await executeSaveProfile();
+  };
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    if (!isAdmin) {
+      openConfirmModal({
+        type: 'password',
+        title: 'Confirm Password Change',
+        description: 'Type CONFIRM below to update your account password.',
+      });
+      return;
+    }
+    await executeChangePassword();
   };
 
   const initials = (form.full_name || realtor?.full_name || 'AE')
@@ -86,29 +155,29 @@ export default function ProfileSettings({ isAdmin = false }) {
   };
 
   const handleConfirmCrop = async (dataUrl) => {
-    setSavingAvatar(true);
-    setError('');
-    try {
-      setForm((prev) => ({ ...prev, avatar_url: dataUrl }));
-      await updateProfile({ avatar_url: dataUrl });
+    if (!isAdmin) {
       setCropSrc('');
-      setSavedMsg('Profile picture updated.');
-    } catch (err) {
-      setError(err.message || 'Could not upload profile picture.');
-    } finally {
-      setSavingAvatar(false);
+      openConfirmModal({
+        type: 'avatar_save',
+        payload: dataUrl,
+        title: 'Confirm Profile Picture',
+        description: 'Type CONFIRM below to update your profile picture.',
+      });
+      return;
     }
+    await executeConfirmCrop(dataUrl);
   };
 
   const handleRemoveAvatar = async () => {
-    setError('');
-    try {
-      setForm((prev) => ({ ...prev, avatar_url: '' }));
-      await updateProfile({ avatar_url: '' });
-      setSavedMsg('Profile picture removed.');
-    } catch (err) {
-      setError(err.message || 'Could not remove profile picture.');
+    if (!isAdmin) {
+      openConfirmModal({
+        type: 'avatar_remove',
+        title: 'Remove Profile Picture',
+        description: 'Type CONFIRM below to remove your profile picture.',
+      });
+      return;
     }
+    await executeRemoveAvatar();
   };
 
   return (
@@ -369,6 +438,78 @@ export default function ProfileSettings({ isAdmin = false }) {
           Update Password
         </button>
       </form>
+
+      {pendingAction && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs"
+          onClick={() => {
+            setPendingAction(null);
+            setConfirmText('');
+          }}
+        >
+          <form
+            onSubmit={handleConfirmModalSubmit}
+            onClick={(e) => e.stopPropagation()}
+            className="modal-pop-in w-full max-w-sm rounded-3xl bg-white/95 backdrop-blur-xl border border-white/80 shadow-2xl p-6 space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-full bg-[#FF184C]/10 text-[#FF184C] flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-gray-900">{pendingAction.title}</h3>
+                  <p className="text-xs text-gray-500 mt-0.5">{pendingAction.description}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingAction(null);
+                  setConfirmText('');
+                }}
+                className="text-gray-400 hover:text-gray-700 p-1 rounded-full cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
+                Type <span className="text-[#FF184C]">CONFIRM</span> to proceed
+              </label>
+              <input
+                type="text"
+                autoFocus
+                value={confirmText}
+                onChange={(e) => setConfirmText(e.target.value)}
+                placeholder="CONFIRM"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold tracking-wide focus:outline-none focus:border-[#FF184C]"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingAction(null);
+                  setConfirmText('');
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={confirmText.trim() !== 'CONFIRM' || saving || savingAvatar}
+                className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#FF184C] text-white hover:bg-[#E01442] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+              >
+                Confirm &amp; Save
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
