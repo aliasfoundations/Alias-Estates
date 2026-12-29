@@ -146,21 +146,25 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
 
   const activeIndexRef = useRef(activeIndex);
   activeIndexRef.current = activeIndex;
+  const visualIndexRef = useRef(activeIndex);
+  visualIndexRef.current = activeIndex;
+  const navTimerRef = useRef(null);
+  const hasTabPanels = Boolean(tabPanels);
 
   useEffect(() => {
     const el = mainRef.current;
-    if (!el || !tabPanels) return undefined;
+    if (!el || !hasTabPanels) return undefined;
 
     const applySwipeFrame = (dx, idx, width) => {
       if (trackRef.current) {
         trackRef.current.style.transition = 'none';
-        trackRef.current.style.transform = `translate3d(calc(-${idx * 100}% + ${dx}px), 0, 0)`;
+        trackRef.current.style.transform = `translate3d(${-idx * width + dx}px, 0, 0)`;
       }
       if (pillRef.current) {
         const progress = -dx / width;
         const livePct = Math.max(0, Math.min((navItems.length - 1) * 100, (idx + progress) * 100));
         pillRef.current.style.transition = 'none';
-        pillRef.current.style.transform = `translate3d(${livePct}%, 0, 0) scale(1.22, 1.14)`;
+        pillRef.current.style.transform = `translate3d(${livePct}%, 0, 0) scale(1.18, 1.12)`;
         pillRef.current.classList.add('liquid-glass-pill-active');
       }
     };
@@ -176,6 +180,10 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
           return;
         }
         node = node.parentElement;
+      }
+      if (navTimerRef.current) {
+        clearTimeout(navTimerRef.current);
+        navTimerRef.current = null;
       }
       pageSwipeRef.current = {
         startX: e.touches[0].clientX,
@@ -194,57 +202,51 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
       const dy = e.touches[0].clientY - st.startY;
 
       if (st.lockedAxis === null) {
-        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-        st.lockedAxis = Math.abs(dx) > Math.abs(dy) * 1.1 ? 'x' : 'y';
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        st.lockedAxis = Math.abs(dx) > Math.abs(dy) * 1.05 ? 'x' : 'y';
       }
       if (st.lockedAxis !== 'x') return;
 
       if (e.cancelable) e.preventDefault();
 
-      const idx = activeIndexRef.current;
+      const idx = visualIndexRef.current;
       const atLeftEdge = idx === 0 && dx > 0;
       const atRightEdge = idx === navItems.length - 1 && dx < 0;
       const effectiveDx = atLeftEdge || atRightEdge ? dx * 0.25 : dx;
       st.lastDx = effectiveDx;
 
-      if (swipeRafRef.current) cancelAnimationFrame(swipeRafRef.current);
-      swipeRafRef.current = requestAnimationFrame(() => {
-        applySwipeFrame(effectiveDx, idx, st.width);
-        swipeRafRef.current = null;
-      });
+      applySwipeFrame(effectiveDx, idx, st.width);
     };
 
     const onTouchEnd = () => {
       const st = pageSwipeRef.current;
       if (st.startX === null) return;
-      if (swipeRafRef.current) {
-        cancelAnimationFrame(swipeRafRef.current);
-        swipeRafRef.current = null;
-      }
       const dx = st.lastDx;
-      const dt = Date.now() - st.startTime;
+      const dt = Math.max(1, Date.now() - st.startTime);
       const wasX = st.lockedAxis === 'x';
       const width = st.width;
-      const idx = activeIndexRef.current;
+      const idx = visualIndexRef.current;
       pageSwipeRef.current = { startX: null, startY: null, startTime: 0, lockedAxis: null, lastDx: 0, width: 375 };
 
       if (!wasX) return;
 
+      const velocity = Math.abs(dx) / dt;
       const passedDistance = Math.abs(dx) > width * 0.20;
-      const fastFlick = Math.abs(dx) > 36 && dt < 280;
+      const fastFlick = Math.abs(dx) > 30 && (dt < 280 || velocity > 0.35);
       let nextIdx = idx;
       if (passedDistance || fastFlick) {
         if (dx < 0 && idx < navItems.length - 1) nextIdx = idx + 1;
         else if (dx > 0 && idx > 0) nextIdx = idx - 1;
       }
 
+      const duration = fastFlick ? 220 : 280;
       if (trackRef.current) {
-        trackRef.current.style.transition = 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1)';
-        trackRef.current.style.transform = `translate3d(-${nextIdx * 100}%, 0, 0)`;
+        trackRef.current.style.transition = `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+        trackRef.current.style.transform = `translate3d(${-nextIdx * width}px, 0, 0)`;
       }
       if (pillRef.current) {
         pillRef.current.style.transition =
-          'transform 380ms cubic-bezier(0.28, 1.48, 0.52, 1), box-shadow 260ms ease, background 260ms ease';
+          'transform 340ms cubic-bezier(0.28, 1.48, 0.52, 1), box-shadow 240ms ease, background 240ms ease';
         pillRef.current.style.transform = `translate3d(${nextIdx * 100}%, 0, 0) scale(1, 1)`;
         if (nextIdx === idx) {
           pillRef.current.classList.remove('liquid-glass-pill-active');
@@ -252,9 +254,25 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
       }
 
       if (nextIdx !== idx) {
+        visualIndexRef.current = nextIdx;
         triggerHardwareVibe();
-        setIsMorphing(true);
-        navigate(navItems[nextIdx].to);
+        navTimerRef.current = setTimeout(() => {
+          navTimerRef.current = null;
+          if (trackRef.current) {
+            trackRef.current.style.transition = 'none';
+            trackRef.current.style.transform = `translate3d(-${nextIdx * 100}%, 0, 0)`;
+          }
+          setIsMorphing(true);
+          navigate(navItems[nextIdx].to);
+        }, duration);
+      } else {
+        navTimerRef.current = setTimeout(() => {
+          navTimerRef.current = null;
+          if (trackRef.current) {
+            trackRef.current.style.transition = 'none';
+            trackRef.current.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
+          }
+        }, duration);
       }
     };
 
@@ -264,13 +282,13 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
     el.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
     return () => {
-      if (swipeRafRef.current) cancelAnimationFrame(swipeRafRef.current);
+      if (navTimerRef.current) clearTimeout(navTimerRef.current);
       el.removeEventListener('touchstart', onTouchStart);
       el.removeEventListener('touchmove', onTouchMove);
       el.removeEventListener('touchend', onTouchEnd);
       el.removeEventListener('touchcancel', onTouchEnd);
     };
-  }, [mobileOpen, navigate, tabPanels]);
+  }, [mobileOpen, navigate, hasTabPanels]);
 
   const handleRefresh = async () => {
     if (refreshing) return;
@@ -461,7 +479,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
                     key={navItems[idx]?.to || idx}
                     className={`w-full h-full shrink-0 overflow-y-auto overscroll-y-contain px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:h-auto lg:overflow-visible lg:py-6 lg:pb-8 ${
                       idx !== activeIndex ? 'lg:hidden' : ''
-                    }`}
+                    } ${Math.abs(idx - activeIndex) > 1 ? 'invisible pointer-events-none' : ''}`}
                   >
                     <div className="max-w-7xl w-full mx-auto">
                       {panel}
