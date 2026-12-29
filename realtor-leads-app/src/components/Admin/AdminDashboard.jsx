@@ -73,7 +73,12 @@ export default function AdminDashboard() {
   const [adminMorphing, setAdminMorphing] = useState(false);
   const [adminDragPct, setAdminDragPct] = useState(null);
   const adminNavRef = useRef(null);
+  const adminTrackRef = useRef(null);
+  const adminPillRef = useRef(null);
   const adminDragRef = useRef(null);
+  const scrollSettledTimerRef = useRef(null);
+  const lastHapticIdxRef = useRef(0);
+  const hasInitializedScrollRef = useRef(false);
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState(null);
   const [bundle, setBundle] = useState(null);
@@ -291,25 +296,77 @@ export default function AdminDashboard() {
     setAdminMorphing(true);
   };
 
-  const adminSwipeHandlers = createSwipeHandlers({
-    isBlocked: () => mobileOpen || newClientOpen || Boolean(viewerDoc),
-    onPrev: () => {
-      if (activeBottomIdx > 0 && !selectedId) {
-        const nextIdx = activeBottomIdx - 1;
-        triggerTabVibe();
-        setAdminView(adminBottomViews[nextIdx]);
-        if (nextIdx === 1 || nextIdx === 2) loadClients();
+  const isTrackMode = !selectedId && adminView !== 'docs';
+  const activeBottomIdxRef = useRef(activeBottomIdx);
+  activeBottomIdxRef.current = activeBottomIdx;
+
+  // Sync horizontal scroll-snap track when adminView changes via nav tap or sidebar
+  useEffect(() => {
+    const el = adminTrackRef.current;
+    if (!el || !isTrackMode || window.innerWidth >= 1024) return;
+    const width = el.clientWidth;
+    if (!width) return;
+    const targetLeft = activeBottomIdx * width;
+    if (!hasInitializedScrollRef.current) {
+      hasInitializedScrollRef.current = true;
+      el.scrollLeft = targetLeft;
+      return;
+    }
+    if (Math.abs(el.scrollLeft - targetLeft) > 4) {
+      el.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    }
+  }, [activeBottomIdx, isTrackMode]);
+
+  // Native 120fps scroll-snap listener for Admin bottom Liquid Glass pill & view sync
+  useEffect(() => {
+    const el = adminTrackRef.current;
+    if (!el || !isTrackMode) return undefined;
+
+    const finishScroll = () => {
+      el.classList.remove('is-swiping');
+      const width = el.clientWidth || 1;
+      const settledIdx = Math.max(0, Math.min(4, Math.round(el.scrollLeft / width)));
+      if (adminPillRef.current) {
+        adminPillRef.current.style.transition =
+          'transform 300ms cubic-bezier(0.28, 1.48, 0.52, 1), box-shadow 220ms ease, background 220ms ease';
+        adminPillRef.current.style.transform = `translate3d(${settledIdx * 100}%, 0, 0) scale(1, 1)`;
+        adminPillRef.current.classList.remove('liquid-glass-pill-active');
       }
-    },
-    onNext: () => {
-      if (activeBottomIdx < adminBottomViews.length - 1 && !selectedId) {
-        const nextIdx = activeBottomIdx + 1;
-        triggerTabVibe();
-        setAdminView(adminBottomViews[nextIdx]);
-        if (nextIdx === 1 || nextIdx === 2) loadClients();
+      if (settledIdx !== activeBottomIdxRef.current) {
+        setAdminMorphing(true);
+        setAdminView(adminBottomViews[settledIdx]);
+        if (settledIdx === 1 || settledIdx === 2 || settledIdx === 3) loadClients();
       }
-    },
-  });
+    };
+
+    const onScroll = () => {
+      if (window.innerWidth >= 1024) return;
+      const width = el.clientWidth || 1;
+      const progress = Math.max(0, Math.min(4, el.scrollLeft / width));
+      el.classList.add('is-swiping');
+
+      if (adminPillRef.current) {
+        adminPillRef.current.style.transition = 'none';
+        adminPillRef.current.style.transform = `translate3d(${progress * 100}%, 0, 0) scale(1.16, 1.10)`;
+        adminPillRef.current.classList.add('liquid-glass-pill-active');
+      }
+
+      const nearestIdx = Math.round(progress);
+      if (nearestIdx !== lastHapticIdxRef.current) {
+        lastHapticIdxRef.current = nearestIdx;
+        triggerHardwareVibe();
+      }
+
+      if (scrollSettledTimerRef.current) clearTimeout(scrollSettledTimerRef.current);
+      scrollSettledTimerRef.current = setTimeout(finishScroll, 95);
+    };
+
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (scrollSettledTimerRef.current) clearTimeout(scrollSettledTimerRef.current);
+      el.removeEventListener('scroll', onScroll);
+    };
+  }, [isTrackMode]);
 
   // Editable forms
   const [clientForm, setClientForm] = useState({});
@@ -676,7 +733,7 @@ export default function AdminDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] flex overflow-x-clip w-full">
+    <div className="h-[100dvh] overflow-hidden lg:h-auto lg:min-h-screen lg:overflow-visible bg-[#FAFAFA] flex w-full">
       <IosHapticBridge />
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-72 shrink-0 sticky top-0 h-screen">
@@ -705,7 +762,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Main Content */}
-      <div className={`flex-1 flex flex-col min-w-0 ${mobileOpen ? 'pointer-events-none select-none' : ''}`}>
+      <div className={`flex-1 flex flex-col min-w-0 min-h-0 h-full lg:h-auto ${mobileOpen ? 'pointer-events-none select-none' : ''}`}>
         {/* Top Floating Glassmorphism Header (matches Client CRM) */}
         <header
           style={{ top: 'max(0.75rem, env(safe-area-inset-top, 0.75rem))' }}
@@ -753,8 +810,7 @@ export default function AdminDashboard() {
           }}
         >
           <main
-            {...adminSwipeHandlers}
-            className="flex-1 px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:py-6 lg:pb-8 max-w-6xl w-full mx-auto space-y-4 sm:space-y-6 overflow-x-clip"
+            className="flex-1 min-h-0 w-full overflow-hidden lg:overflow-visible"
           >
         {toast && (
           <div className="fixed bottom-6 right-6 z-50 bg-gray-900 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-lg flex items-center gap-2">
@@ -763,11 +819,165 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        <div key={`${adminView}-${selectedId || 'root'}-${activeTab}`} className={`${slideClass} space-y-4 sm:space-y-6`}>
-        {!selectedId && adminView === 'settings' ? (
-          <ProfileSettings isAdmin />
-        ) : !selectedId && adminView === 'notify' ? (
-          <div className="space-y-6 max-w-3xl">
+        {!selectedId && adminView === 'docs' ? (
+          <div className="h-full overflow-y-auto overscroll-y-contain lg:h-auto lg:overflow-visible px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:py-6 lg:pb-8">
+            <div className="max-w-6xl w-full mx-auto space-y-4 sm:space-y-6">
+              <div className="space-y-6 max-w-4xl">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                  <div>
+                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
+                      All Client <span className="font-playfair-accent">Documents</span>
+                    </h1>
+                    <p className="mt-1 text-sm text-gray-500">
+                      View and manage Proposal, Contract, and Invoice PDFs across all clients.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={loadAllClientDocs}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 transition cursor-pointer self-start sm:self-auto"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${loadingAllDocs ? 'animate-spin' : ''}`} />
+                    Refresh
+                  </button>
+                </div>
+
+                {loadingAllDocs && allClientDocs.length === 0 ? (
+                  <div className="bg-white border border-gray-200/80 rounded-3xl p-10 text-center text-sm text-gray-500">
+                    Loading client documents...
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {allClientDocs.map(({ client: c, documents: docs }) => (
+                      <div
+                        key={c.id}
+                        className="bg-white border border-gray-200/80 rounded-3xl overflow-hidden shadow-[0_4px_16px_rgba(17,24,39,0.03)]"
+                      >
+                        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-9 h-9 rounded-full bg-gray-900 text-white text-xs font-bold flex items-center justify-center overflow-hidden shrink-0">
+                              {c.avatar_url ? (
+                                <img src={c.avatar_url} alt={c.full_name} className="w-full h-full object-cover" />
+                              ) : (
+                                (c.full_name || 'C').slice(0, 2).toUpperCase()
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="text-sm font-bold text-gray-900 truncate">{c.full_name}</div>
+                              <div className="text-xs text-gray-500 truncate">{c.email}</div>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedId(c.id);
+                              setActiveTab('docs');
+                            }}
+                            className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-800 transition cursor-pointer shrink-0"
+                          >
+                            Manage
+                          </button>
+                        </div>
+
+                        <div className="divide-y divide-gray-100">
+                          {['PROPOSAL', 'CONTRACT', 'INVOICE'].map((docType) => {
+                            const d = docs.find((item) => item.doc_type === docType);
+                            const pdfSrc = d?.details?.pdfDataUrl || d?.details?.pdfUrl;
+                            const fname =
+                              d?.details?.pdfFileName ||
+                              (d?.details?.pdfUrl ? d.details.pdfUrl.split('/').pop() : '') ||
+                              `${docType.toLowerCase()}.pdf`;
+                            return (
+                              <div
+                                key={docType}
+                                className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3"
+                              >
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                                      {docType}
+                                    </span>
+                                    {d ? (
+                                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                        Uploaded · {d.status}
+                                      </span>
+                                    ) : (
+                                      <span className="text-[11px] text-gray-400">Not uploaded</span>
+                                    )}
+                                  </div>
+                                  {d && (
+                                    <div className="text-xs font-medium text-gray-700 truncate mt-0.5">
+                                      {d.title} {fname ? `(${fname})` : ''}
+                                    </div>
+                                  )}
+                                </div>
+
+                                {pdfSrc ? (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setViewerDoc({
+                                        src: pdfSrc,
+                                        title: `${c.full_name} — ${d.title || docType}`,
+                                        filename: fname,
+                                      })
+                                    }
+                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gray-900 hover:bg-gray-800 text-white transition cursor-pointer shrink-0"
+                                  >
+                                    <Eye className="w-3.5 h-3.5" />
+                                    View
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedId(c.id);
+                                      setDocSubTab(docType);
+                                      setActiveTab('docs');
+                                    }}
+                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-gray-200 text-gray-700 hover:bg-gray-50 transition cursor-pointer shrink-0"
+                                  >
+                                    <Upload className="w-3.5 h-3.5" />
+                                    Upload
+                                  </button>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        ) : !selectedId || !bundle?.client ? (
+          <div
+            ref={adminTrackRef}
+            style={{ WebkitOverflowScrolling: 'touch' }}
+            className="flex h-full w-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain no-scrollbar lg:block lg:overflow-visible"
+          >
+            {/* Tab 4: Settings */}
+            <div
+              className={`order-5 w-full h-full shrink-0 snap-center snap-always overflow-y-auto overscroll-y-contain px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:h-auto lg:overflow-visible lg:py-6 lg:pb-8 ${
+                activeBottomIdx !== 4 ? 'lg:hidden' : ''
+              }`}
+            >
+              <div className="max-w-6xl w-full mx-auto space-y-4 sm:space-y-6">
+                <ProfileSettings isAdmin />
+              </div>
+            </div>
+
+            {/* Tab 2: Notify */}
+            <div
+              className={`order-3 w-full h-full shrink-0 snap-center snap-always overflow-y-auto overscroll-y-contain px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:h-auto lg:overflow-visible lg:py-6 lg:pb-8 ${
+                activeBottomIdx !== 2 ? 'lg:hidden' : ''
+              }`}
+            >
+              <div className="max-w-6xl w-full mx-auto space-y-4 sm:space-y-6">
+                <div className="space-y-6 max-w-3xl">
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
                 Notify <span className="font-playfair-accent">Clients</span>
@@ -928,138 +1138,17 @@ export default function AdminDashboard() {
               </div>
             )}
           </div>
-        ) : !selectedId && adminView === 'docs' ? (
-          <div className="space-y-6 max-w-4xl">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
-                  All Client <span className="font-playfair-accent">Documents</span>
-                </h1>
-                <p className="mt-1 text-sm text-gray-500">
-                  View and manage Proposal, Contract, and Invoice PDFs across all clients.
-                </p>
               </div>
-              <button
-                type="button"
-                onClick={loadAllClientDocs}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 transition cursor-pointer self-start sm:self-auto"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${loadingAllDocs ? 'animate-spin' : ''}`} />
-                Refresh
-              </button>
             </div>
 
-            {loadingAllDocs && allClientDocs.length === 0 ? (
-              <div className="bg-white border border-gray-200/80 rounded-3xl p-10 text-center text-sm text-gray-500">
-                Loading client documents...
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {allClientDocs.map(({ client: c, documents: docs }) => (
-                  <div
-                    key={c.id}
-                    className="bg-white border border-gray-200/80 rounded-3xl overflow-hidden shadow-[0_4px_16px_rgba(17,24,39,0.03)]"
-                  >
-                    <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-gray-900 text-white text-xs font-bold flex items-center justify-center overflow-hidden shrink-0">
-                          {c.avatar_url ? (
-                            <img src={c.avatar_url} alt={c.full_name} className="w-full h-full object-cover" />
-                          ) : (
-                            (c.full_name || 'C').slice(0, 2).toUpperCase()
-                          )}
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-sm font-bold text-gray-900 truncate">{c.full_name}</div>
-                          <div className="text-xs text-gray-500 truncate">{c.email}</div>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedId(c.id);
-                          setActiveTab('docs');
-                        }}
-                        className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-800 transition cursor-pointer shrink-0"
-                      >
-                        Manage
-                      </button>
-                    </div>
-
-                    <div className="divide-y divide-gray-100">
-                      {['PROPOSAL', 'CONTRACT', 'INVOICE'].map((docType) => {
-                        const d = docs.find((item) => item.doc_type === docType);
-                        const pdfSrc = d?.details?.pdfDataUrl || d?.details?.pdfUrl;
-                        const fname =
-                          d?.details?.pdfFileName ||
-                          (d?.details?.pdfUrl ? d.details.pdfUrl.split('/').pop() : '') ||
-                          `${docType.toLowerCase()}.pdf`;
-                        return (
-                          <div
-                            key={docType}
-                            className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3"
-                          >
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                                  {docType}
-                                </span>
-                                {d ? (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                                    Uploaded · {d.status}
-                                  </span>
-                                ) : (
-                                  <span className="text-[11px] text-gray-400">Not uploaded</span>
-                                )}
-                              </div>
-                              {d && (
-                                <div className="text-xs font-medium text-gray-700 truncate mt-0.5">
-                                  {d.title} {fname ? `(${fname})` : ''}
-                                </div>
-                              )}
-                            </div>
-
-                            {pdfSrc ? (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setViewerDoc({
-                                    src: pdfSrc,
-                                    title: `${c.full_name} — ${d.title || docType}`,
-                                    filename: fname,
-                                  })
-                                }
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gray-900 hover:bg-gray-800 text-white transition cursor-pointer shrink-0"
-                              >
-                                <Eye className="w-3.5 h-3.5" />
-                                View
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setSelectedId(c.id);
-                                  setDocSubTab(docType);
-                                  setActiveTab('docs');
-                                }}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-gray-200 text-gray-700 hover:bg-gray-50 transition cursor-pointer shrink-0"
-                              >
-                                <Upload className="w-3.5 h-3.5" />
-                                Upload
-                              </button>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        ) : !selectedId && adminView === 'clients' ? (
-          <div className="space-y-6">
+            {/* Tab 1: Clients */}
+            <div
+              className={`order-2 w-full h-full shrink-0 snap-center snap-always overflow-y-auto overscroll-y-contain px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:h-auto lg:overflow-visible lg:py-6 lg:pb-8 ${
+                activeBottomIdx !== 1 ? 'lg:hidden' : ''
+              }`}
+            >
+              <div className="max-w-6xl w-full mx-auto space-y-4 sm:space-y-6">
+                <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
@@ -1157,8 +1246,17 @@ export default function AdminDashboard() {
               })}
             </div>
           </div>
-        ) : !selectedId && adminView === 'boards' ? (
-          <div className="space-y-6">
+              </div>
+            </div>
+
+            {/* Tab 3: Boards */}
+            <div
+              className={`order-4 w-full h-full shrink-0 snap-center snap-always overflow-y-auto overscroll-y-contain px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:h-auto lg:overflow-visible lg:py-6 lg:pb-8 ${
+                activeBottomIdx !== 3 ? 'lg:hidden' : ''
+              }`}
+            >
+              <div className="max-w-6xl w-full mx-auto space-y-4 sm:space-y-6">
+                <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
@@ -1242,8 +1340,17 @@ export default function AdminDashboard() {
               </div>
             )}
           </div>
-        ) : !selectedId || !bundle?.client ? (
-          <div className="space-y-4">
+              </div>
+            </div>
+
+            {/* Tab 0: Dashboard */}
+            <div
+              className={`order-1 w-full h-full shrink-0 snap-center snap-always overflow-y-auto overscroll-y-contain px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:h-auto lg:overflow-visible lg:py-6 lg:pb-8 ${
+                activeBottomIdx !== 0 ? 'lg:hidden' : ''
+              }`}
+            >
+              <div className="max-w-6xl w-full mx-auto space-y-4 sm:space-y-6">
+                <div className="space-y-4">
             {/* Compact Header */}
             <div className="flex items-center justify-between gap-3 py-1">
               <div className="flex items-center gap-3 min-w-0">
@@ -1487,8 +1594,12 @@ export default function AdminDashboard() {
               </div>
             </div>
           </div>
+              </div>
+            </div>
+          </div>
         ) : (
-          <>
+          <div className="h-full overflow-y-auto overscroll-y-contain lg:h-auto lg:overflow-visible px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:py-6 lg:pb-8">
+            <div className="max-w-6xl w-full mx-auto space-y-4 sm:space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">
@@ -2425,9 +2536,9 @@ export default function AdminDashboard() {
                 </div>
               );
             })()}
-          </>
+            </div>
+          </div>
         )}
-        </div>
         </main>
         </PullToRefresh>
 
@@ -2441,6 +2552,7 @@ export default function AdminDashboard() {
           className="mobile-bottom-nav liquid-glass-bar lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full px-1.5 py-1.5 grid grid-cols-5 gap-0.5 touch-none select-none"
         >
           <div
+            ref={adminPillRef}
             aria-hidden="true"
             style={{
               width: 'calc((100% - 0.75rem) / 5)',
