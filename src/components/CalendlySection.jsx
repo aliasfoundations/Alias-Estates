@@ -48,6 +48,26 @@ export default function CalendlySection() {
 
             {/* Right Booking Card */}
             <div className="lg:col-span-5 rounded-3xl bg-white/5 border border-white/12 p-6 sm:p-8 flex flex-col justify-between gap-6">
+              {/* Host Profile */}
+              <div className="flex items-start gap-4 pb-5 border-b border-white/10">
+                <img
+                  src="/assets/praveen-bruce.jpg"
+                  alt="Praveen Bruce — Founder & CEO of ALIAS Foundations"
+                  className="w-20 h-20 sm:w-24 sm:h-24 aspect-square rounded-2xl object-cover border border-white/15 shrink-0 shadow-md"
+                />
+                <div className="min-w-0">
+                  <div className="text-[16px] sm:text-[17px] font-bold text-white leading-tight">
+                    Praveen Bruce
+                  </div>
+                  <div className="text-[12px] font-semibold text-[#FF184C] mt-0.5">
+                    Founder &amp; CEO, ALIAS Foundations
+                  </div>
+                  <p className="text-[12.5px] sm:text-[13px] text-neutral-300 leading-[1.5] mt-2">
+                    Real estate brand strategist helping agents, team leads, and brokerages turn consistent content into inbound buyer &amp; seller listings.
+                  </p>
+                </div>
+              </div>
+
               <div>
                 <div className="text-[12px] font-bold uppercase tracking-wider text-neutral-400 mb-3.5">
                   Next available slots
