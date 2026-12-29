@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, X } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { api, createCrmEventSource } from './lib/apiClient';
@@ -21,6 +21,7 @@ const ProfileSettings = lazy(() => import('./components/Settings/ProfileSettings
 function ProtectedClientApp() {
   const { realtor, loading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [requestOpen, setRequestOpen] = useState(false);
   const [liveToast, setLiveToast] = useState(null);
 
@@ -200,6 +201,16 @@ function ProtectedClientApp() {
       items={contentItems}
       onUpdateStatus={updateContentStatus}
       onOpenRequest={() => setRequestOpen(true)}
+    />,
+    <NotificationsPage
+      key="tab-notifications"
+      messages={messages}
+      calendarPosts={calendarPosts}
+      contentItems={contentItems}
+      documents={documents}
+      lastSeenAt={lastSeenAt}
+      onMarkAllRead={handleMarkNotificationsRead}
+      isActive={location.pathname.startsWith('/app/notifications')}
     />,
     <ProfileSettings key="tab-settings" />,
   ];

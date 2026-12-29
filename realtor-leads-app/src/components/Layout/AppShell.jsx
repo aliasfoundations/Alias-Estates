@@ -22,6 +22,7 @@ const navItems = [
   { to: '/app/calendar', label: 'Content Calendar', short: 'Calendar', icon: CalendarDays },
   { to: '/app/proposal', label: 'Proposal & Docs', short: 'Docs', icon: FileText },
   { to: '/app/content', label: 'Content For You', short: 'Content', icon: Sparkles },
+  { to: '/app/notifications', label: 'Notifications', short: 'Alerts', icon: Bell },
   { to: '/app/settings', label: 'Profile & Alerts', short: 'Profile', icon: Settings },
 ];
 
@@ -278,43 +279,26 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
                 }`
               }
             >
-              <span className="flex items-center gap-3">
-                <Icon className="w-4 h-4 shrink-0" />
-                {item.label}
-              </span>
+              {({ isActive }) => (
+                <>
+                  <span className="flex items-center gap-3">
+                    <Icon className="w-4 h-4 shrink-0" />
+                    {item.label}
+                  </span>
+                  {item.to === '/app/notifications' && unreadCount > 0 && (
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                        isActive ? 'bg-white text-[#FF184C]' : 'bg-[#FF184C] text-white'
+                      }`}
+                    >
+                      {unreadCount}
+                    </span>
+                  )}
+                </>
+              )}
             </NavLink>
           );
         })}
-
-        <NavLink
-          to="/app/notifications"
-          onClick={() => setMobileOpen(false)}
-          className={({ isActive }) =>
-            `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
-              isActive
-                ? 'bg-[#FF184C] text-white shadow-sm'
-                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-            }`
-          }
-        >
-          {({ isActive }) => (
-            <>
-              <span className="flex items-center gap-3">
-                <Bell className="w-4 h-4 shrink-0" />
-                Notifications
-              </span>
-              {unreadCount > 0 && (
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                    isActive ? 'bg-white text-[#FF184C]' : 'bg-[#FF184C] text-white'
-                  }`}
-                >
-                  {unreadCount}
-                </span>
-              )}
-            </>
-          )}
-        </NavLink>
       </nav>
 
       <div className="p-4 border-t border-gray-100 space-y-3">
@@ -432,7 +416,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
             ref={mainRef}
             className="flex-1 min-h-0 w-full overflow-hidden lg:overflow-visible"
           >
-            {tabPanels && !isStandalonePage ? (
+            {tabPanels ? (
               <div
                 ref={trackRef}
                 style={{ WebkitOverflowScrolling: 'touch' }}
@@ -466,13 +450,13 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
           onPointerMove={handleNavPointerMove}
           onPointerUp={handleNavPointerUp}
           onPointerCancel={handleNavPointerUp}
-          className="mobile-bottom-nav liquid-glass-bar lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full px-1.5 py-1.5 grid grid-cols-5 gap-0.5 touch-none select-none"
+          className="mobile-bottom-nav liquid-glass-bar lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full px-1.5 py-1.5 grid grid-cols-6 gap-0.5 touch-none select-none"
         >
           <div
             ref={pillRef}
             aria-hidden="true"
             style={{
-              width: 'calc((100% - 0.75rem) / 5)',
+              width: 'calc((100% - 0.75rem) / 6)',
               transform: `translate3d(${dragPct !== null ? dragPct : activeIndex * 100}%, 0, 0) scale(${
                 dragPct !== null || isMorphing ? '1.22, 1.14' : '1, 1'
               })`,
@@ -495,14 +479,21 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
                 onPointerDown={triggerHardwareVibe}
                 onClick={handleTabTap}
                 className={({ isActive }) =>
-                  `relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-medium transition-colors duration-200 active:scale-95 ${
+                  `relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[9.5px] font-medium transition-colors duration-200 active:scale-95 ${
                     isActive
                       ? 'text-[#FF184C] font-semibold'
                       : 'text-gray-600 hover:text-gray-900'
                   }`
                 }
               >
-                <Icon className="w-4 h-4 mb-0.5" />
+                <span className="relative">
+                  <Icon className="w-4 h-4 mb-0.5" />
+                  {item.to === '/app/notifications' && unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1.5 min-w-[14px] h-3.5 px-0.5 rounded-full bg-[#FF184C] text-white text-[8px] font-bold flex items-center justify-center">
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
+                </span>
                 <span className="truncate">{item.short}</span>
               </NavLink>
             );

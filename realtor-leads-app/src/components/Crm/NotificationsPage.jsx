@@ -40,13 +40,14 @@ export default function NotificationsPage({
   documents = [],
   lastSeenAt = 0,
   onMarkAllRead,
+  isActive = true,
 }) {
   const navigate = useNavigate();
   const [filter, setFilter] = useState('all');
 
   useEffect(() => {
-    if (onMarkAllRead) onMarkAllRead();
-  }, [onMarkAllRead]);
+    if (isActive && onMarkAllRead) onMarkAllRead();
+  }, [isActive, onMarkAllRead]);
 
   const notifications = useMemo(() => {
     const list = [];
