@@ -8,6 +8,7 @@ const RevenueSection = lazy(() => import('./components/RevenueSection'));
 const ConsistencySection = lazy(() => import('./components/ConsistencySection'));
 const CalendarSection = lazy(() => import('./components/CalendarSection'));
 const HowItWorksSection = lazy(() => import('./components/HowItWorksSection'));
+const PlansSection = lazy(() => import('./components/PlansSection'));
 const TestimonialsSection = lazy(() => import('./components/TestimonialsSection'));
 const FeedShowcaseSection = lazy(() => import('./components/FeedShowcaseSection'));
 const FaqSection = lazy(() => import('./components/FaqSection'));
@@ -88,6 +89,9 @@ export default function App() {
         </Suspense>
         <Suspense fallback={null}>
           <HowItWorksSection onOpenAudit={handleOpenAudit} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <PlansSection onOpenAudit={handleOpenAudit} />
         </Suspense>
         <Suspense fallback={null}>
           <TestimonialsSection onOpenAudit={handleOpenAudit} />

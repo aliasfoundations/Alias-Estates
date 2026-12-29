@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, Sparkles, FileText, MessageSquare, ArrowUpRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { CRM_PLANS } from '../../lib/plans';
 import ReelsMetricsChart from '../Crm/ReelsMetricsChart';
 
 export default function DashboardPage({
@@ -26,6 +27,9 @@ export default function DashboardPage({
   const invoice = documents.find((d) => d.doc_type === 'INVOICE');
   const reelsDoc = documents.find((d) => d.doc_type === 'REELS_METRICS');
   const reelsEntries = Array.isArray(reelsDoc?.details?.entries) ? reelsDoc.details.entries : [];
+  const subDoc = documents.find((d) => d.doc_type === 'SUBSCRIPTION');
+  const planTier = CRM_PLANS[subDoc?.details?.tier] || CRM_PLANS.GROWTH;
+  const billingCycle = subDoc?.status === 'Quarterly' ? 'Quarterly' : 'Monthly';
 
   return (
     <div className="space-y-4 stagger-children">
@@ -125,6 +129,36 @@ export default function DashboardPage({
         title="Reels Performance"
         subtitle="Views, likes, comments, and shares across your posted reels"
       />
+
+      {/* Active Plan Deliverables Card */}
+      <div className="liquid-glass-card rounded-[24px] p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+              Your Active Plan
+            </div>
+            <div className="flex items-center gap-2 mt-0.5">
+              <span className="text-base sm:text-lg font-bold text-gray-900">
+                {planTier.label}
+              </span>
+              <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${planTier.badgeClass}`}>
+                {billingCycle}
+              </span>
+            </div>
+          </div>
+          <span className="text-xs font-semibold text-gray-500">
+            {planTier.weekly}
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-2 border-t border-gray-100">
+          {planTier.deliverables.map((d) => (
+            <div key={d} className="text-xs text-gray-600 flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF184C] shrink-0" />
+              <span>{d}</span>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* Upcoming Content + Quick Shortcuts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">

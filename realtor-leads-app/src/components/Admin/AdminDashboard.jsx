@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api, createCrmEventSource } from '../../lib/apiClient';
+import { CRM_PLANS, PLAN_KEYS } from '../../lib/plans';
 import { IosHapticBridge, triggerHaptic } from '../../lib/haptics';
 import { createSwipeHandlers } from '../../lib/swipeNav';
 import { playNotificationChime } from '../../lib/notificationSound';
@@ -1653,39 +1654,60 @@ export default function AdminDashboard() {
                 {(() => {
                   const subDoc = (bundle?.documents || []).find((d) => d.doc_type === 'SUBSCRIPTION');
                   const currentPlan = subDoc?.status === 'Quarterly' ? 'Quarterly' : 'Monthly';
+                  const currentTier = CRM_PLANS[subDoc?.details?.tier] ? subDoc.details.tier : 'GROWTH';
+                  const savePlanSettings = async (nextPlan, nextTier) => {
+                    try {
+                      await api.admin.saveDocument(selectedId, 'SUBSCRIPTION', {
+                        title: 'Subscription Plan',
+                        status: nextPlan,
+                        amount: '',
+                        due_date: '',
+                        summary: `${CRM_PLANS[nextTier].label} • ${nextPlan}`,
+                        details: { tier: nextTier },
+                      });
+                      await Promise.all([loadClientBundle(selectedId), loadClients()]);
+                      showToast(`Plan set to ${CRM_PLANS[nextTier].label} (${nextPlan}).`);
+                    } catch (err) {
+                      showToast(err.message || 'Could not update plan.');
+                    }
+                  };
                   return (
-                    <div className="inline-flex items-center gap-1 rounded-full bg-white border border-gray-200/80 p-0.5 shadow-xs">
-                      {['Monthly', 'Quarterly'].map((plan) => (
-                        <button
-                          key={plan}
-                          type="button"
-                          onClick={async () => {
-                            try {
-                              await api.admin.saveDocument(selectedId, 'SUBSCRIPTION', {
-                                title: 'Subscription Plan',
-                                status: plan,
-                                amount: '',
-                                due_date: '',
-                                summary: 'Client subscription model',
-                                details: {},
-                              });
-                              await Promise.all([loadClientBundle(selectedId), loadClients()]);
-                              showToast(`Subscription tag set to ${plan}.`);
-                            } catch (err) {
-                              showToast(err.message || 'Could not update subscription tag.');
-                            }
-                          }}
-                          className={`px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
-                            currentPlan === plan
-                              ? plan === 'Quarterly'
-                                ? 'bg-indigo-600 text-white'
-                                : 'bg-gray-900 text-white'
-                              : 'text-gray-500 hover:text-gray-900'
-                          }`}
-                        >
-                          {plan}
-                        </button>
-                      ))}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="inline-flex items-center gap-0.5 rounded-full bg-white border border-gray-200/80 p-0.5 shadow-xs">
+                        {PLAN_KEYS.map((tierKey) => (
+                          <button
+                            key={tierKey}
+                            type="button"
+                            onClick={() => savePlanSettings(currentPlan, tierKey)}
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
+                              currentTier === tierKey
+                                ? 'bg-[#FF184C] text-white'
+                                : 'text-gray-500 hover:text-gray-900'
+                            }`}
+                          >
+                            {CRM_PLANS[tierKey].label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="inline-flex items-center gap-0.5 rounded-full bg-white border border-gray-200/80 p-0.5 shadow-xs">
+                        {['Monthly', 'Quarterly'].map((plan) => (
+                          <button
+                            key={plan}
+                            type="button"
+                            onClick={() => savePlanSettings(plan, currentTier)}
+                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
+                              currentPlan === plan
+                                ? plan === 'Quarterly'
+                                  ? 'bg-indigo-600 text-white'
+                                  : 'bg-gray-900 text-white'
+                                : 'text-gray-500 hover:text-gray-900'
+                            }`}
+                          >
+                            {plan}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   );
                 })()}
