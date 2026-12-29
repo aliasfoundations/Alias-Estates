@@ -47,55 +47,59 @@ export default function CalendlySection() {
             </div>
 
             {/* Right Booking Card */}
-            <div className="lg:col-span-5 rounded-3xl bg-white/5 border border-white/12 p-6 sm:p-8 flex flex-col justify-between gap-6">
-              {/* Host Profile */}
-              <div className="flex items-start gap-4 pb-5 border-b border-white/10">
-                <img
-                  src="/assets/praveen-bruce.jpg"
-                  alt="Praveen Bruce — Founder & CEO of ALIAS Foundations"
-                  className="w-24 h-24 sm:w-28 sm:h-28 aspect-square rounded-2xl object-cover border border-white/15 shrink-0 shadow-md"
-                />
-                <div className="min-w-0">
-                  <div className="text-[16px] sm:text-[17px] font-bold text-white leading-tight">
-                    Praveen Bruce
+            <div className="lg:col-span-5 rounded-3xl bg-white/5 border border-white/12 p-5 sm:p-6 flex flex-col justify-between gap-5">
+              {/* Featured Founder Portrait + Bio */}
+              <div className="space-y-4">
+                <div className="relative w-full aspect-square rounded-2xl overflow-hidden border border-white/15 shadow-2xl">
+                  <img
+                    src="/assets/praveen-bruce.jpg"
+                    alt="Praveen Bruce — Founder & CEO of ALIAS Foundations"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent p-4 pt-12">
+                    <div className="text-[20px] sm:text-[22px] font-bold text-white leading-tight">
+                      Praveen Bruce
+                    </div>
+                    <div className="text-[12.5px] font-semibold text-[#FF184C] mt-0.5">
+                      Founder &amp; CEO, ALIAS Foundations
+                    </div>
                   </div>
-                  <div className="text-[12px] font-semibold text-[#FF184C] mt-0.5">
-                    Founder &amp; CEO, ALIAS Foundations
-                  </div>
-                  <p className="text-[12.5px] sm:text-[13px] text-neutral-300 leading-[1.5] mt-2">
-                    Real estate brand strategist helping agents, team leads, and brokerages turn consistent content into inbound buyer &amp; seller listings.
-                  </p>
                 </div>
+                <p className="text-[13.5px] text-neutral-300 leading-[1.55]">
+                  Real estate brand strategist helping agents, team leads, and brokerages turn consistent content into inbound buyer &amp; seller listings.
+                </p>
               </div>
 
-              <div>
-                <div className="text-[12px] font-bold uppercase tracking-wider text-neutral-400 mb-3.5">
-                  Next available slots
+              <div className="pt-4 border-t border-white/10 space-y-4">
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-2.5">
+                    Next available slots
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    {['Today • 2 PM', 'Tmrw • 11 AM', 'Thu • 3:30 PM'].map((slot) => (
+                      <a
+                        key={slot}
+                        href={CALENDLY_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2 py-2.5 rounded-xl bg-white/10 hover:bg-[#FF184C] text-[11px] sm:text-[12px] font-semibold text-white transition-colors leading-tight whitespace-nowrap flex items-center justify-center"
+                      >
+                        {slot}
+                      </a>
+                    ))}
+                  </div>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  {['Today • 2 PM', 'Tmrw • 11 AM', 'Thu • 3:30 PM'].map((slot) => (
-                    <a
-                      key={slot}
-                      href={CALENDLY_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-2 py-3 rounded-xl bg-white/10 hover:bg-[#FF184C] text-[11px] sm:text-[12px] font-semibold text-white transition-colors leading-tight whitespace-nowrap flex items-center justify-center"
-                    >
-                      {slot}
-                    </a>
-                  ))}
-                </div>
-              </div>
 
-              <a
-                href={CALENDLY_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-full text-[16px] sm:text-[17px] font-bold text-white bg-[#FF184C] hover:bg-[#E01442] shadow-lg shadow-[#FF184C]/30 transition-all group"
-              >
-                <span>Schedule via Calendly</span>
-                <ExternalLink size={17} className="group-hover:translate-x-0.5 transition-transform" />
-              </a>
+                <a
+                  href={CALENDLY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full text-[15px] sm:text-[16px] font-bold text-white bg-[#FF184C] hover:bg-[#E01442] shadow-lg shadow-[#FF184C]/30 transition-all group"
+                >
+                  <span>Schedule via Calendly</span>
+                  <ExternalLink size={17} className="group-hover:translate-x-0.5 transition-transform" />
+                </a>
+              </div>
             </div>
           </div>
         </div>
