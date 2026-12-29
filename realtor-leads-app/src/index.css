@@ -34,10 +34,12 @@ button, a, input, select, textarea {
 @keyframes tabSlideFromRight {
   0% {
     opacity: 0;
-    transform: translate3d(44px, 0, 0);
+    filter: blur(8px);
+    transform: translate3d(36px, 0, 0);
   }
   100% {
     opacity: 1;
+    filter: blur(0px);
     transform: translate3d(0, 0, 0);
   }
 }
@@ -45,10 +47,12 @@ button, a, input, select, textarea {
 @keyframes tabSlideFromLeft {
   0% {
     opacity: 0;
-    transform: translate3d(-44px, 0, 0);
+    filter: blur(8px);
+    transform: translate3d(-36px, 0, 0);
   }
   100% {
     opacity: 1;
+    filter: blur(0px);
     transform: translate3d(0, 0, 0);
   }
 }
@@ -68,13 +72,13 @@ button, a, input, select, textarea {
 }
 
 .tab-slide-right {
-  animation: tabSlideFromRight 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
+  animation: tabSlideFromRight 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity, filter;
 }
 
 .tab-slide-left {
-  animation: tabSlideFromLeft 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
+  animation: tabSlideFromLeft 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity, filter;
 }
 
 .tab-vibrate {
