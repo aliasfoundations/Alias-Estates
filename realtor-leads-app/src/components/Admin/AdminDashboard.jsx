@@ -882,7 +882,7 @@ export default function AdminDashboard() {
                           </button>
                         </div>
 
-                        <div className="divide-y divide-gray-100">
+                        <div className="stagger-children divide-y divide-gray-100">
                           {['PROPOSAL', 'CONTRACT', 'INVOICE'].map((docType) => {
                             const d = docs.find((item) => item.doc_type === docType);
                             const pdfSrc = d?.details?.pdfDataUrl || d?.details?.pdfUrl;
@@ -1433,12 +1433,12 @@ export default function AdminDashboard() {
             </div>
 
             {/* ALIAS Bento 2x2 Grid */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="stagger-children grid grid-cols-2 lg:grid-cols-4 gap-3.5">
               {/* Featured ALIAS Crimson Card */}
               <button
                 type="button"
                 onClick={() => setAdminView('clients')}
-                className="text-left rounded-[24px] p-4 sm:p-5 bg-gradient-to-br from-[#FF184C] to-[#E01442] text-white border border-white/15 shadow-[0_12px_28px_-8px_rgba(255,24,76,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] flex flex-col justify-between min-h-[132px] active:scale-[0.98] transition cursor-pointer"
+                className="glass-shimmer glass-interactive text-left rounded-[24px] p-4 sm:p-5 bg-gradient-to-br from-[#FF184C] to-[#E01442] text-white border border-white/15 shadow-[0_12px_28px_-8px_rgba(255,24,76,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] flex flex-col justify-between min-h-[132px] cursor-pointer"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex -space-x-2">
@@ -1472,7 +1472,7 @@ export default function AdminDashboard() {
                   <ArrowUpRight className="w-4 h-4 text-white/80 shrink-0" />
                 </div>
                 <div className="mt-4">
-                  <div className="text-2xl sm:text-3xl font-bold tracking-tight leading-none">
+                  <div className="count-pop text-2xl sm:text-3xl font-bold tracking-tight leading-none">
                     {clients.length}
                   </div>
                   <div className="text-xs font-medium text-white/85 mt-1">Total Clients</div>
@@ -1480,14 +1480,14 @@ export default function AdminDashboard() {
               </button>
 
               {/* Soft Beveled White Card - Scheduled */}
-              <div className="rounded-[24px] p-4 sm:p-5 bg-white border border-gray-200/85 shadow-[0_4px_16px_rgba(17,24,39,0.04),inset_0_1px_0_rgba(255,255,255,0.95)] flex flex-col justify-between min-h-[132px]">
+              <div className="glass-interactive rounded-[24px] p-4 sm:p-5 bg-white border border-gray-200/85 shadow-[0_4px_16px_rgba(17,24,39,0.04),inset_0_1px_0_rgba(255,255,255,0.95)] flex flex-col justify-between min-h-[132px]">
                 <div className="flex items-center justify-between text-xs font-medium text-gray-500">
                   <span>Scheduled</span>
                   <CalendarDays className="w-4 h-4 text-gray-400" />
                 </div>
                 <div className="mt-4">
                   <div className="flex items-center gap-2">
-                    <span className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 leading-none">
+                    <span className="count-pop text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 leading-none">
                       {clients.reduce((sum, c) => sum + (c.postCount || 0), 0)}
                     </span>
                     <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-[#FF184C]">
@@ -1499,14 +1499,14 @@ export default function AdminDashboard() {
               </div>
 
               {/* Obsidian Beveled Card - Content */}
-              <div className="rounded-[24px] p-4 sm:p-5 bg-[#111827] text-white border border-white/10 shadow-[0_10px_24px_-6px_rgba(17,24,39,0.28),inset_0_1px_0_rgba(255,255,255,0.12)] flex flex-col justify-between min-h-[132px]">
+              <div className="glass-shimmer glass-interactive rounded-[24px] p-4 sm:p-5 bg-[#111827] text-white border border-white/10 shadow-[0_10px_24px_-6px_rgba(17,24,39,0.28),inset_0_1px_0_rgba(255,255,255,0.12)] flex flex-col justify-between min-h-[132px]">
                 <div className="flex items-center justify-between text-xs font-medium text-gray-300">
                   <span>Content</span>
-                  <Sparkles className="w-4 h-4 text-[#FF184C]" />
+                  <Sparkles className="w-4 h-4 text-[#FF184C] float-soft" />
                 </div>
                 <div className="mt-4">
                   <div className="flex items-center gap-2">
-                    <span className="text-2xl sm:text-3xl font-bold tracking-tight leading-none">
+                    <span className="count-pop text-2xl sm:text-3xl font-bold tracking-tight leading-none">
                       {clients.reduce((sum, c) => sum + (c.contentCount || 0), 0)}
                     </span>
                     <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/15 text-white">
@@ -1521,7 +1521,7 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 onClick={() => setNewClientOpen(true)}
-                className="rounded-[24px] p-4 sm:p-5 bg-gray-50/90 hover:bg-white border border-dashed border-gray-300 hover:border-[#FF184C]/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] flex flex-col items-center justify-center gap-2 min-h-[132px] active:scale-[0.98] transition cursor-pointer group"
+                className="glass-interactive rounded-[24px] p-4 sm:p-5 bg-gray-50/90 hover:bg-white border border-dashed border-gray-300 hover:border-[#FF184C]/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] flex flex-col items-center justify-center gap-2 min-h-[132px] cursor-pointer group"
               >
                 <span className="w-9 h-9 rounded-full bg-white border border-gray-200/80 shadow-xs flex items-center justify-center text-gray-700 group-hover:text-[#FF184C] group-hover:border-[#FF184C]/30 transition">
                   <Plus className="w-4 h-4" />
@@ -1554,7 +1554,7 @@ export default function AdminDashboard() {
                 </button>
               </div>
 
-              <div className="divide-y divide-gray-100">
+              <div className="stagger-children divide-y divide-gray-100">
                 {clients.map((c) => {
                   const initials = (c.full_name || 'CL')
                     .split(' ')
@@ -1569,7 +1569,7 @@ export default function AdminDashboard() {
                       className="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-gray-50/70 active:bg-gray-100/70 transition cursor-pointer"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-2 h-2 rounded-full bg-[#FF184C] shrink-0" />
+                        <span className="pulse-ring w-2 h-2 rounded-full bg-[#FF184C] shrink-0" />
                         <div className="w-9 h-9 rounded-full bg-[#111827] text-white text-xs font-semibold flex items-center justify-center overflow-hidden shrink-0">
                           {c.avatar_url ? (
                             <img src={c.avatar_url} alt={c.full_name} className="w-full h-full object-cover" />
@@ -2328,7 +2328,7 @@ export default function AdminDashboard() {
                           </button>
                         )}
                       </div>
-                      <div className="divide-y divide-gray-100">
+                      <div className="stagger-children divide-y divide-gray-100">
                         {entries.map((item) => {
                           const isEditing = editingReelId === item.id;
                           return (

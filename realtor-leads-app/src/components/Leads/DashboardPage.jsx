@@ -28,7 +28,7 @@ export default function DashboardPage({
   const reelsEntries = Array.isArray(reelsDoc?.details?.entries) ? reelsDoc.details.entries : [];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 stagger-children">
       {/* Compact Header */}
       <div className="flex items-center justify-between gap-3 py-1">
         <div className="flex items-center gap-3 min-w-0">
@@ -67,7 +67,7 @@ export default function DashboardPage({
           </div>
           <div className="mt-4">
             <div className="flex items-center gap-2">
-              <span className="text-2xl sm:text-3xl font-bold tracking-tight leading-none">
+              <span className="count-pop text-2xl sm:text-3xl font-bold tracking-tight leading-none">
                 {calendarPosts.length}
               </span>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/20 text-white">
@@ -88,7 +88,7 @@ export default function DashboardPage({
           </div>
           <div className="mt-4">
             <div className="flex items-center gap-2">
-              <span className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 leading-none">
+              <span className="count-pop text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 leading-none">
                 {readyContentCount}
               </span>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-[#FF184C]">
@@ -101,14 +101,14 @@ export default function DashboardPage({
 
         <Link
           to="/app/proposal"
-          className="glass-interactive rounded-[24px] p-4 sm:p-5 bg-[#111827] text-white border border-white/10 shadow-[0_10px_24px_-6px_rgba(17,24,39,0.28),inset_0_1px_0_rgba(255,255,255,0.12)] flex flex-col justify-between min-h-[132px]"
+          className="glass-shimmer glass-interactive rounded-[24px] p-4 sm:p-5 bg-[#111827] text-white border border-white/10 shadow-[0_10px_24px_-6px_rgba(17,24,39,0.28),inset_0_1px_0_rgba(255,255,255,0.12)] flex flex-col justify-between min-h-[132px]"
         >
           <div className="flex items-center justify-between text-xs font-medium text-gray-300">
             <span>Docs</span>
             <ArrowUpRight className="w-4 h-4 text-gray-400" />
           </div>
           <div className="mt-4">
-            <div className="text-xl sm:text-2xl font-bold tracking-tight leading-none truncate">
+            <div className="count-pop text-xl sm:text-2xl font-bold tracking-tight leading-none truncate">
               {proposal?.status || 'Pending'}
             </div>
             <div className="text-xs text-gray-400 mt-1.5">

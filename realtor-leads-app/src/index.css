@@ -259,6 +259,55 @@ body.keyboard-open .mobile-bottom-nav {
   pointer-events: none;
 }
 
+@keyframes countPop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.88);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -1px, 0) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes floatSoft {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 24, 76, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(255, 24, 76, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 24, 76, 0);
+  }
+}
+
+.count-pop {
+  display: inline-block;
+  animation: countPop 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.float-soft {
+  animation: floatSoft 3.2s ease-in-out infinite;
+}
+
+.pulse-ring {
+  animation: pulseRing 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 @font-face {
   font-family: 'Kyrilla Sans Serif Bold';
   src: url('/crm/fonts/KyrillaSansSerif-Bold.ttf') format('truetype');
