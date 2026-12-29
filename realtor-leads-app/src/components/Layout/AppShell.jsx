@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { IosHapticBridge, triggerHaptic } from '../../lib/haptics';
-import { createSwipeHandlers } from '../../lib/swipeNav';
 import PullToRefresh from './PullToRefresh';
 
 const navItems = [
@@ -25,7 +24,7 @@ const navItems = [
   { to: '/app/settings', label: 'Profile & Alerts', short: 'Profile', icon: Settings },
 ];
 
-export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) {
+export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, tabPanels = null }) {
   const { realtor, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -33,8 +32,17 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
   const [refreshing, setRefreshing] = useState(false);
   const [isMorphing, setIsMorphing] = useState(false);
   const [dragPct, setDragPct] = useState(null);
+  const [pageDragX, setPageDragX] = useState(0);
   const navRef = useRef(null);
   const dragStartRef = useRef(null);
+  const pageSwipeRef = useRef({
+    startX: null,
+    startY: null,
+    startTime: 0,
+    lockedAxis: null,
+    lastDx: 0,
+    width: 375,
+  });
 
   const activeIndex = Math.max(
     0,
@@ -133,23 +141,79 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
     setIsMorphing(true);
   };
 
-  const swipeHandlers = createSwipeHandlers({
-    isBlocked: () => mobileOpen,
-    onPrev: () => {
-      if (activeIndex > 0) {
+  const handleMainTouchStart = (e) => {
+    if (mobileOpen || e.touches.length !== 1) return;
+    let node = e.target;
+    while (node && node !== document.body) {
+      const tag = node.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'CANVAS') return;
+      const style = window.getComputedStyle(node);
+      if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && node.scrollWidth > node.clientWidth + 6) {
+        return;
+      }
+      node = node.parentElement;
+    }
+    pageSwipeRef.current = {
+      startX: e.touches[0].clientX,
+      startY: e.touches[0].clientY,
+      startTime: Date.now(),
+      lockedAxis: null,
+      lastDx: 0,
+      width: e.currentTarget.clientWidth || window.innerWidth || 375,
+    };
+  };
+
+  const handleMainTouchMove = (e) => {
+    const st = pageSwipeRef.current;
+    if (st.startX === null || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - st.startX;
+    const dy = e.touches[0].clientY - st.startY;
+
+    if (st.lockedAxis === null) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      st.lockedAxis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
+    }
+    if (st.lockedAxis !== 'x') return;
+
+    const atLeftEdge = activeIndex === 0 && dx > 0;
+    const atRightEdge = activeIndex === navItems.length - 1 && dx < 0;
+    const effectiveDx = atLeftEdge || atRightEdge ? dx * 0.25 : dx;
+    st.lastDx = effectiveDx;
+    setPageDragX(effectiveDx);
+
+    // Sync bottom Liquid Glass pill position live with finger drag
+    const progress = -effectiveDx / st.width;
+    const livePct = Math.max(0, Math.min((navItems.length - 1) * 100, (activeIndex + progress) * 100));
+    setDragPct(livePct);
+  };
+
+  const handleMainTouchEnd = () => {
+    const st = pageSwipeRef.current;
+    if (st.startX === null) return;
+    const dx = st.lastDx;
+    const dt = Date.now() - st.startTime;
+    const wasX = st.lockedAxis === 'x';
+    const width = st.width;
+    pageSwipeRef.current = { startX: null, startY: null, startTime: 0, lockedAxis: null, lastDx: 0, width: 375 };
+
+    setPageDragX(0);
+    setDragPct(null);
+
+    if (!wasX) return;
+    const passedDistance = Math.abs(dx) > width * 0.22;
+    const fastFlick = Math.abs(dx) > 42 && dt < 280;
+    if (passedDistance || fastFlick) {
+      if (dx < 0 && activeIndex < navItems.length - 1) {
+        triggerHardwareVibe();
+        setIsMorphing(true);
+        navigate(navItems[activeIndex + 1].to);
+      } else if (dx > 0 && activeIndex > 0) {
         triggerHardwareVibe();
         setIsMorphing(true);
         navigate(navItems[activeIndex - 1].to);
       }
-    },
-    onNext: () => {
-      if (activeIndex < navItems.length - 1) {
-        triggerHardwareVibe();
-        setIsMorphing(true);
-        navigate(navItems[activeIndex + 1].to);
-      }
-    },
-  });
+    }
+  };
 
   const handleRefresh = async () => {
     if (refreshing) return;
@@ -323,12 +387,55 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
         <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.75rem)] lg:hidden shrink-0" />
         <PullToRefresh onRefresh={handleRefresh}>
           <main
-            {...swipeHandlers}
+            onTouchStart={handleMainTouchStart}
+            onTouchMove={handleMainTouchMove}
+            onTouchEnd={handleMainTouchEnd}
+            onTouchCancel={handleMainTouchEnd}
             className="flex-1 px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto overflow-x-clip"
           >
-            <div key={location.pathname} className={slideClass}>
-              <Outlet />
-            </div>
+            {tabPanels ? (
+              <div className="relative overflow-x-clip">
+                <div
+                  key={pageDragX !== 0 ? 'dragging-current' : location.pathname}
+                  style={
+                    pageDragX !== 0
+                      ? { transform: `translate3d(${pageDragX}px, 0, 0)`, transition: 'none' }
+                      : undefined
+                  }
+                  className={pageDragX !== 0 ? '' : slideClass}
+                >
+                  {tabPanels[activeIndex] || <Outlet />}
+                </div>
+
+                {pageDragX < -4 && activeIndex < navItems.length - 1 && (
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      transform: `translate3d(calc(100% + ${pageDragX}px + 16px), 0, 0)`,
+                    }}
+                    className="absolute inset-x-0 top-0 pointer-events-none"
+                  >
+                    {tabPanels[activeIndex + 1]}
+                  </div>
+                )}
+
+                {pageDragX > 4 && activeIndex > 0 && (
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      transform: `translate3d(calc(-100% + ${pageDragX}px - 16px), 0, 0)`,
+                    }}
+                    className="absolute inset-x-0 top-0 pointer-events-none"
+                  >
+                    {tabPanels[activeIndex - 1]}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div key={location.pathname} className={slideClass}>
+                <Outlet />
+              </div>
+            )}
           </main>
         </PullToRefresh>
 

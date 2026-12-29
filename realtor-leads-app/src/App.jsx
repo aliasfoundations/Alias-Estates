@@ -139,6 +139,35 @@ function ProtectedClientApp() {
     );
   }
 
+  const tabPanels = [
+    <DashboardPage
+      key="tab-home"
+      calendarPosts={calendarPosts}
+      contentItems={contentItems}
+      documents={documents}
+      messages={messages}
+    />,
+    <ContentCalendarPage
+      key="tab-calendar"
+      posts={calendarPosts}
+      onUpdateStatus={updateCalendarStatus}
+      onApproveAll={approveAllCalendar}
+      onOpenRequest={() => setRequestOpen(true)}
+    />,
+    <ProposalPage
+      key="tab-proposal"
+      documents={documents}
+      onUpdateDocStatus={handleUpdateDocStatus}
+    />,
+    <ContentForYouPage
+      key="tab-content"
+      items={contentItems}
+      onUpdateStatus={updateContentStatus}
+      onOpenRequest={() => setRequestOpen(true)}
+    />,
+    <ProfileSettings key="tab-settings" />,
+  ];
+
   return (
     <>
       <Routes>
@@ -148,6 +177,7 @@ function ProtectedClientApp() {
               onOpenAddLead={() => setRequestOpen(true)}
               onRefresh={fetchOverview}
               unreadCount={unreadCount}
+              tabPanels={tabPanels}
             />
           }
         >
