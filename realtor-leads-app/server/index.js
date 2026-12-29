@@ -10,6 +10,9 @@ import crmRoutes from './routes/crm.js';
 import { isSupabaseConfigured, syncAllWithSupabase } from './supabaseSync.js';
 
 initDatabase();
+const initialSyncPromise = syncAllWithSupabase().catch((err) => {
+  console.warn('[Startup Supabase sync failed]', err?.message || err);
+});
 
 const app = express();
 const PORT = Number(process.env.PORT) || 4000;
@@ -51,6 +54,11 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
+app.use(['/api/auth', '/api/leads', '/api/webhooks', '/api/crm'], async (_req, _res, next) => {
+  await initialSyncPromise;
+  next();
+});
+
 app.use('/api/auth', authRoutes);
 app.use('/api/leads', leadsRoutes);
 app.use('/api/webhooks', webhookRoutes);
@@ -58,7 +66,6 @@ app.use('/api/crm', crmRoutes);
 
 app.listen(PORT, () => {
   console.log(`ALIAS Realtor Leads API running on http://localhost:${PORT}`);
-  syncAllWithSupabase();
   setInterval(() => {
     syncAllWithSupabase();
   }, 30000);

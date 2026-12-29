@@ -10,29 +10,42 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let active = true;
-    api.auth
-      .me()
-      .then((res) => {
-        if (active) {
-          if (res?.token) setAuthToken(res.token);
-          setRealtor(res.realtor);
-          setCachedUser(res.realtor);
-        }
-      })
-      .catch((err) => {
-        if (!active) return;
-        // Only log out on explicit 401; keep cached session during Render cold starts / network blips
-        if (err?.status === 401) {
-          setAuthToken('');
-          setCachedUser(null);
-          setRealtor(null);
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    let retryTimer;
+
+    const verifySession = (attempt = 0) => {
+      api.auth
+        .me()
+        .then((res) => {
+          if (active) {
+            if (res?.token) setAuthToken(res.token);
+            setRealtor(res.realtor);
+            setCachedUser(res.realtor);
+            setLoading(false);
+          }
+        })
+        .catch((err) => {
+          if (!active) return;
+          if (err?.status === 401) {
+            setAuthToken('');
+            setCachedUser(null);
+            setRealtor(null);
+            setLoading(false);
+            return;
+          }
+          // Transient cold-start / network error: keep cached session and retry once
+          setLoading(false);
+          if (attempt < 1) {
+            retryTimer = setTimeout(() => {
+              if (active) verifySession(attempt + 1);
+            }, 3500);
+          }
+        });
+    };
+
+    verifySession(0);
     return () => {
       active = false;
+      clearTimeout(retryTimer);
     };
   }, []);
 
