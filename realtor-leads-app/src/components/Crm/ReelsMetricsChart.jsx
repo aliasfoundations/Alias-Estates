@@ -129,9 +129,9 @@ export default function ReelsMetricsChart({
             style={{
               width: 'calc((100% - 0.5rem) / 4)',
               transform: `translate3d(${activeMetricIndex * 100}%, 0, 0) scale(${
-                isMorphing ? '1.10, 1.07' : '1, 1'
+                isMorphing ? '1.18, 1.12' : '1, 1'
               })`,
-              transition: 'transform 340ms cubic-bezier(0.34, 1.42, 0.64, 1)',
+              transition: 'transform 400ms cubic-bezier(0.28, 1.48, 0.52, 1), box-shadow 250ms ease',
             }}
             className={`liquid-glass-pill pointer-events-none absolute top-1 bottom-1 left-1 rounded-full ${
               isMorphing ? 'liquid-glass-pill-active' : ''

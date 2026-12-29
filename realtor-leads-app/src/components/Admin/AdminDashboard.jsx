@@ -277,6 +277,7 @@ export default function AdminDashboard() {
 
   const triggerTabVibe = () => {
     triggerHardwareVibe();
+    setAdminMorphing(true);
   };
 
   // Editable forms
@@ -2199,12 +2200,12 @@ export default function AdminDashboard() {
             style={{
               width: 'calc((100% - 0.75rem) / 4)',
               transform: `translate3d(${adminDragPct !== null ? adminDragPct : activeBottomIdx * 100}%, 0, 0) scale(${
-                adminDragPct !== null || adminMorphing ? '1.12, 1.08' : '1, 1'
+                adminDragPct !== null || adminMorphing ? '1.22, 1.14' : '1, 1'
               })`,
               transition:
                 adminDragPct !== null
-                  ? 'transform 60ms linear'
-                  : 'transform 340ms cubic-bezier(0.34, 1.42, 0.64, 1), box-shadow 250ms ease',
+                  ? 'transform 50ms linear'
+                  : 'transform 420ms cubic-bezier(0.28, 1.48, 0.52, 1), box-shadow 260ms ease, background 260ms ease',
             }}
             className={`liquid-glass-pill pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-full ${
               adminDragPct !== null || adminMorphing ? 'liquid-glass-pill-active' : ''

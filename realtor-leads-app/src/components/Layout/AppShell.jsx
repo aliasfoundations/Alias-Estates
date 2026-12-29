@@ -129,6 +129,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
 
   const handleTabTap = () => {
     triggerHardwareVibe();
+    setIsMorphing(true);
   };
 
   const handleRefresh = async () => {
@@ -320,12 +321,12 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
             style={{
               width: 'calc((100% - 0.75rem) / 5)',
               transform: `translate3d(${dragPct !== null ? dragPct : activeIndex * 100}%, 0, 0) scale(${
-                dragPct !== null || isMorphing ? '1.12, 1.08' : '1, 1'
+                dragPct !== null || isMorphing ? '1.22, 1.14' : '1, 1'
               })`,
               transition:
                 dragPct !== null
-                  ? 'transform 60ms linear'
-                  : 'transform 340ms cubic-bezier(0.34, 1.42, 0.64, 1), box-shadow 250ms ease',
+                  ? 'transform 50ms linear'
+                  : 'transform 420ms cubic-bezier(0.28, 1.48, 0.52, 1), box-shadow 260ms ease, background 260ms ease',
             }}
             className={`liquid-glass-pill pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-full ${
               dragPct !== null || isMorphing ? 'liquid-glass-pill-active' : ''
