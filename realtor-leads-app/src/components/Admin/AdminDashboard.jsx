@@ -49,11 +49,11 @@ import ReelsMetricsChart from '../Crm/ReelsMetricsChart';
 const PdfCanvasViewer = lazy(() => import('../Crm/PdfCanvasViewer'));
 
 const TABS = [
-  { key: 'info', label: 'Client Info & Socials', icon: Users },
-  { key: 'calendar', label: 'Content Calendar', icon: CalendarDays },
-  { key: 'content', label: 'Content For You', icon: Sparkles },
-  { key: 'reels', label: 'Reels Metrics', icon: BarChart3 },
-  { key: 'docs', label: 'Proposal, Contract & Invoice', icon: FileText },
+  { key: 'info', label: 'Client Info & Socials', short: 'Info', icon: Users },
+  { key: 'calendar', label: 'Content Calendar', short: 'Calendar', icon: CalendarDays },
+  { key: 'content', label: 'Content For You', short: 'Content', icon: Sparkles },
+  { key: 'reels', label: 'Reels Metrics', short: 'Reels', icon: BarChart3 },
+  { key: 'docs', label: 'Proposal, Contract & Invoice', short: 'Docs', icon: FileText },
 ];
 
 export default function AdminDashboard() {
@@ -1624,21 +1624,39 @@ export default function AdminDashboard() {
         ) : (
           <div className="h-full overflow-y-auto overscroll-y-contain lg:h-auto lg:overflow-visible px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:py-6 lg:pb-8">
             <div className="max-w-6xl w-full mx-auto space-y-4 sm:space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">
-                  Managing: <span className="font-playfair-accent">{bundle.client.full_name}</span>
-                </h1>
-                <p className="text-xs text-gray-500 mt-0.5">
-                  {bundle.client.email} • {bundle.client.brokerage || 'ALIAS Estates'}
-                </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-11 h-11 rounded-full bg-[#111827] text-white text-xs font-bold flex items-center justify-center overflow-hidden shrink-0 border-2 border-white shadow-sm">
+                  {bundle.client.avatar_url ? (
+                    <img
+                      src={bundle.client.avatar_url}
+                      alt={bundle.client.full_name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    (bundle.client.full_name || 'CL')
+                      .split(' ')
+                      .map((n) => n[0])
+                      .join('')
+                      .slice(0, 2)
+                      .toUpperCase()
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <h1 className="text-xl sm:text-2xl font-bold text-gray-900 truncate">
+                    Managing: <span className="font-playfair-accent">{bundle.client.full_name}</span>
+                  </h1>
+                  <p className="text-xs text-gray-500 truncate mt-0.5">
+                    {bundle.client.email} • {bundle.client.brokerage || 'ALIAS Estates'}
+                  </p>
+                </div>
               </div>
 
               {(() => {
                 const subDoc = (bundle?.documents || []).find((d) => d.doc_type === 'SUBSCRIPTION');
                 const currentPlan = subDoc?.status === 'Quarterly' ? 'Quarterly' : 'Monthly';
                 return (
-                  <div className="inline-flex items-center gap-1 rounded-full bg-gray-100 p-1 self-start sm:self-auto">
+                  <div className="liquid-glass-bar inline-flex items-center gap-1 rounded-full p-1 self-start sm:self-auto">
                     {['Monthly', 'Quarterly'].map((plan) => (
                       <button
                         key={plan}
@@ -1675,8 +1693,8 @@ export default function AdminDashboard() {
               })()}
             </div>
 
-            {/* Admin Tabs */}
-            <div className="flex flex-wrap gap-2">
+            {/* Admin Tabs — Single-Row Liquid Glass Bar */}
+            <div className="liquid-glass-bar rounded-full p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar">
               {TABS.map((t) => {
                 const Icon = t.icon;
                 const active = activeTab === t.key;
@@ -1684,15 +1702,19 @@ export default function AdminDashboard() {
                   <button
                     key={t.key}
                     type="button"
-                    onClick={() => setActiveTab(t.key)}
-                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                    onClick={() => {
+                      triggerHardwareVibe();
+                      setActiveTab(t.key);
+                    }}
+                    className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer ${
                       active
-                        ? 'bg-gray-900 text-white border-gray-900'
-                        : 'bg-white text-gray-600 border-[#E5E7EB] hover:border-gray-300'
+                        ? 'bg-white text-[#FF184C] shadow-xs border border-white/80'
+                        : 'text-gray-600 hover:text-gray-900'
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
-                    {t.label}
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span className="sm:hidden">{t.short}</span>
+                    <span className="hidden sm:inline">{t.label}</span>
                   </button>
                 );
               })}
