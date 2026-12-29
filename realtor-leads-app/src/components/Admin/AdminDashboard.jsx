@@ -2911,7 +2911,7 @@ export default function AdminDashboard() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="modal-pop-in w-full max-w-sm rounded-3xl bg-white/95 backdrop-blur-xl border border-white/80 shadow-2xl p-6 space-y-4"
+            className="modal-pop-in w-full max-w-sm rounded-3xl bg-white border border-gray-200/80 shadow-2xl p-6 space-y-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -2943,7 +2943,7 @@ export default function AdminDashboard() {
                 type="button"
                 disabled={savingPlan}
                 onClick={() => setPendingPlanChange(null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 transition cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -2972,7 +2972,7 @@ export default function AdminDashboard() {
                     setSavingPlan(false);
                   }
                 }}
-                className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#FF184C] text-white hover:bg-[#E01442] disabled:opacity-45 transition cursor-pointer"
+                className="inline-flex items-center justify-center min-w-[132px] px-4 py-2 rounded-xl text-xs font-semibold bg-[#FF184C] text-white hover:bg-[#E01442] disabled:opacity-45 transition-colors cursor-pointer"
               >
                 {savingPlan ? 'Updating...' : 'Confirm Change'}
               </button>
