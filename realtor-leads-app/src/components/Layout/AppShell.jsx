@@ -127,14 +127,8 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
     triggerHaptic();
   };
 
-  const handleTabTap = (e) => {
+  const handleTabTap = () => {
     triggerHardwareVibe();
-    const icon = e?.currentTarget?.querySelector('svg');
-    if (icon) {
-      icon.classList.remove('tab-vibrate');
-      void icon.getBoundingClientRect();
-      icon.classList.add('tab-vibrate');
-    }
   };
 
   const handleRefresh = async () => {

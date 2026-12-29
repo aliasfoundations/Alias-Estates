@@ -275,14 +275,8 @@ export default function AdminDashboard() {
     triggerHaptic();
   };
 
-  const triggerTabVibe = (e) => {
+  const triggerTabVibe = () => {
     triggerHardwareVibe();
-    const icon = e?.currentTarget?.querySelector('svg');
-    if (icon) {
-      icon.classList.remove('tab-vibrate');
-      void icon.getBoundingClientRect();
-      icon.classList.add('tab-vibrate');
-    }
   };
 
   // Editable forms
