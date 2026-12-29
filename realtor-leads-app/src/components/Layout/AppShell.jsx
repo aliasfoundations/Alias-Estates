@@ -146,171 +146,77 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
 
   const activeIndexRef = useRef(activeIndex);
   activeIndexRef.current = activeIndex;
-  const visualIndexRef = useRef(activeIndex);
-  visualIndexRef.current = activeIndex;
-  const pendingNavRef = useRef(null);
+  const scrollSettledTimerRef = useRef(null);
+  const lastHapticIdxRef = useRef(activeIndex);
+  const hasInitializedScrollRef = useRef(false);
   const hasTabPanels = Boolean(tabPanels);
 
+  // Sync horizontal scroll-snap track when route changes via nav tap or deep link
   useEffect(() => {
-    const el = mainRef.current;
+    const el = trackRef.current;
+    if (!el || !hasTabPanels || window.innerWidth >= 1024) return;
+    const width = el.clientWidth;
+    if (!width) return;
+    const targetLeft = activeIndex * width;
+    if (!hasInitializedScrollRef.current) {
+      hasInitializedScrollRef.current = true;
+      el.scrollLeft = targetLeft;
+      return;
+    }
+    if (Math.abs(el.scrollLeft - targetLeft) > 4) {
+      el.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    }
+  }, [activeIndex, hasTabPanels]);
+
+  // Native 120fps scroll-snap listener to sync Liquid Glass pill & route
+  useEffect(() => {
+    const el = trackRef.current;
     if (!el || !hasTabPanels) return undefined;
 
-    const flushPendingNav = () => {
-      if (!pendingNavRef.current) return;
-      const { timer, targetIdx } = pendingNavRef.current;
-      clearTimeout(timer);
-      pendingNavRef.current = null;
-      if (el) el.classList.remove('is-swiping');
-      if (targetIdx !== null && targetIdx !== activeIndexRef.current) {
-        navigate(navItems[targetIdx].to);
-      }
-    };
-
-    const applySwipeFrame = (dx, idx, width) => {
-      if (trackRef.current) {
-        trackRef.current.style.transition = 'none';
-        trackRef.current.style.transform = `translate3d(${-idx * width + dx}px, 0, 0)`;
-      }
-      if (pillRef.current) {
-        const progress = -dx / width;
-        const livePct = Math.max(0, Math.min((navItems.length - 1) * 100, (idx + progress) * 100));
-        pillRef.current.style.transition = 'none';
-        pillRef.current.style.transform = `translate3d(${livePct}%, 0, 0) scale(1.18, 1.12)`;
-        pillRef.current.classList.add('liquid-glass-pill-active');
-      }
-    };
-
-    const onTouchStart = (e) => {
-      if (window.innerWidth >= 1024 || mobileOpen || e.touches.length !== 1) return;
-      let node = e.target;
-      while (node && node !== el) {
-        const tag = node.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'CANVAS') return;
-        const style = window.getComputedStyle(node);
-        if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && node.scrollWidth > node.clientWidth + 6) {
-          return;
-        }
-        node = node.parentElement;
-      }
-      flushPendingNav();
-      pageSwipeRef.current = {
-        startX: e.touches[0].clientX,
-        startY: e.touches[0].clientY,
-        startTime: Date.now(),
-        lockedAxis: null,
-        lastDx: 0,
-        width: el.clientWidth || window.innerWidth || 375,
-      };
-    };
-
-    const onTouchMove = (e) => {
-      const st = pageSwipeRef.current;
-      if (st.startX === null || e.touches.length !== 1) return;
-      const dx = e.touches[0].clientX - st.startX;
-      const dy = e.touches[0].clientY - st.startY;
-
-      if (st.lockedAxis === null) {
-        if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
-        if (Math.abs(dx) > Math.abs(dy) * 1.05) {
-          st.lockedAxis = 'x';
-          el.classList.add('is-swiping');
-        } else {
-          st.lockedAxis = 'y';
-          pageSwipeRef.current.startX = null;
-          return;
-        }
-      }
-      if (st.lockedAxis !== 'x') return;
-
-      if (e.cancelable) e.preventDefault();
-
-      const idx = visualIndexRef.current;
-      const atLeftEdge = idx === 0 && dx > 0;
-      const atRightEdge = idx === navItems.length - 1 && dx < 0;
-      const effectiveDx = atLeftEdge || atRightEdge ? dx * 0.25 : dx;
-      st.lastDx = effectiveDx;
-
-      applySwipeFrame(effectiveDx, idx, st.width);
-    };
-
-    const onTouchEnd = () => {
-      const st = pageSwipeRef.current;
-      if (st.startX === null) return;
-      const dx = st.lastDx;
-      const dt = Math.max(1, Date.now() - st.startTime);
-      const wasX = st.lockedAxis === 'x';
-      const width = st.width;
-      const idx = visualIndexRef.current;
-      pageSwipeRef.current = { startX: null, startY: null, startTime: 0, lockedAxis: null, lastDx: 0, width: 375 };
-
-      if (!wasX) {
-        el.classList.remove('is-swiping');
-        return;
-      }
-
-      const velocity = Math.abs(dx) / dt;
-      const passedDistance = Math.abs(dx) > width * 0.18;
-      const fastFlick = Math.abs(dx) > 26 && (dt < 300 || velocity > 0.30);
-      let nextIdx = idx;
-      if (passedDistance || fastFlick) {
-        if (dx < 0 && idx < navItems.length - 1) nextIdx = idx + 1;
-        else if (dx > 0 && idx > 0) nextIdx = idx - 1;
-      }
-
-      const duration = fastFlick ? 200 : 260;
-      if (trackRef.current) {
-        trackRef.current.style.transition = `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
-        trackRef.current.style.transform = `translate3d(${-nextIdx * width}px, 0, 0)`;
-      }
+    const finishScroll = () => {
+      el.classList.remove('is-swiping');
+      const width = el.clientWidth || 1;
+      const settledIdx = Math.max(0, Math.min(navItems.length - 1, Math.round(el.scrollLeft / width)));
       if (pillRef.current) {
         pillRef.current.style.transition =
-          'transform 320ms cubic-bezier(0.28, 1.48, 0.52, 1), box-shadow 220ms ease, background 220ms ease';
-        pillRef.current.style.transform = `translate3d(${nextIdx * 100}%, 0, 0) scale(1, 1)`;
-        if (nextIdx === idx) {
-          pillRef.current.classList.remove('liquid-glass-pill-active');
-        }
+          'transform 300ms cubic-bezier(0.28, 1.48, 0.52, 1), box-shadow 220ms ease, background 220ms ease';
+        pillRef.current.style.transform = `translate3d(${settledIdx * 100}%, 0, 0) scale(1, 1)`;
+        pillRef.current.classList.remove('liquid-glass-pill-active');
+      }
+      if (settledIdx !== activeIndexRef.current) {
+        setIsMorphing(true);
+        navigate(navItems[settledIdx].to);
+      }
+    };
+
+    const onScroll = () => {
+      if (window.innerWidth >= 1024) return;
+      const width = el.clientWidth || 1;
+      const progress = Math.max(0, Math.min(navItems.length - 1, el.scrollLeft / width));
+      el.classList.add('is-swiping');
+
+      if (pillRef.current) {
+        pillRef.current.style.transition = 'none';
+        pillRef.current.style.transform = `translate3d(${progress * 100}%, 0, 0) scale(1.16, 1.10)`;
+        pillRef.current.classList.add('liquid-glass-pill-active');
       }
 
-      if (nextIdx !== idx) {
-        visualIndexRef.current = nextIdx;
+      const nearestIdx = Math.round(progress);
+      if (nearestIdx !== lastHapticIdxRef.current) {
+        lastHapticIdxRef.current = nearestIdx;
         triggerHardwareVibe();
-        const timer = setTimeout(() => {
-          pendingNavRef.current = null;
-          el.classList.remove('is-swiping');
-          if (trackRef.current) {
-            trackRef.current.style.transition = 'none';
-            trackRef.current.style.transform = `translate3d(-${nextIdx * 100}%, 0, 0)`;
-          }
-          setIsMorphing(true);
-          navigate(navItems[nextIdx].to);
-        }, duration);
-        pendingNavRef.current = { timer, targetIdx: nextIdx };
-      } else {
-        const timer = setTimeout(() => {
-          pendingNavRef.current = null;
-          el.classList.remove('is-swiping');
-          if (trackRef.current) {
-            trackRef.current.style.transition = 'none';
-            trackRef.current.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
-          }
-        }, duration);
-        pendingNavRef.current = { timer, targetIdx: null };
       }
+
+      if (scrollSettledTimerRef.current) clearTimeout(scrollSettledTimerRef.current);
+      scrollSettledTimerRef.current = setTimeout(finishScroll, 95);
     };
 
-    el.addEventListener('touchstart', onTouchStart, { passive: true });
-    el.addEventListener('touchmove', onTouchMove, { passive: false });
-    el.addEventListener('touchend', onTouchEnd, { passive: true });
-    el.addEventListener('touchcancel', onTouchEnd, { passive: true });
-
+    el.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      flushPendingNav();
-      el.removeEventListener('touchstart', onTouchStart);
-      el.removeEventListener('touchmove', onTouchMove);
-      el.removeEventListener('touchend', onTouchEnd);
-      el.removeEventListener('touchcancel', onTouchEnd);
+      if (scrollSettledTimerRef.current) clearTimeout(scrollSettledTimerRef.current);
+      el.removeEventListener('scroll', onScroll);
     };
-  }, [mobileOpen, navigate, hasTabPanels]);
+  }, [navigate, hasTabPanels]);
 
   const handleRefresh = async () => {
     if (refreshing) return;
@@ -485,23 +391,20 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
         <PullToRefresh onRefresh={handleRefresh}>
           <main
             ref={mainRef}
-            className="flex-1 min-h-0 w-full overflow-hidden lg:overflow-visible touch-pan-y"
+            className="flex-1 min-h-0 w-full overflow-hidden lg:overflow-visible"
           >
             {tabPanels ? (
               <div
                 ref={trackRef}
-                style={{
-                  transform: `translate3d(-${activeIndex * 100}%, 0, 0)`,
-                  transition: 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1)',
-                }}
-                className="crm-tab-track flex h-full w-full lg:block will-change-transform"
+                style={{ WebkitOverflowScrolling: 'touch' }}
+                className="flex h-full w-full overflow-x-auto overflow-y-hidden snap-x snap-mandatory overscroll-x-contain no-scrollbar lg:block lg:overflow-visible"
               >
                 {tabPanels.map((panel, idx) => (
                   <div
                     key={navItems[idx]?.to || idx}
-                    className={`w-full h-full shrink-0 overflow-y-auto overscroll-y-contain px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:h-auto lg:overflow-visible lg:py-6 lg:pb-8 ${
+                    className={`w-full h-full shrink-0 snap-center snap-always overflow-y-auto overscroll-y-contain px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:h-auto lg:overflow-visible lg:py-6 lg:pb-8 ${
                       idx !== activeIndex ? 'lg:hidden' : ''
-                    } ${Math.abs(idx - activeIndex) > 1 ? 'invisible pointer-events-none' : ''}`}
+                    }`}
                   >
                     <div className="max-w-7xl w-full mx-auto">
                       {panel}

@@ -96,6 +96,14 @@ body.keyboard-open .mobile-bottom-nav {
   }
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .is-swiping .liquid-glass-card {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
