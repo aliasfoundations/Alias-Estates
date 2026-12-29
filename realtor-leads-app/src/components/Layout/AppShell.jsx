@@ -148,12 +148,23 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
   activeIndexRef.current = activeIndex;
   const visualIndexRef = useRef(activeIndex);
   visualIndexRef.current = activeIndex;
-  const navTimerRef = useRef(null);
+  const pendingNavRef = useRef(null);
   const hasTabPanels = Boolean(tabPanels);
 
   useEffect(() => {
     const el = mainRef.current;
     if (!el || !hasTabPanels) return undefined;
+
+    const flushPendingNav = () => {
+      if (!pendingNavRef.current) return;
+      const { timer, targetIdx } = pendingNavRef.current;
+      clearTimeout(timer);
+      pendingNavRef.current = null;
+      if (el) el.classList.remove('is-swiping');
+      if (targetIdx !== null && targetIdx !== activeIndexRef.current) {
+        navigate(navItems[targetIdx].to);
+      }
+    };
 
     const applySwipeFrame = (dx, idx, width) => {
       if (trackRef.current) {
@@ -181,10 +192,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
         }
         node = node.parentElement;
       }
-      if (navTimerRef.current) {
-        clearTimeout(navTimerRef.current);
-        navTimerRef.current = null;
-      }
+      flushPendingNav();
       pageSwipeRef.current = {
         startX: e.touches[0].clientX,
         startY: e.touches[0].clientY,
@@ -202,8 +210,15 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
       const dy = e.touches[0].clientY - st.startY;
 
       if (st.lockedAxis === null) {
-        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-        st.lockedAxis = Math.abs(dx) > Math.abs(dy) * 1.05 ? 'x' : 'y';
+        if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.05) {
+          st.lockedAxis = 'x';
+          el.classList.add('is-swiping');
+        } else {
+          st.lockedAxis = 'y';
+          pageSwipeRef.current.startX = null;
+          return;
+        }
       }
       if (st.lockedAxis !== 'x') return;
 
@@ -228,25 +243,28 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
       const idx = visualIndexRef.current;
       pageSwipeRef.current = { startX: null, startY: null, startTime: 0, lockedAxis: null, lastDx: 0, width: 375 };
 
-      if (!wasX) return;
+      if (!wasX) {
+        el.classList.remove('is-swiping');
+        return;
+      }
 
       const velocity = Math.abs(dx) / dt;
-      const passedDistance = Math.abs(dx) > width * 0.20;
-      const fastFlick = Math.abs(dx) > 30 && (dt < 280 || velocity > 0.35);
+      const passedDistance = Math.abs(dx) > width * 0.18;
+      const fastFlick = Math.abs(dx) > 26 && (dt < 300 || velocity > 0.30);
       let nextIdx = idx;
       if (passedDistance || fastFlick) {
         if (dx < 0 && idx < navItems.length - 1) nextIdx = idx + 1;
         else if (dx > 0 && idx > 0) nextIdx = idx - 1;
       }
 
-      const duration = fastFlick ? 220 : 280;
+      const duration = fastFlick ? 200 : 260;
       if (trackRef.current) {
         trackRef.current.style.transition = `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
         trackRef.current.style.transform = `translate3d(${-nextIdx * width}px, 0, 0)`;
       }
       if (pillRef.current) {
         pillRef.current.style.transition =
-          'transform 340ms cubic-bezier(0.28, 1.48, 0.52, 1), box-shadow 240ms ease, background 240ms ease';
+          'transform 320ms cubic-bezier(0.28, 1.48, 0.52, 1), box-shadow 220ms ease, background 220ms ease';
         pillRef.current.style.transform = `translate3d(${nextIdx * 100}%, 0, 0) scale(1, 1)`;
         if (nextIdx === idx) {
           pillRef.current.classList.remove('liquid-glass-pill-active');
@@ -256,8 +274,9 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
       if (nextIdx !== idx) {
         visualIndexRef.current = nextIdx;
         triggerHardwareVibe();
-        navTimerRef.current = setTimeout(() => {
-          navTimerRef.current = null;
+        const timer = setTimeout(() => {
+          pendingNavRef.current = null;
+          el.classList.remove('is-swiping');
           if (trackRef.current) {
             trackRef.current.style.transition = 'none';
             trackRef.current.style.transform = `translate3d(-${nextIdx * 100}%, 0, 0)`;
@@ -265,14 +284,17 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
           setIsMorphing(true);
           navigate(navItems[nextIdx].to);
         }, duration);
+        pendingNavRef.current = { timer, targetIdx: nextIdx };
       } else {
-        navTimerRef.current = setTimeout(() => {
-          navTimerRef.current = null;
+        const timer = setTimeout(() => {
+          pendingNavRef.current = null;
+          el.classList.remove('is-swiping');
           if (trackRef.current) {
             trackRef.current.style.transition = 'none';
             trackRef.current.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
           }
         }, duration);
+        pendingNavRef.current = { timer, targetIdx: null };
       }
     };
 
@@ -282,7 +304,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
     el.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
     return () => {
-      if (navTimerRef.current) clearTimeout(navTimerRef.current);
+      flushPendingNav();
       el.removeEventListener('touchstart', onTouchStart);
       el.removeEventListener('touchmove', onTouchMove);
       el.removeEventListener('touchend', onTouchEnd);
@@ -463,7 +485,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
         <PullToRefresh onRefresh={handleRefresh}>
           <main
             ref={mainRef}
-            className="flex-1 min-h-0 w-full overflow-hidden lg:overflow-visible"
+            className="flex-1 min-h-0 w-full overflow-hidden lg:overflow-visible touch-pan-y"
           >
             {tabPanels ? (
               <div

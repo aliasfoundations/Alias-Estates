@@ -76,7 +76,7 @@ export default function PullToRefresh({ onRefresh, children }) {
 
     if (!pullActiveRef.current) {
       // Yield immediately to native scrolling if user scrolls down, swipes horizontally, or page moved
-      if (dy < 0 || Math.abs(dx) > Math.abs(dy) || window.scrollY > 1) {
+      if (dy < 0 || Math.abs(dx) > Math.abs(dy) * 0.8 || window.scrollY > 1) {
         pullingRef.current = false;
         startYRef.current = null;
         startXRef.current = null;
