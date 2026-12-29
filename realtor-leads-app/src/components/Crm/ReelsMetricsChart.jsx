@@ -108,7 +108,7 @@ export default function ReelsMetricsChart({
   const maxClientViews = Math.max(...clientBreakdown.map((c) => Number(c.views) || 0), 1);
 
   return (
-    <div className="rounded-[24px] bg-white border border-gray-200/85 shadow-[0_4px_16px_rgba(17,24,39,0.04)] p-5 sm:p-6 space-y-5">
+    <div className="liquid-glass-card rounded-[24px] p-5 sm:p-6 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">

@@ -74,7 +74,16 @@ export default function ProposalPage({ documents = [], onUpdateDocStatus }) {
           </p>
         </div>
 
-        <div className="grid grid-cols-3 sm:inline-grid sm:grid-cols-3 rounded-2xl bg-[#EFEFF2] p-1">
+        <div className="liquid-glass-bar relative grid grid-cols-3 sm:inline-grid sm:grid-cols-3 rounded-full p-1 select-none">
+          <div
+            aria-hidden="true"
+            style={{
+              width: 'calc((100% - 0.5rem) / 3)',
+              transform: `translate3d(${Math.max(0, DOC_TABS.findIndex((t) => t.key === activeTab)) * 100}%, 0, 0)`,
+              transition: 'transform 380ms cubic-bezier(0.28, 1.48, 0.52, 1)',
+            }}
+            className="liquid-glass-pill pointer-events-none absolute top-1 bottom-1 left-1 rounded-full"
+          />
           {DOC_TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.key;
@@ -83,10 +92,8 @@ export default function ProposalPage({ documents = [], onUpdateDocStatus }) {
                 key={tab.key}
                 type="button"
                 onClick={() => setActiveTab(tab.key)}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  active
-                    ? 'bg-white text-gray-900 shadow-[0_1px_4px_rgba(0,0,0,0.08)]'
-                    : 'text-gray-500 hover:text-gray-900'
+                className={`relative z-10 inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2 rounded-full text-xs font-semibold transition-colors duration-200 cursor-pointer ${
+                  active ? 'text-[#FF184C]' : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
                 <Icon className={`w-3.5 h-3.5 ${active ? 'text-[#FF184C]' : ''}`} />
@@ -107,7 +114,7 @@ export default function ProposalPage({ documents = [], onUpdateDocStatus }) {
 
         if (pdfSrc) {
           return (
-            <div className="rounded-3xl bg-white border border-gray-200/80 shadow-[0_8px_28px_rgba(17,24,39,0.04)] overflow-hidden">
+            <div className="liquid-glass-card rounded-3xl overflow-hidden">
               <div className="px-5 py-3.5 sm:px-7 border-b border-gray-100 flex items-center justify-between gap-3">
                 <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] text-gray-400">
                   {doc.doc_type === 'INVOICE' ? (

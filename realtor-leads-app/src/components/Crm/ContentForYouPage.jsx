@@ -59,7 +59,7 @@ export default function ContentForYouPage({ items, onUpdateStatus, onOpenRequest
         {filtered.map((item) => (
           <div
             key={item.id}
-            className="bg-white border border-[#E5E7EB] rounded-2xl p-5 flex flex-col justify-between gap-4"
+            className="liquid-glass-card rounded-2xl p-5 flex flex-col justify-between gap-4"
           >
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">

@@ -54,7 +54,7 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
     posts.every((p) => p.status === 'Posted' || p.status === 'Approved');
 
   return (
-    <div className="bg-white rounded-3xl border border-[#E5E7EB] p-4 sm:p-8 text-neutral-900 shadow-xs">
+    <div className="liquid-glass-card rounded-3xl p-4 sm:p-8 text-neutral-900">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-5 border-b border-neutral-100">
         <div>
           <h1 className="text-[26px] sm:text-[32px] leading-[1.2] font-bold text-neutral-900">
@@ -85,7 +85,7 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
 
       {/* Mobile Week-by-Week View */}
       <div className="sm:hidden pt-4 space-y-4">
-        <div className="flex items-center justify-between gap-2 bg-neutral-50 border border-neutral-200/80 rounded-2xl p-2">
+        <div className="liquid-glass-bar flex items-center justify-between gap-2 rounded-2xl p-2">
           <button
             type="button"
             disabled={activeWeek === 0}

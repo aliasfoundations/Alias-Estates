@@ -80,7 +80,7 @@ export default function DashboardPage({
 
         <Link
           to="/app/content"
-          className="rounded-[24px] p-4 sm:p-5 bg-white border border-gray-200/85 shadow-[0_4px_16px_rgba(17,24,39,0.04),inset_0_1px_0_rgba(255,255,255,0.95)] flex flex-col justify-between min-h-[132px] active:scale-[0.98] transition"
+          className="liquid-glass-card rounded-[24px] p-4 sm:p-5 flex flex-col justify-between min-h-[132px] active:scale-[0.98] transition"
         >
           <div className="flex items-center justify-between text-xs font-medium text-gray-500">
             <span>Content</span>
@@ -128,7 +128,7 @@ export default function DashboardPage({
 
       {/* Upcoming Content + Quick Shortcuts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 rounded-[24px] bg-white border border-gray-200/85 shadow-[0_4px_16px_rgba(17,24,39,0.04),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-hidden">
+        <div className="lg:col-span-2 liquid-glass-card rounded-[24px] overflow-hidden">
           <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-gray-900">Upcoming Content</h2>
             <Link
@@ -170,7 +170,7 @@ export default function DashboardPage({
           </div>
         </div>
 
-        <div className="rounded-[24px] bg-white border border-gray-200/85 shadow-[0_4px_16px_rgba(17,24,39,0.04),inset_0_1px_0_rgba(255,255,255,0.95)] overflow-hidden">
+        <div className="liquid-glass-card rounded-[24px] overflow-hidden">
           <div className="px-5 py-4 border-b border-gray-100">
             <h2 className="text-sm font-semibold text-gray-900">Shortcuts</h2>
           </div>
