@@ -1708,30 +1708,45 @@ export default function AdminDashboard() {
                   </div>
                 </div>
 
-                {/* Equal 5-Column Tab Grid — All Sections Visible at a Glance */}
-                <div className="pt-2.5 border-t border-gray-100 grid grid-cols-5 gap-1">
-                  {TABS.map((t) => {
-                    const Icon = t.icon;
-                    const active = activeTab === t.key;
-                    return (
-                      <button
-                        key={t.key}
-                        type="button"
-                        onClick={() => {
-                          triggerHardwareVibe();
-                          setActiveTab(t.key);
-                        }}
-                        className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 rounded-2xl text-[10px] sm:text-xs font-semibold transition-all cursor-pointer ${
-                          active
-                            ? 'bg-[#FF184C] text-white shadow-xs'
-                            : 'text-gray-600 hover:bg-gray-100/80 hover:text-gray-900'
-                        }`}
-                      >
-                        <Icon className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">{t.short}</span>
-                      </button>
-                    );
-                  })}
+                {/* Equal 5-Column Tab Grid with Sliding Liquid Glass Highlight */}
+                <div className="pt-2.5 border-t border-gray-100">
+                  <div className="relative liquid-glass-bar rounded-2xl p-1 grid grid-cols-5 gap-0.5 select-none">
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        width: 'calc((100% - 0.5rem) / 5)',
+                        transform: `translate3d(${Math.max(
+                          0,
+                          TABS.findIndex((t) => t.key === activeTab)
+                        ) * 100}%, 0, 0)`,
+                        transition:
+                          'transform 380ms cubic-bezier(0.28, 1.48, 0.52, 1), box-shadow 220ms ease',
+                      }}
+                      className="liquid-glass-pill liquid-glass-pill-active pointer-events-none absolute top-1 bottom-1 left-1 rounded-xl"
+                    />
+                    {TABS.map((t) => {
+                      const Icon = t.icon;
+                      const active = activeTab === t.key;
+                      return (
+                        <button
+                          key={t.key}
+                          type="button"
+                          onClick={() => {
+                            triggerHardwareVibe();
+                            setActiveTab(t.key);
+                          }}
+                          className={`relative z-10 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2 px-1 rounded-xl text-[10px] sm:text-xs font-semibold transition-colors duration-200 active:scale-95 cursor-pointer ${
+                            active
+                              ? 'text-[#FF184C]'
+                              : 'text-gray-600 hover:text-gray-900'
+                          }`}
+                        >
+                          <Icon className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">{t.short}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </div>
