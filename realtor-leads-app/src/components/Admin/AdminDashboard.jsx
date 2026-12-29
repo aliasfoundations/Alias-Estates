@@ -106,6 +106,7 @@ export default function AdminDashboard() {
   const [notifyTitle, setNotifyTitle] = useState('');
   const [notifyBody, setNotifyBody] = useState('');
   const [sendingNotify, setSendingNotify] = useState(false);
+  const [notifySent, setNotifySent] = useState(false);
   const [notifyHistory, setNotifyHistory] = useState([]);
 
   const cumulativeClientBreakdown = React.useMemo(() => {
@@ -622,6 +623,8 @@ export default function AdminDashboard() {
       ]);
       setNotifyTitle('');
       setNotifyBody('');
+      setNotifySent(true);
+      setTimeout(() => setNotifySent(false), 2600);
       showToast(`Notification sent to ${sentCount} ${sentCount === 1 ? 'client' : 'clients'}`);
     } catch (err) {
       showToast(err.message || 'Failed to send notification');
@@ -1102,11 +1105,24 @@ export default function AdminDashboard() {
               <div className="flex justify-end">
                 <button
                   type="submit"
-                  disabled={sendingNotify || !notifyBody.trim()}
-                  className="inline-flex items-center justify-center gap-2 min-w-[152px] px-5 py-2.5 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white shadow-sm disabled:opacity-45 transition-colors cursor-pointer"
+                  disabled={sendingNotify || (!notifyBody.trim() && !notifySent)}
+                  className={`inline-flex items-center justify-center gap-2 min-w-[152px] px-5 py-2.5 rounded-full text-xs font-semibold shadow-sm transition-colors cursor-pointer ${
+                    notifySent
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-[#FF184C] hover:bg-[#E01442] text-white disabled:opacity-45'
+                  }`}
                 >
-                  <Send className="w-3.5 h-3.5" />
-                  {sendingNotify ? 'Sending...' : 'Send Notification'}
+                  {notifySent ? (
+                    <>
+                      <Check className="w-4 h-4 text-emerald-600" />
+                      Sent
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-3.5 h-3.5" />
+                      {sendingNotify ? 'Sending...' : 'Send Notification'}
+                    </>
+                  )}
                 </button>
               </div>
             </form>
