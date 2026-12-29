@@ -129,11 +129,13 @@ export default function ReelsMetricsChart({
             style={{
               width: 'calc((100% - 0.5rem) / 4)',
               transform: `translate3d(${activeMetricIndex * 100}%, 0, 0) scale(${
-                isMorphing ? '1.12, 1.06' : '1, 1'
+                isMorphing ? '1.18, 1.12' : '1, 1'
               })`,
               transition: 'transform 400ms cubic-bezier(0.28, 1.48, 0.52, 1), box-shadow 250ms ease',
             }}
-            className="pointer-events-none absolute top-1 bottom-1 left-1 rounded-full bg-white/85 border border-[#FF184C]/55 shadow-xs"
+            className={`liquid-glass-pill pointer-events-none absolute top-1 bottom-1 left-1 rounded-full ${
+              isMorphing ? 'liquid-glass-pill-active' : ''
+            }`}
           />
           {METRIC_META.map((m) => {
             const active = activeMetric === m.key;
@@ -143,7 +145,7 @@ export default function ReelsMetricsChart({
                 type="button"
                 onClick={() => handleSelectMetric(m.key)}
                 className={`relative z-10 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors duration-200 cursor-pointer ${
-                  active ? 'text-gray-900' : 'text-gray-500 hover:text-gray-900'
+                  active ? 'text-[#FF184C]' : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
                 {m.label}
@@ -165,7 +167,7 @@ export default function ReelsMetricsChart({
               onClick={() => setActiveMetric(m.key)}
               className={`text-left rounded-2xl p-3 border transition cursor-pointer ${
                 isSelected
-                  ? 'bg-white border-[#FF184C]/55 shadow-xs'
+                  ? 'bg-rose-50/60 border-[#FF184C]/30'
                   : 'bg-[#FAFAFB] border-gray-100 hover:border-gray-200'
               }`}
             >
