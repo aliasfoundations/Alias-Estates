@@ -99,22 +99,18 @@ export default function TestimonialsSection() {
         <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-10 sm:w-24 bg-gradient-to-r from-white to-transparent z-20" />
         <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 sm:w-24 bg-gradient-to-l from-white to-transparent z-20" />
 
-        <div className="animate-testimonial-marquee flex gap-5 sm:gap-7 items-center px-4">
+        <div className="animate-testimonial-marquee flex gap-5 sm:gap-6 items-stretch px-4">
           {marqueeItems.map((item, idx) => (
             <div
               key={`${item.id}-${idx}`}
-              className={`shrink-0 rounded-2xl sm:rounded-3xl overflow-hidden bg-[#0B0D12] border border-neutral-200/70 shadow-[0_14px_38px_rgba(0,0,0,0.12)] transition-transform duration-300 hover:-translate-y-1 ${
-                item.size === 'big'
-                  ? 'w-[265px] sm:w-[305px]'
-                  : 'w-[225px] sm:w-[255px]'
-              }`}
+              className="shrink-0 w-[260px] sm:w-[285px] h-[365px] sm:h-[400px] rounded-2xl sm:rounded-3xl overflow-hidden bg-[#0F1014] border border-neutral-200/70 shadow-[0_14px_38px_rgba(0,0,0,0.12)] transition-transform duration-300 hover:-translate-y-1 flex items-center justify-center p-2"
             >
               <img
                 src={item.src}
                 alt={item.alt}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-auto block"
+                className="w-full h-full object-contain rounded-xl"
               />
             </div>
           ))}
