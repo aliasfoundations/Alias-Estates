@@ -22,7 +22,16 @@ export default function ReelsMetricsChart({
   subtitle = 'Views, likes, comments, and shares for posted reels',
 }) {
   const [activeMetric, setActiveMetric] = useState('views');
+  const [isMorphing, setIsMorphing] = useState(false);
   const [activeIdx, setActiveIdx] = useState(null);
+  const activeMetricIndex = Math.max(0, METRIC_META.findIndex((m) => m.key === activeMetric));
+
+  const handleSelectMetric = (key) => {
+    if (key === activeMetric) return;
+    setActiveMetric(key);
+    setIsMorphing(true);
+    setTimeout(() => setIsMorphing(false), 300);
+  };
 
   const totals = useMemo(() => {
     return entries.reduce(
@@ -114,18 +123,29 @@ export default function ReelsMetricsChart({
           <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>
         </div>
 
-        <div className="grid grid-cols-4 sm:inline-flex rounded-xl bg-[#EFEFF2] p-1">
+        <div className="liquid-glass-bar relative grid grid-cols-4 rounded-full p-1 select-none">
+          <div
+            aria-hidden="true"
+            style={{
+              width: 'calc((100% - 0.5rem) / 4)',
+              transform: `translate3d(${activeMetricIndex * 100}%, 0, 0) scale(${
+                isMorphing ? '1.10, 1.07' : '1, 1'
+              })`,
+              transition: 'transform 340ms cubic-bezier(0.34, 1.42, 0.64, 1)',
+            }}
+            className={`liquid-glass-pill pointer-events-none absolute top-1 bottom-1 left-1 rounded-full ${
+              isMorphing ? 'liquid-glass-pill-active' : ''
+            }`}
+          />
           {METRIC_META.map((m) => {
             const active = activeMetric === m.key;
             return (
               <button
                 key={m.key}
                 type="button"
-                onClick={() => setActiveMetric(m.key)}
-                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
-                  active
-                    ? 'bg-white text-gray-900 shadow-[0_1px_3px_rgba(0,0,0,0.08)]'
-                    : 'text-gray-500 hover:text-gray-900'
+                onClick={() => handleSelectMetric(m.key)}
+                className={`relative z-10 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors duration-200 cursor-pointer ${
+                  active ? 'text-[#FF184C]' : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
                 {m.label}

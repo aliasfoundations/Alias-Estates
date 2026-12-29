@@ -30,6 +30,10 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [isMorphing, setIsMorphing] = useState(false);
+  const [dragPct, setDragPct] = useState(null);
+  const navRef = useRef(null);
+  const dragStartRef = useRef(null);
 
   const activeIndex = Math.max(
     0,
@@ -45,6 +49,50 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
     };
   }
   const slideClass = tabAnimRef.current.cls;
+
+  useEffect(() => {
+    setIsMorphing(true);
+    const t = setTimeout(() => setIsMorphing(false), 320);
+    return () => clearTimeout(t);
+  }, [activeIndex]);
+
+  const handleNavPointerDown = (e) => {
+    triggerHardwareVibe();
+    dragStartRef.current = { x: e.clientX, moved: false };
+  };
+
+  const handleNavPointerMove = (e) => {
+    if (!dragStartRef.current || !navRef.current) return;
+    const dx = Math.abs(e.clientX - dragStartRef.current.x);
+    if (dx > 6) dragStartRef.current.moved = true;
+    if (!dragStartRef.current.moved) return;
+    const rect = navRef.current.getBoundingClientRect();
+    const innerWidth = rect.width - 12;
+    const relX = Math.max(0, Math.min(innerWidth, e.clientX - rect.left - 6));
+    const maxPct = (navItems.length - 1) * 100;
+    const slotPct = ((relX / innerWidth) * navItems.length - 0.5) * 100;
+    setDragPct(Math.max(0, Math.min(maxPct, slotPct)));
+  };
+
+  const handleNavPointerUp = (e) => {
+    if (!dragStartRef.current) return;
+    const wasMoved = dragStartRef.current.moved;
+    dragStartRef.current = null;
+    if (wasMoved && navRef.current) {
+      const rect = navRef.current.getBoundingClientRect();
+      const relX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+      const targetIdx = Math.min(
+        navItems.length - 1,
+        Math.max(0, Math.floor((relX / rect.width) * navItems.length))
+      );
+      setDragPct(null);
+      if (targetIdx !== activeIndex) {
+        navigate(navItems[targetIdx].to);
+      }
+    } else {
+      setDragPct(null);
+    }
+  };
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -264,16 +312,30 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
           </main>
         </PullToRefresh>
 
-        {/* Mobile Floating Glassmorphism Navigation Bar */}
-        <nav className="mobile-bottom-nav lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.10)] px-1.5 py-1.5 grid grid-cols-5 gap-0.5">
+        {/* Mobile Floating Liquid Glassmorphism Navigation Bar */}
+        <nav
+          ref={navRef}
+          onPointerDown={handleNavPointerDown}
+          onPointerMove={handleNavPointerMove}
+          onPointerUp={handleNavPointerUp}
+          onPointerCancel={handleNavPointerUp}
+          className="mobile-bottom-nav liquid-glass-bar lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full px-1.5 py-1.5 grid grid-cols-5 gap-0.5 touch-none select-none"
+        >
           <div
             aria-hidden="true"
             style={{
               width: 'calc((100% - 0.75rem) / 5)',
-              transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
-              transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+              transform: `translate3d(${dragPct !== null ? dragPct : activeIndex * 100}%, 0, 0) scale(${
+                dragPct !== null || isMorphing ? '1.12, 1.08' : '1, 1'
+              })`,
+              transition:
+                dragPct !== null
+                  ? 'transform 60ms linear'
+                  : 'transform 340ms cubic-bezier(0.34, 1.42, 0.64, 1), box-shadow 250ms ease',
             }}
-            className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-full bg-[#FF184C]/12"
+            className={`liquid-glass-pill pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-full ${
+              dragPct !== null || isMorphing ? 'liquid-glass-pill-active' : ''
+            }`}
           />
           {navItems.map((item) => {
             const Icon = item.icon;

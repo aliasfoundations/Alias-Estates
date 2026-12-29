@@ -67,6 +67,10 @@ export default function AdminDashboard() {
   const [inboxDraft, setInboxDraft] = useState('');
   const [adminMessageToast, setAdminMessageToast] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [adminMorphing, setAdminMorphing] = useState(false);
+  const [adminDragPct, setAdminDragPct] = useState(null);
+  const adminNavRef = useRef(null);
+  const adminDragRef = useRef(null);
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState(null);
   const [bundle, setBundle] = useState(null);
@@ -194,6 +198,49 @@ export default function AdminDashboard() {
     };
   }
   const slideClass = tabAnimRef.current.cls;
+
+  useEffect(() => {
+    setAdminMorphing(true);
+    const t = setTimeout(() => setAdminMorphing(false), 320);
+    return () => clearTimeout(t);
+  }, [activeBottomIdx]);
+
+  const adminBottomViews = ['dashboard', 'clients', 'boards', 'settings'];
+
+  const handleAdminNavPointerDown = (e) => {
+    triggerHardwareVibe();
+    adminDragRef.current = { x: e.clientX, moved: false };
+  };
+
+  const handleAdminNavPointerMove = (e) => {
+    if (!adminDragRef.current || !adminNavRef.current) return;
+    if (Math.abs(e.clientX - adminDragRef.current.x) > 6) adminDragRef.current.moved = true;
+    if (!adminDragRef.current.moved) return;
+    const rect = adminNavRef.current.getBoundingClientRect();
+    const innerWidth = rect.width - 12;
+    const relX = Math.max(0, Math.min(innerWidth, e.clientX - rect.left - 6));
+    const slotPct = ((relX / innerWidth) * 4 - 0.5) * 100;
+    setAdminDragPct(Math.max(0, Math.min(300, slotPct)));
+  };
+
+  const handleAdminNavPointerUp = (e) => {
+    if (!adminDragRef.current) return;
+    const wasMoved = adminDragRef.current.moved;
+    adminDragRef.current = null;
+    if (wasMoved && adminNavRef.current) {
+      const rect = adminNavRef.current.getBoundingClientRect();
+      const relX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+      const targetIdx = Math.min(3, Math.max(0, Math.floor((relX / rect.width) * 4)));
+      setAdminDragPct(null);
+      if (targetIdx !== activeBottomIdx) {
+        setSelectedId(null);
+        setAdminView(adminBottomViews[targetIdx]);
+        if (targetIdx === 1 || targetIdx === 2) loadClients();
+      }
+    } else {
+      setAdminDragPct(null);
+    }
+  };
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -2144,16 +2191,30 @@ export default function AdminDashboard() {
         </main>
         </PullToRefresh>
 
-        {/* Mobile Floating Glassmorphism Bottom Navigation Bar */}
-        <nav className="mobile-bottom-nav lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.10)] px-1.5 py-1.5 grid grid-cols-4 gap-0.5">
+        {/* Mobile Floating Liquid Glassmorphism Bottom Navigation Bar */}
+        <nav
+          ref={adminNavRef}
+          onPointerDown={handleAdminNavPointerDown}
+          onPointerMove={handleAdminNavPointerMove}
+          onPointerUp={handleAdminNavPointerUp}
+          onPointerCancel={handleAdminNavPointerUp}
+          className="mobile-bottom-nav liquid-glass-bar lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full px-1.5 py-1.5 grid grid-cols-4 gap-0.5 touch-none select-none"
+        >
           <div
             aria-hidden="true"
             style={{
               width: 'calc((100% - 0.75rem) / 4)',
-              transform: `translate3d(${activeBottomIdx * 100}%, 0, 0)`,
-              transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+              transform: `translate3d(${adminDragPct !== null ? adminDragPct : activeBottomIdx * 100}%, 0, 0) scale(${
+                adminDragPct !== null || adminMorphing ? '1.12, 1.08' : '1, 1'
+              })`,
+              transition:
+                adminDragPct !== null
+                  ? 'transform 60ms linear'
+                  : 'transform 340ms cubic-bezier(0.34, 1.42, 0.64, 1), box-shadow 250ms ease',
             }}
-            className="pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-full bg-[#FF184C]/12"
+            className={`liquid-glass-pill pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-full ${
+              adminDragPct !== null || adminMorphing ? 'liquid-glass-pill-active' : ''
+            }`}
           />
           <button
             type="button"
