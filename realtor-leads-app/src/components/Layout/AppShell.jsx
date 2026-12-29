@@ -50,6 +50,31 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const scrollY = window.scrollY;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyPosition = document.body.style.position;
+    const prevBodyTop = document.body.style.top;
+    const prevBodyWidth = document.body.style.width;
+
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = '100%';
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.position = prevBodyPosition;
+      document.body.style.top = prevBodyTop;
+      document.body.style.width = prevBodyWidth;
+      window.scrollTo(0, scrollY);
+    };
+  }, [mobileOpen]);
+
   const triggerHardwareVibe = () => {
     triggerHaptic();
   };
@@ -184,18 +209,18 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
 
       {/* Mobile Drawer */}
       <div
-        className={`fixed inset-0 z-50 lg:hidden flex ${
+        className={`fixed inset-0 z-50 lg:hidden flex touch-none ${
           mobileOpen ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >
         <div
-          className={`fixed inset-0 transition-all duration-200 ${
+          className={`fixed inset-0 touch-none transition-all duration-200 ${
             mobileOpen ? 'bg-black/30 backdrop-blur-[4px]' : 'bg-black/0 backdrop-blur-none'
           }`}
           onClick={() => setMobileOpen(false)}
         />
         <div
-          className={`relative w-64 max-w-[80vw] h-full z-10 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+          className={`relative w-64 max-w-[80vw] h-full z-10 overscroll-contain touch-pan-y transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
             mobileOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
@@ -204,7 +229,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className={`flex-1 flex flex-col min-w-0 ${mobileOpen ? 'pointer-events-none select-none' : ''}`}>
         <header
           style={{ top: 'max(0.75rem, env(safe-area-inset-top, 0.75rem))' }}
           className="fixed inset-x-0 lg:sticky lg:inset-x-auto lg:mt-2 z-30 mx-3 sm:mx-6 rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.08)] px-3.5 sm:px-6 py-2 flex items-center justify-between gap-4"

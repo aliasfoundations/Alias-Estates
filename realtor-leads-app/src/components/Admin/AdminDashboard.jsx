@@ -199,6 +199,31 @@ export default function AdminDashboard() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [adminView, selectedId, activeTab]);
 
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const scrollY = window.scrollY;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyPosition = document.body.style.position;
+    const prevBodyTop = document.body.style.top;
+    const prevBodyWidth = document.body.style.width;
+
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = '100%';
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.position = prevBodyPosition;
+      document.body.style.top = prevBodyTop;
+      document.body.style.width = prevBodyWidth;
+      window.scrollTo(0, scrollY);
+    };
+  }, [mobileOpen]);
+
   const triggerHardwareVibe = () => {
     triggerHaptic();
   };
@@ -541,18 +566,18 @@ export default function AdminDashboard() {
 
       {/* Mobile Drawer */}
       <div
-        className={`fixed inset-0 z-50 lg:hidden flex ${
+        className={`fixed inset-0 z-50 lg:hidden flex touch-none ${
           mobileOpen ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >
         <div
-          className={`fixed inset-0 transition-all duration-200 ${
+          className={`fixed inset-0 touch-none transition-all duration-200 ${
             mobileOpen ? 'bg-black/30 backdrop-blur-[4px]' : 'bg-black/0 backdrop-blur-none'
           }`}
           onClick={() => setMobileOpen(false)}
         />
         <div
-          className={`relative w-72 max-w-[82vw] h-full z-10 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+          className={`relative w-72 max-w-[82vw] h-full z-10 overscroll-contain touch-pan-y transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
             mobileOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
@@ -561,7 +586,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className={`flex-1 flex flex-col min-w-0 ${mobileOpen ? 'pointer-events-none select-none' : ''}`}>
         {/* Top Floating Glassmorphism Header (matches Client CRM) */}
         <header
           style={{ top: 'max(0.75rem, env(safe-area-inset-top, 0.75rem))' }}
