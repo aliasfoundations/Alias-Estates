@@ -219,9 +219,9 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
               <Menu className="w-4.5 h-4.5" />
             </button>
             <img
-              src="/crm/assets/alias-logo.png"
+              src="/crm/assets/alias-logo-wordmark.png"
               alt="ALIAS Estates"
-              className="h-6 sm:h-7 w-auto object-contain"
+              className="h-7 sm:h-8 w-auto object-contain"
             />
           </div>
 
