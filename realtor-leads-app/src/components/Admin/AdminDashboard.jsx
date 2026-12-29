@@ -593,7 +593,7 @@ export default function AdminDashboard() {
         ? clients
         : clients.filter((c) => String(c.id) === String(notifyClientId || clients[0]?.id));
     if (targetList.length === 0) {
-      flash('No clients selected');
+      showToast('No clients selected');
       return;
     }
 
@@ -622,9 +622,9 @@ export default function AdminDashboard() {
       ]);
       setNotifyTitle('');
       setNotifyBody('');
-      flash(`Notification sent to ${sentCount} ${sentCount === 1 ? 'client' : 'clients'}`);
+      showToast(`Notification sent to ${sentCount} ${sentCount === 1 ? 'client' : 'clients'}`);
     } catch (err) {
-      flash(err.message || 'Failed to send notification');
+      showToast(err.message || 'Failed to send notification');
     } finally {
       setSendingNotify(false);
     }
@@ -1103,7 +1103,7 @@ export default function AdminDashboard() {
                 <button
                   type="submit"
                   disabled={sendingNotify || !notifyBody.trim()}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white shadow-sm disabled:opacity-40 transition cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 min-w-[152px] px-5 py-2.5 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white shadow-sm disabled:opacity-45 transition-colors cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   {sendingNotify ? 'Sending...' : 'Send Notification'}
