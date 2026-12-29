@@ -55,11 +55,11 @@ export default function ContentForYouPage({ items, onUpdateStatus, onOpenRequest
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="stagger-children grid grid-cols-1 md:grid-cols-2 gap-4">
         {filtered.map((item) => (
           <div
             key={item.id}
-            className="liquid-glass-card rounded-2xl p-5 flex flex-col justify-between gap-4"
+            className="liquid-glass-card glass-interactive rounded-2xl p-5 flex flex-col justify-between gap-4"
           >
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">

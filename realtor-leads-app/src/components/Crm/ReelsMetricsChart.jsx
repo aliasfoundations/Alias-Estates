@@ -325,19 +325,22 @@ export default function ReelsMetricsChart({
                     >
                       <div className="w-full flex items-end justify-center gap-1 h-24">
                         <div
+                          key={`${activeMetric}-l-${item.id}`}
                           style={{ height: `${lH}px` }}
                           title={`Likes: ${item.likes || 0}`}
-                          className="w-2.5 rounded-t-sm bg-[#FF184C] transition-all"
+                          className="bar-rise w-2.5 rounded-t-sm bg-[#FF184C] transition-all"
                         />
                         <div
-                          style={{ height: `${cH}px` }}
+                          key={`${activeMetric}-c-${item.id}`}
+                          style={{ height: `${cH}px`, animationDelay: '60ms' }}
                           title={`Comments: ${item.comments || 0}`}
-                          className="w-2.5 rounded-t-sm bg-gray-900 transition-all"
+                          className="bar-rise w-2.5 rounded-t-sm bg-gray-900 transition-all"
                         />
                         <div
-                          style={{ height: `${sH}px` }}
+                          key={`${activeMetric}-s-${item.id}`}
+                          style={{ height: `${sH}px`, animationDelay: '120ms' }}
                           title={`Shares: ${item.shares || 0}`}
-                          className="w-2.5 rounded-t-sm bg-gray-400 transition-all"
+                          className="bar-rise w-2.5 rounded-t-sm bg-gray-400 transition-all"
                         />
                       </div>
                       <span className="text-[10px] font-medium text-gray-500 truncate max-w-[56px]">

@@ -56,10 +56,10 @@ export default function DashboardPage({
       </div>
 
       {/* ALIAS Bento Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5">
+      <div className="stagger-children grid grid-cols-2 lg:grid-cols-3 gap-3.5">
         <Link
           to="/app/calendar"
-          className="rounded-[24px] p-4 sm:p-5 bg-gradient-to-br from-[#FF184C] to-[#E01442] text-white border border-white/15 shadow-[0_12px_28px_-8px_rgba(255,24,76,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] flex flex-col justify-between min-h-[132px] active:scale-[0.98] transition"
+          className="glass-shimmer glass-interactive rounded-[24px] p-4 sm:p-5 bg-gradient-to-br from-[#FF184C] to-[#E01442] text-white border border-white/15 shadow-[0_12px_28px_-8px_rgba(255,24,76,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] flex flex-col justify-between min-h-[132px]"
         >
           <div className="flex items-center justify-between text-xs font-medium text-white/85">
             <span>Posts</span>
@@ -80,7 +80,7 @@ export default function DashboardPage({
 
         <Link
           to="/app/content"
-          className="liquid-glass-card rounded-[24px] p-4 sm:p-5 flex flex-col justify-between min-h-[132px] active:scale-[0.98] transition"
+          className="liquid-glass-card glass-interactive rounded-[24px] p-4 sm:p-5 flex flex-col justify-between min-h-[132px]"
         >
           <div className="flex items-center justify-between text-xs font-medium text-gray-500">
             <span>Content</span>
@@ -101,7 +101,7 @@ export default function DashboardPage({
 
         <Link
           to="/app/proposal"
-          className="rounded-[24px] p-4 sm:p-5 bg-[#111827] text-white border border-white/10 shadow-[0_10px_24px_-6px_rgba(17,24,39,0.28),inset_0_1px_0_rgba(255,255,255,0.12)] flex flex-col justify-between min-h-[132px] active:scale-[0.98] transition"
+          className="glass-interactive rounded-[24px] p-4 sm:p-5 bg-[#111827] text-white border border-white/10 shadow-[0_10px_24px_-6px_rgba(17,24,39,0.28),inset_0_1px_0_rgba(255,255,255,0.12)] flex flex-col justify-between min-h-[132px]"
         >
           <div className="flex items-center justify-between text-xs font-medium text-gray-300">
             <span>Docs</span>

@@ -289,7 +289,7 @@ export default function ContentCalendarPage({ posts = [], onUpdateStatus, onAppr
 
       {selectedPost && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 text-neutral-900 text-left shadow-2xl relative">
+          <div className="modal-pop bg-white rounded-3xl max-w-md w-full p-6 text-neutral-900 text-left shadow-2xl relative">
             <button
               type="button"
               onClick={() => setSelectedPost(null)}
