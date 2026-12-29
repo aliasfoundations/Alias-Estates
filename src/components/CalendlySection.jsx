@@ -53,7 +53,7 @@ export default function CalendlySection() {
                 <img
                   src="/assets/praveen-bruce.jpg"
                   alt="Praveen Bruce — Founder & CEO of ALIAS Foundations"
-                  className="w-20 h-20 sm:w-24 sm:h-24 aspect-square rounded-2xl object-cover border border-white/15 shrink-0 shadow-md"
+                  className="w-24 h-24 sm:w-28 sm:h-28 aspect-square rounded-2xl object-cover border border-white/15 shrink-0 shadow-md"
                 />
                 <div className="min-w-0">
                   <div className="text-[16px] sm:text-[17px] font-bold text-white leading-tight">
