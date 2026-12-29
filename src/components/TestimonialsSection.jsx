@@ -1,46 +1,54 @@
 import React from 'react';
-import IPhone18ProMaxFrame from './IPhone18ProMaxFrame';
 
+// Ordered alternately Big (taller) -> Small (shorter) -> Big -> Small
 const CLIENT_TESTIMONIAL_SCREENSHOTS = [
   {
     id: 'dm-1',
+    size: 'big',
     src: '/assets/testimonials/testimonial-1.jpg',
     alt: 'Client DM: My personal brand finally has a clear direction — building a brand, not just an Instagram account'
   },
   {
-    id: 'dm-2',
-    src: '/assets/testimonials/testimonial-2.jpg',
-    alt: 'Client DM from Sarah: Everything feels much more intentional now and becoming recognizable in my local market'
-  },
-  {
-    id: 'dm-3',
-    src: '/assets/testimonials/testimonial-3.jpg',
-    alt: 'Client DM: You guys genuinely understand the vision I have for my business'
-  },
-  {
-    id: 'dm-4',
-    src: '/assets/testimonials/testimonial-4.jpg',
-    alt: 'Client DM: Loving everything about the new brand positioning for higher-end clients'
-  },
-  {
     id: 'dm-5',
+    size: 'small',
     src: '/assets/testimonials/testimonial-5.jpg',
     alt: 'Client DM: It finally feels like I am building something bigger than just my real estate business'
   },
   {
+    id: 'dm-3',
+    size: 'big',
+    src: '/assets/testimonials/testimonial-3.jpg',
+    alt: 'Client DM: You guys genuinely understand the vision I have for my business'
+  },
+  {
+    id: 'dm-8',
+    size: 'small',
+    src: '/assets/testimonials/testimonial-8.jpg',
+    alt: 'Client DM: Really good Bruce, taking personal brand seriously alongside referrals'
+  },
+  {
+    id: 'dm-4',
+    size: 'big',
+    src: '/assets/testimonials/testimonial-4.jpg',
+    alt: 'Client DM: Loving everything about the new brand positioning for higher-end clients'
+  },
+  {
     id: 'dm-6',
+    size: 'small',
     src: '/assets/testimonials/testimonial-6.jpg',
     alt: 'Client DM from Michael: Focusing on long-term brand growth that benefits my business for years'
   },
   {
     id: 'dm-7',
+    size: 'big',
     src: '/assets/testimonials/testimonial-7.jpg',
     alt: 'Client DM: I appreciate that you actually explain the strategy behind everything'
   },
   {
-    id: 'dm-8',
-    src: '/assets/testimonials/testimonial-8.jpg',
-    alt: 'Client DM: Really good Bruce, taking personal brand seriously alongside referrals'
+    id: 'dm-2',
+    size: 'small',
+    src: '/assets/testimonials/testimonial-2.jpg',
+    alt: 'Client DM from Sarah: Everything feels much more intentional now and becoming recognizable in my local market'
   }
 ];
 
@@ -86,32 +94,29 @@ export default function TestimonialsSection() {
         </div>
       </div>
 
-      {/* Full-Bleed Horizontal Marquee of Real Client DM Screenshots */}
+      {/* Full-Bleed Horizontal Marquee of Real Client DM Screenshots (Big - Small - Big - Small) */}
       <div className="relative w-full overflow-hidden py-6">
         <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-10 sm:w-24 bg-gradient-to-r from-white to-transparent z-20" />
         <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 sm:w-24 bg-gradient-to-l from-white to-transparent z-20" />
 
-        <div className="animate-testimonial-marquee flex gap-6 sm:gap-7 items-stretch px-4">
+        <div className="animate-testimonial-marquee flex gap-5 sm:gap-7 items-center px-4">
           {marqueeItems.map((item, idx) => (
-            <IPhone18ProMaxFrame
+            <div
               key={`${item.id}-${idx}`}
-              className="shrink-0 w-[260px] sm:w-[290px] h-[520px] sm:h-[570px] transition-transform duration-300 hover:-translate-y-1"
-              screenClassName="bg-[#0B0D12]"
-              statusBarClassName="bg-[#0B0D12] text-white"
+              className={`shrink-0 rounded-2xl sm:rounded-3xl overflow-hidden bg-[#0B0D12] border border-neutral-200/70 shadow-[0_14px_38px_rgba(0,0,0,0.12)] transition-transform duration-300 hover:-translate-y-1 ${
+                item.size === 'big'
+                  ? 'w-[265px] sm:w-[305px]'
+                  : 'w-[225px] sm:w-[255px]'
+              }`}
             >
-              <div className="flex-1 bg-[#0B0D12] flex items-center justify-center overflow-hidden p-1.5">
-                <img
-                  src={item.src}
-                  alt={item.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-contain rounded-2xl"
-                />
-              </div>
-              <div className="py-2 bg-[#0B0D12] shrink-0">
-                <div className="w-28 h-1 bg-white/30 rounded-full mx-auto" />
-              </div>
-            </IPhone18ProMaxFrame>
+              <img
+                src={item.src}
+                alt={item.alt}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-auto block"
+              />
+            </div>
           ))}
         </div>
       </div>
