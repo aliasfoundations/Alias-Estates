@@ -79,6 +79,8 @@ export default function AdminDashboard() {
   const scrollSettledTimerRef = useRef(null);
   const lastHapticIdxRef = useRef(0);
   const hasInitializedScrollRef = useRef(false);
+  const isProgrammaticScrollRef = useRef(false);
+  const programmaticTimerRef = useRef(null);
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState(null);
   const [bundle, setBundle] = useState(null);
@@ -294,7 +296,6 @@ export default function AdminDashboard() {
 
   const triggerTabVibe = () => {
     triggerHardwareVibe();
-    setAdminMorphing(true);
   };
 
   const isTrackMode = !selectedId && adminView !== 'docs';
@@ -314,6 +315,16 @@ export default function AdminDashboard() {
       return;
     }
     if (Math.abs(el.scrollLeft - targetLeft) > 4) {
+      isProgrammaticScrollRef.current = true;
+      if (programmaticTimerRef.current) clearTimeout(programmaticTimerRef.current);
+      programmaticTimerRef.current = setTimeout(() => {
+        isProgrammaticScrollRef.current = false;
+      }, 420);
+      if (adminPillRef.current) {
+        adminPillRef.current.style.transition = 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)';
+        adminPillRef.current.style.transform = `translate3d(${activeBottomIdx * 100}%, 0, 0) scale(1, 1)`;
+        adminPillRef.current.classList.remove('liquid-glass-pill-active');
+      }
       el.scrollTo({ left: targetLeft, behavior: 'smooth' });
     }
   }, [activeBottomIdx, isTrackMode]);
@@ -328,13 +339,11 @@ export default function AdminDashboard() {
       const width = el.clientWidth || 1;
       const settledIdx = Math.max(0, Math.min(4, Math.round(el.scrollLeft / width)));
       if (adminPillRef.current) {
-        adminPillRef.current.style.transition =
-          'transform 300ms cubic-bezier(0.28, 1.48, 0.52, 1), box-shadow 220ms ease, background 220ms ease';
+        adminPillRef.current.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
         adminPillRef.current.style.transform = `translate3d(${settledIdx * 100}%, 0, 0) scale(1, 1)`;
         adminPillRef.current.classList.remove('liquid-glass-pill-active');
       }
       if (settledIdx !== activeBottomIdxRef.current) {
-        setAdminMorphing(true);
         setAdminView(adminBottomViews[settledIdx]);
         if (settledIdx === 1 || settledIdx === 2 || settledIdx === 3) loadClients();
       }
@@ -342,13 +351,14 @@ export default function AdminDashboard() {
 
     const onScroll = () => {
       if (window.innerWidth >= 1024) return;
+      if (isProgrammaticScrollRef.current) return;
       const width = el.clientWidth || 1;
       const progress = Math.max(0, Math.min(4, el.scrollLeft / width));
       el.classList.add('is-swiping');
 
       if (adminPillRef.current) {
         adminPillRef.current.style.transition = 'none';
-        adminPillRef.current.style.transform = `translate3d(${progress * 100}%, 0, 0) scale(1.16, 1.10)`;
+        adminPillRef.current.style.transform = `translate3d(${progress * 100}%, 0, 0) scale(1.06, 1.04)`;
         adminPillRef.current.classList.add('liquid-glass-pill-active');
       }
 
@@ -365,6 +375,7 @@ export default function AdminDashboard() {
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       if (scrollSettledTimerRef.current) clearTimeout(scrollSettledTimerRef.current);
+      if (programmaticTimerRef.current) clearTimeout(programmaticTimerRef.current);
       el.removeEventListener('scroll', onScroll);
     };
   }, [isTrackMode]);
@@ -2634,15 +2645,15 @@ export default function AdminDashboard() {
             style={{
               width: 'calc((100% - 0.75rem) / 5)',
               transform: `translate3d(${adminDragPct !== null ? adminDragPct : activeBottomIdx * 100}%, 0, 0) scale(${
-                adminDragPct !== null || adminMorphing ? '1.22, 1.14' : '1, 1'
+                adminDragPct !== null ? '1.08, 1.05' : '1, 1'
               })`,
               transition:
                 adminDragPct !== null
-                  ? 'transform 50ms linear'
-                  : 'transform 420ms cubic-bezier(0.28, 1.48, 0.52, 1), box-shadow 260ms ease, background 260ms ease',
+                  ? 'transform 40ms linear'
+                  : 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
-            className={`liquid-glass-pill pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-full ${
-              adminDragPct !== null || adminMorphing ? 'liquid-glass-pill-active' : ''
+            className={`liquid-glass-pill pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-full will-change-transform ${
+              adminDragPct !== null ? 'liquid-glass-pill-active' : ''
             }`}
           />
           <button
