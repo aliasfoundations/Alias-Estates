@@ -156,7 +156,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
     .toUpperCase();
 
   const SidebarContent = (
-    <div className="flex flex-col h-full bg-white border-r border-[#E5E7EB]">
+    <div className="flex flex-col h-full bg-white/75 lg:bg-white backdrop-blur-2xl backdrop-saturate-200 border-r border-white/70 lg:border-[#E5E7EB]">
       <div className="px-5 pb-4 pt-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+0.75rem)] lg:pt-5 border-b border-gray-100 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <img src="/crm/assets/alias-logo.png" alt="ALIAS Estates" className="h-7 object-contain" />
@@ -275,13 +275,16 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
       <div className={`flex-1 flex flex-col min-w-0 ${mobileOpen ? 'pointer-events-none select-none' : ''}`}>
         <header
           style={{ top: 'max(0.75rem, env(safe-area-inset-top, 0.75rem))' }}
-          className="fixed inset-x-0 lg:sticky lg:inset-x-auto lg:mt-2 z-30 mx-3 sm:mx-6 rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.08)] px-3.5 sm:px-6 py-2 flex items-center justify-between gap-4"
+          className="liquid-glass-bar fixed inset-x-0 lg:sticky lg:inset-x-auto lg:mt-2 z-30 mx-3 sm:mx-6 rounded-full px-3.5 sm:px-6 py-2 flex items-center justify-between gap-4"
         >
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 rounded-full border border-gray-200/80 bg-white/60 text-gray-700 hover:bg-white"
+              onClick={() => {
+                triggerHardwareVibe();
+                setMobileOpen(true);
+              }}
+              className="liquid-glass-pill lg:hidden p-2 rounded-full text-gray-700 active:scale-95 transition cursor-pointer"
               aria-label="Open menu"
             >
               <Menu className="w-4.5 h-4.5" />
