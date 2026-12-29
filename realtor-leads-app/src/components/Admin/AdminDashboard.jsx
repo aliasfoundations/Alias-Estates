@@ -1445,14 +1445,22 @@ export default function AdminDashboard() {
                     {clients.slice(0, 3).map((c) => (
                       <span
                         key={c.id}
-                        className="w-8 h-8 rounded-full bg-white border-2 border-white shadow-sm text-[11px] font-bold flex items-center justify-center text-[#FF184C]"
+                        className="w-8 h-8 rounded-full bg-white border-2 border-white shadow-sm text-[11px] font-bold flex items-center justify-center text-[#FF184C] overflow-hidden"
                       >
-                        {(c.full_name || 'CL')
-                          .split(' ')
-                          .map((n) => n[0])
-                          .join('')
-                          .slice(0, 2)
-                          .toUpperCase()}
+                        {c.avatar_url ? (
+                          <img
+                            src={c.avatar_url}
+                            alt={c.full_name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          (c.full_name || 'CL')
+                            .split(' ')
+                            .map((n) => n[0])
+                            .join('')
+                            .slice(0, 2)
+                            .toUpperCase()
+                        )}
                       </span>
                     ))}
                     {clients.length === 0 && (
