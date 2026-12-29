@@ -111,6 +111,8 @@ export default function AdminDashboard() {
   const [sendingNotify, setSendingNotify] = useState(false);
   const [notifySent, setNotifySent] = useState(false);
   const [notifyHistory, setNotifyHistory] = useState([]);
+  const [pendingPlanChange, setPendingPlanChange] = useState(null);
+  const [savingPlan, setSavingPlan] = useState(false);
 
   const cumulativeClientBreakdown = React.useMemo(() => {
     return clients
@@ -1645,9 +1647,9 @@ export default function AdminDashboard() {
                     triggerHardwareVibe();
                     setSelectedId(null);
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-gray-900 transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-gray-900 transition cursor-pointer whitespace-nowrap"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
                   All Clients
                 </button>
 
@@ -1655,60 +1657,10 @@ export default function AdminDashboard() {
                   const subDoc = (bundle?.documents || []).find((d) => d.doc_type === 'SUBSCRIPTION');
                   const currentPlan = subDoc?.status === 'Quarterly' ? 'Quarterly' : 'Monthly';
                   const currentTier = CRM_PLANS[subDoc?.details?.tier] ? subDoc.details.tier : 'GROWTH';
-                  const savePlanSettings = async (nextPlan, nextTier) => {
-                    try {
-                      await api.admin.saveDocument(selectedId, 'SUBSCRIPTION', {
-                        title: 'Subscription Plan',
-                        status: nextPlan,
-                        amount: '',
-                        due_date: '',
-                        summary: `${CRM_PLANS[nextTier].label} • ${nextPlan}`,
-                        details: { tier: nextTier },
-                      });
-                      await Promise.all([loadClientBundle(selectedId), loadClients()]);
-                      showToast(`Plan set to ${CRM_PLANS[nextTier].label} (${nextPlan}).`);
-                    } catch (err) {
-                      showToast(err.message || 'Could not update plan.');
-                    }
-                  };
                   return (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <div className="inline-flex items-center gap-0.5 rounded-full bg-white border border-gray-200/80 p-0.5 shadow-xs">
-                        {PLAN_KEYS.map((tierKey) => (
-                          <button
-                            key={tierKey}
-                            type="button"
-                            onClick={() => savePlanSettings(currentPlan, tierKey)}
-                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
-                              currentTier === tierKey
-                                ? 'bg-[#FF184C] text-white'
-                                : 'text-gray-500 hover:text-gray-900'
-                            }`}
-                          >
-                            {CRM_PLANS[tierKey].label}
-                          </button>
-                        ))}
-                      </div>
-
-                      <div className="inline-flex items-center gap-0.5 rounded-full bg-white border border-gray-200/80 p-0.5 shadow-xs">
-                        {['Monthly', 'Quarterly'].map((plan) => (
-                          <button
-                            key={plan}
-                            type="button"
-                            onClick={() => savePlanSettings(plan, currentTier)}
-                            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
-                              currentPlan === plan
-                                ? plan === 'Quarterly'
-                                  ? 'bg-indigo-600 text-white'
-                                  : 'bg-gray-900 text-white'
-                                : 'text-gray-500 hover:text-gray-900'
-                            }`}
-                          >
-                            {plan}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap ${CRM_PLANS[currentTier].badgeClass}`}>
+                      {CRM_PLANS[currentTier].label} · {currentPlan}
+                    </span>
                   );
                 })()}
               </div>
@@ -1740,6 +1692,63 @@ export default function AdminDashboard() {
                     </p>
                   </div>
                 </div>
+
+                {/* Clean Plan Tier & Billing Cycle Controls */}
+                {(() => {
+                  const subDoc = (bundle?.documents || []).find((d) => d.doc_type === 'SUBSCRIPTION');
+                  const currentPlan = subDoc?.status === 'Quarterly' ? 'Quarterly' : 'Monthly';
+                  const currentTier = CRM_PLANS[subDoc?.details?.tier] ? subDoc.details.tier : 'GROWTH';
+                  const requestPlanChange = (nextPlan, nextTier) => {
+                    if (nextPlan === currentPlan && nextTier === currentTier) return;
+                    triggerHardwareVibe();
+                    setPendingPlanChange({
+                      nextPlan,
+                      nextTier,
+                      currentPlan,
+                      currentTier,
+                      clientName: bundle.client.full_name,
+                    });
+                  };
+                  return (
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-2.5 border-t border-gray-100">
+                      <div className="sm:col-span-7 grid grid-cols-3 gap-1 rounded-2xl bg-gray-100/80 p-1">
+                        {PLAN_KEYS.map((tierKey) => (
+                          <button
+                            key={tierKey}
+                            type="button"
+                            onClick={() => requestPlanChange(currentPlan, tierKey)}
+                            className={`py-1.5 px-2 rounded-xl text-[11px] font-semibold transition cursor-pointer text-center ${
+                              currentTier === tierKey
+                                ? 'bg-white text-[#FF184C] shadow-xs'
+                                : 'text-gray-500 hover:text-gray-900'
+                            }`}
+                          >
+                            {CRM_PLANS[tierKey].label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="sm:col-span-5 grid grid-cols-2 gap-1 rounded-2xl bg-gray-100/80 p-1">
+                        {['Monthly', 'Quarterly'].map((plan) => (
+                          <button
+                            key={plan}
+                            type="button"
+                            onClick={() => requestPlanChange(plan, currentTier)}
+                            className={`py-1.5 px-2 rounded-xl text-[11px] font-semibold transition cursor-pointer text-center ${
+                              currentPlan === plan
+                                ? plan === 'Quarterly'
+                                  ? 'bg-indigo-600 text-white shadow-xs'
+                                  : 'bg-gray-900 text-white shadow-xs'
+                                : 'text-gray-500 hover:text-gray-900'
+                            }`}
+                          >
+                            {plan}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 {/* Equal 5-Column Tab Grid with Sliding Liquid Glass Highlight */}
                 <div className="pt-2.5 border-t border-gray-100">
@@ -2892,6 +2901,83 @@ export default function AdminDashboard() {
           <Suspense fallback={<div className="flex-1 flex items-center justify-center text-sm text-neutral-400">Loading PDF viewer...</div>}>
             <PdfCanvasViewer src={viewerDoc.src} />
           </Suspense>
+        </div>
+      )}
+
+      {pendingPlanChange && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs"
+          onClick={() => !savingPlan && setPendingPlanChange(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="modal-pop-in w-full max-w-sm rounded-3xl bg-white/95 backdrop-blur-xl border border-white/80 shadow-2xl p-6 space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">Confirm Plan Change</h3>
+                <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                  Switch <span className="font-semibold text-gray-800">{pendingPlanChange.clientName}</span> from{' '}
+                  <span className="font-semibold text-gray-800">
+                    {CRM_PLANS[pendingPlanChange.currentTier].label} ({pendingPlanChange.currentPlan})
+                  </span>{' '}
+                  to{' '}
+                  <span className="font-semibold text-[#FF184C]">
+                    {CRM_PLANS[pendingPlanChange.nextTier].label} ({pendingPlanChange.nextPlan})
+                  </span>
+                  ?
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={savingPlan}
+                onClick={() => setPendingPlanChange(null)}
+                className="text-gray-400 hover:text-gray-700 p-1 rounded-full cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={savingPlan}
+                onClick={() => setPendingPlanChange(null)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={savingPlan}
+                onClick={async () => {
+                  setSavingPlan(true);
+                  try {
+                    await api.admin.saveDocument(selectedId, 'SUBSCRIPTION', {
+                      title: 'Subscription Plan',
+                      status: pendingPlanChange.nextPlan,
+                      amount: '',
+                      due_date: '',
+                      summary: `${CRM_PLANS[pendingPlanChange.nextTier].label} • ${pendingPlanChange.nextPlan}`,
+                      details: { tier: pendingPlanChange.nextTier },
+                    });
+                    await Promise.all([loadClientBundle(selectedId), loadClients()]);
+                    showToast(
+                      `Plan updated to ${CRM_PLANS[pendingPlanChange.nextTier].label} (${pendingPlanChange.nextPlan}).`
+                    );
+                    setPendingPlanChange(null);
+                  } catch (err) {
+                    showToast(err.message || 'Could not update plan.');
+                  } finally {
+                    setSavingPlan(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#FF184C] text-white hover:bg-[#E01442] disabled:opacity-45 transition cursor-pointer"
+              >
+                {savingPlan ? 'Updating...' : 'Confirm Change'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
