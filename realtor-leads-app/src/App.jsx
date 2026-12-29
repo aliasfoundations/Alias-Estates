@@ -15,7 +15,6 @@ const ResetPasswordPage = lazy(() => import('./components/Auth/ResetPasswordPage
 const ContentCalendarPage = lazy(() => import('./components/Crm/ContentCalendarPage'));
 const ProposalPage = lazy(() => import('./components/Crm/ProposalPage'));
 const ContentForYouPage = lazy(() => import('./components/Crm/ContentForYouPage'));
-const InboxPage = lazy(() => import('./components/Crm/InboxPage'));
 const ProfileSettings = lazy(() => import('./components/Settings/ProfileSettings'));
 
 function ProtectedClientApp() {
@@ -193,15 +192,6 @@ function ProtectedClientApp() {
               />
             }
           />
-          <Route
-            path="inbox"
-            element={
-              <InboxPage
-                mode="client"
-                refreshKey={messages.length}
-              />
-            }
-          />
           <Route path="settings" element={<ProfileSettings />} />
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Route>
@@ -212,36 +202,6 @@ function ProtectedClientApp() {
         onClose={() => setRequestOpen(false)}
         onCreate={handleCreateRequest}
       />
-
-      {/* Live Notification Banner when Admin sends a message */}
-      {liveToast && (
-        <div className="fixed bottom-24 lg:bottom-6 right-4 z-50 max-w-sm w-[calc(100vw-2rem)] bg-gray-900 text-white rounded-2xl p-4 shadow-2xl border border-white/10 flex items-start gap-3 animate-in fade-in slide-in-from-bottom-4">
-          <div className="w-8 h-8 rounded-full bg-[#FF184C] flex items-center justify-center shrink-0 mt-0.5">
-            <MessageSquare className="w-4 h-4 text-white" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-xs font-bold text-white">New message from {liveToast.sender}</div>
-            <p className="text-xs text-gray-300 line-clamp-2 mt-0.5">{liveToast.body}</p>
-            <button
-              type="button"
-              onClick={() => {
-                setLiveToast(null);
-                navigate('/app/inbox');
-              }}
-              className="mt-2 text-[11px] font-semibold text-[#FF184C] hover:underline cursor-pointer"
-            >
-              Open Inbox →
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => setLiveToast(null)}
-            className="text-gray-400 hover:text-white cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
     </>
   );
 }

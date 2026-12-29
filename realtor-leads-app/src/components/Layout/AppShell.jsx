@@ -5,7 +5,6 @@ import {
   CalendarDays,
   FileText,
   Sparkles,
-  MessageSquare,
   Settings,
   LogOut,
   Plus,
@@ -23,7 +22,6 @@ const navItems = [
   { to: '/app/calendar', label: 'Content Calendar', short: 'Calendar', icon: CalendarDays },
   { to: '/app/proposal', label: 'Proposal & Docs', short: 'Docs', icon: FileText },
   { to: '/app/content', label: 'Content For You', short: 'Content', icon: Sparkles },
-  { to: '/app/inbox', label: 'Inbox', short: 'Inbox', icon: MessageSquare },
   { to: '/app/settings', label: 'Profile & Alerts', short: 'Profile', icon: Settings },
 ];
 
@@ -240,13 +238,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
 
         <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.75rem)] lg:hidden shrink-0" />
         <PullToRefresh onRefresh={handleRefresh}>
-          <main
-            className={`flex-1 px-4 sm:px-8 pt-2 ${
-              location.pathname.startsWith('/app/inbox')
-                ? 'pb-0 overflow-hidden'
-                : 'pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)]'
-            } lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto overflow-x-clip`}
-          >
+          <main className="flex-1 px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto overflow-x-clip">
             <div key={location.pathname} className={slideClass}>
               <Outlet />
             </div>
@@ -254,11 +246,11 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
         </PullToRefresh>
 
         {/* Mobile Floating Glassmorphism Navigation Bar */}
-        <nav className="mobile-bottom-nav lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.10)] px-1.5 py-1.5 grid grid-cols-6 gap-0.5">
+        <nav className="mobile-bottom-nav lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full bg-white/95 backdrop-blur-sm border border-gray-200/70 shadow-[0_8px_28px_rgba(0,0,0,0.10)] px-1.5 py-1.5 grid grid-cols-5 gap-0.5">
           <div
             aria-hidden="true"
             style={{
-              width: 'calc((100% - 0.75rem) / 6)',
+              width: 'calc((100% - 0.75rem) / 5)',
               transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
               transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
@@ -283,9 +275,6 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
               >
                 <Icon className="w-4 h-4 mb-0.5" />
                 <span className="truncate">{item.short}</span>
-                {item.to === '/app/inbox' && unreadCount > 0 && (
-                  <span className="absolute top-1 right-2.5 w-2 h-2 rounded-full bg-[#FF184C]" />
-                )}
               </NavLink>
             );
           })}

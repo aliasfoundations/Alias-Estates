@@ -53,21 +53,10 @@ export default function DashboardPage({
             <span className="font-playfair-accent">{realtor?.full_name?.split(' ')[0]}</span>
           </h1>
         </div>
-
-        <Link
-          to="/app/inbox"
-          aria-label="Open Inbox"
-          className="relative w-10 h-10 rounded-full bg-white border border-gray-200/90 shadow-[0_2px_10px_rgba(17,24,39,0.05),inset_0_1px_0_rgba(255,255,255,0.9)] flex items-center justify-center text-gray-700 hover:border-gray-300 transition shrink-0"
-        >
-          <MessageSquare className="w-4 h-4" />
-          {unreadMessages > 0 && (
-            <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF184C]" />
-          )}
-        </Link>
       </div>
 
-      {/* ALIAS Bento 2x2 Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+      {/* ALIAS Bento Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5">
         <Link
           to="/app/calendar"
           className="rounded-[24px] p-4 sm:p-5 bg-gradient-to-br from-[#FF184C] to-[#E01442] text-white border border-white/15 shadow-[0_12px_28px_-8px_rgba(255,24,76,0.42),inset_0_1px_0_rgba(255,255,255,0.28)] flex flex-col justify-between min-h-[132px] active:scale-[0.98] transition"
@@ -125,31 +114,6 @@ export default function DashboardPage({
             <div className="text-xs text-gray-400 mt-1.5">
               Invoice: {invoice?.status || 'Unpaid'}
             </div>
-          </div>
-        </Link>
-
-        <Link
-          to="/app/inbox"
-          className="rounded-[24px] p-4 sm:p-5 bg-white border border-gray-200/85 shadow-[0_4px_16px_rgba(17,24,39,0.04),inset_0_1px_0_rgba(255,255,255,0.95)] flex flex-col justify-between min-h-[132px] active:scale-[0.98] transition"
-        >
-          <div className="flex items-center justify-between text-xs font-medium text-gray-500">
-            <span>Inbox</span>
-            <ArrowUpRight className="w-4 h-4 text-gray-400" />
-          </div>
-          <div className="mt-4">
-            <div className="flex items-center gap-2">
-              <span
-                className={`text-2xl sm:text-3xl font-bold tracking-tight leading-none ${
-                  unreadMessages > 0 ? 'text-[#FF184C]' : 'text-gray-900'
-                }`}
-              >
-                {unreadMessages}
-              </span>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
-                unread
-              </span>
-            </div>
-            <div className="text-xs text-gray-400 mt-1">ALIAS Team</div>
           </div>
         </Link>
       </div>
@@ -217,13 +181,6 @@ export default function DashboardPage({
               className="px-5 py-3.5 flex items-center justify-between text-xs font-medium text-gray-700 hover:bg-gray-50/70 transition"
             >
               <span>Proposal, Contract &amp; Invoice</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-gray-400" />
-            </Link>
-            <Link
-              to="/app/inbox"
-              className="px-5 py-3.5 flex items-center justify-between text-xs font-medium text-gray-700 hover:bg-gray-50/70 transition"
-            >
-              <span>Message ALIAS Team</span>
               <ArrowUpRight className="w-3.5 h-3.5 text-gray-400" />
             </Link>
             <Link
