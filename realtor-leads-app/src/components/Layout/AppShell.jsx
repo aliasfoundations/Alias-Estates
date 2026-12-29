@@ -7,7 +7,6 @@ import {
   Sparkles,
   Settings,
   LogOut,
-  Plus,
   Menu,
   X,
   MapPin,
@@ -219,21 +218,16 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0 }) 
             >
               <Menu className="w-4.5 h-4.5" />
             </button>
-            <div>
-              <span className="text-xs font-medium uppercase tracking-wider text-gray-500">
-                {realtor?.brokerage || 'ALIAS Estates'}
-              </span>
-            </div>
+            <img
+              src="/crm/assets/alias-logo.png"
+              alt="ALIAS Estates"
+              className="h-6 sm:h-7 w-auto object-contain"
+            />
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenAddLead}
-            className="bg-[#FF184C] hover:bg-[#E01442] text-white text-xs sm:text-sm font-medium px-4 py-2 rounded-full inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            New Request
-          </button>
+          <span className="font-kyrilla text-sm text-gray-500 pr-2">
+            Vantage
+          </span>
         </header>
 
         <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.75rem)] lg:hidden shrink-0" />
