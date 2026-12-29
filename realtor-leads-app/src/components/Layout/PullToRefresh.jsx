@@ -143,7 +143,7 @@ export default function PullToRefresh({ onRefresh, children }) {
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleTouchEnd}
-      className="relative flex-1 flex flex-col min-w-0"
+      className="relative flex-1 flex flex-col min-w-0 min-h-0"
     >
       <div
         ref={indicatorRef}
@@ -163,7 +163,7 @@ export default function PullToRefresh({ onRefresh, children }) {
         </div>
       </div>
 
-      <div ref={contentRef} className="flex-1 flex flex-col min-w-0">
+      <div ref={contentRef} className="flex-1 flex flex-col min-w-0 min-h-0">
         {children}
       </div>
     </div>

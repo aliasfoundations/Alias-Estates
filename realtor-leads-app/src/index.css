@@ -89,6 +89,13 @@ body.keyboard-open .mobile-bottom-nav {
   display: none !important;
 }
 
+@media (min-width: 1024px) {
+  .crm-tab-track {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 /* iOS Liquid Glassmorphism Navigation & Segmented Controls */
 .liquid-glass-bar {
   background: linear-gradient(

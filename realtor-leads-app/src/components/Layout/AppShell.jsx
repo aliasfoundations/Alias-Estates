@@ -32,8 +32,11 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
   const [refreshing, setRefreshing] = useState(false);
   const [isMorphing, setIsMorphing] = useState(false);
   const [dragPct, setDragPct] = useState(null);
-  const [pageDragX, setPageDragX] = useState(0);
   const navRef = useRef(null);
+  const mainRef = useRef(null);
+  const trackRef = useRef(null);
+  const pillRef = useRef(null);
+  const swipeRafRef = useRef(null);
   const dragStartRef = useRef(null);
   const pageSwipeRef = useRef({
     startX: null,
@@ -141,79 +144,133 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
     setIsMorphing(true);
   };
 
-  const handleMainTouchStart = (e) => {
-    if (mobileOpen || e.touches.length !== 1) return;
-    let node = e.target;
-    while (node && node !== document.body) {
-      const tag = node.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'CANVAS') return;
-      const style = window.getComputedStyle(node);
-      if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && node.scrollWidth > node.clientWidth + 6) {
-        return;
+  const activeIndexRef = useRef(activeIndex);
+  activeIndexRef.current = activeIndex;
+
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el || !tabPanels) return undefined;
+
+    const applySwipeFrame = (dx, idx, width) => {
+      if (trackRef.current) {
+        trackRef.current.style.transition = 'none';
+        trackRef.current.style.transform = `translate3d(calc(-${idx * 100}% + ${dx}px), 0, 0)`;
       }
-      node = node.parentElement;
-    }
-    pageSwipeRef.current = {
-      startX: e.touches[0].clientX,
-      startY: e.touches[0].clientY,
-      startTime: Date.now(),
-      lockedAxis: null,
-      lastDx: 0,
-      width: e.currentTarget.clientWidth || window.innerWidth || 375,
+      if (pillRef.current) {
+        const progress = -dx / width;
+        const livePct = Math.max(0, Math.min((navItems.length - 1) * 100, (idx + progress) * 100));
+        pillRef.current.style.transition = 'none';
+        pillRef.current.style.transform = `translate3d(${livePct}%, 0, 0) scale(1.22, 1.14)`;
+        pillRef.current.classList.add('liquid-glass-pill-active');
+      }
     };
-  };
 
-  const handleMainTouchMove = (e) => {
-    const st = pageSwipeRef.current;
-    if (st.startX === null || e.touches.length !== 1) return;
-    const dx = e.touches[0].clientX - st.startX;
-    const dy = e.touches[0].clientY - st.startY;
-
-    if (st.lockedAxis === null) {
-      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-      st.lockedAxis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
-    }
-    if (st.lockedAxis !== 'x') return;
-
-    const atLeftEdge = activeIndex === 0 && dx > 0;
-    const atRightEdge = activeIndex === navItems.length - 1 && dx < 0;
-    const effectiveDx = atLeftEdge || atRightEdge ? dx * 0.25 : dx;
-    st.lastDx = effectiveDx;
-    setPageDragX(effectiveDx);
-
-    // Sync bottom Liquid Glass pill position live with finger drag
-    const progress = -effectiveDx / st.width;
-    const livePct = Math.max(0, Math.min((navItems.length - 1) * 100, (activeIndex + progress) * 100));
-    setDragPct(livePct);
-  };
-
-  const handleMainTouchEnd = () => {
-    const st = pageSwipeRef.current;
-    if (st.startX === null) return;
-    const dx = st.lastDx;
-    const dt = Date.now() - st.startTime;
-    const wasX = st.lockedAxis === 'x';
-    const width = st.width;
-    pageSwipeRef.current = { startX: null, startY: null, startTime: 0, lockedAxis: null, lastDx: 0, width: 375 };
-
-    setPageDragX(0);
-    setDragPct(null);
-
-    if (!wasX) return;
-    const passedDistance = Math.abs(dx) > width * 0.22;
-    const fastFlick = Math.abs(dx) > 42 && dt < 280;
-    if (passedDistance || fastFlick) {
-      if (dx < 0 && activeIndex < navItems.length - 1) {
-        triggerHardwareVibe();
-        setIsMorphing(true);
-        navigate(navItems[activeIndex + 1].to);
-      } else if (dx > 0 && activeIndex > 0) {
-        triggerHardwareVibe();
-        setIsMorphing(true);
-        navigate(navItems[activeIndex - 1].to);
+    const onTouchStart = (e) => {
+      if (window.innerWidth >= 1024 || mobileOpen || e.touches.length !== 1) return;
+      let node = e.target;
+      while (node && node !== el) {
+        const tag = node.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'CANVAS') return;
+        const style = window.getComputedStyle(node);
+        if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && node.scrollWidth > node.clientWidth + 6) {
+          return;
+        }
+        node = node.parentElement;
       }
-    }
-  };
+      pageSwipeRef.current = {
+        startX: e.touches[0].clientX,
+        startY: e.touches[0].clientY,
+        startTime: Date.now(),
+        lockedAxis: null,
+        lastDx: 0,
+        width: el.clientWidth || window.innerWidth || 375,
+      };
+    };
+
+    const onTouchMove = (e) => {
+      const st = pageSwipeRef.current;
+      if (st.startX === null || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - st.startX;
+      const dy = e.touches[0].clientY - st.startY;
+
+      if (st.lockedAxis === null) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        st.lockedAxis = Math.abs(dx) > Math.abs(dy) * 1.1 ? 'x' : 'y';
+      }
+      if (st.lockedAxis !== 'x') return;
+
+      if (e.cancelable) e.preventDefault();
+
+      const idx = activeIndexRef.current;
+      const atLeftEdge = idx === 0 && dx > 0;
+      const atRightEdge = idx === navItems.length - 1 && dx < 0;
+      const effectiveDx = atLeftEdge || atRightEdge ? dx * 0.25 : dx;
+      st.lastDx = effectiveDx;
+
+      if (swipeRafRef.current) cancelAnimationFrame(swipeRafRef.current);
+      swipeRafRef.current = requestAnimationFrame(() => {
+        applySwipeFrame(effectiveDx, idx, st.width);
+        swipeRafRef.current = null;
+      });
+    };
+
+    const onTouchEnd = () => {
+      const st = pageSwipeRef.current;
+      if (st.startX === null) return;
+      if (swipeRafRef.current) {
+        cancelAnimationFrame(swipeRafRef.current);
+        swipeRafRef.current = null;
+      }
+      const dx = st.lastDx;
+      const dt = Date.now() - st.startTime;
+      const wasX = st.lockedAxis === 'x';
+      const width = st.width;
+      const idx = activeIndexRef.current;
+      pageSwipeRef.current = { startX: null, startY: null, startTime: 0, lockedAxis: null, lastDx: 0, width: 375 };
+
+      if (!wasX) return;
+
+      const passedDistance = Math.abs(dx) > width * 0.20;
+      const fastFlick = Math.abs(dx) > 36 && dt < 280;
+      let nextIdx = idx;
+      if (passedDistance || fastFlick) {
+        if (dx < 0 && idx < navItems.length - 1) nextIdx = idx + 1;
+        else if (dx > 0 && idx > 0) nextIdx = idx - 1;
+      }
+
+      if (trackRef.current) {
+        trackRef.current.style.transition = 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1)';
+        trackRef.current.style.transform = `translate3d(-${nextIdx * 100}%, 0, 0)`;
+      }
+      if (pillRef.current) {
+        pillRef.current.style.transition =
+          'transform 380ms cubic-bezier(0.28, 1.48, 0.52, 1), box-shadow 260ms ease, background 260ms ease';
+        pillRef.current.style.transform = `translate3d(${nextIdx * 100}%, 0, 0) scale(1, 1)`;
+        if (nextIdx === idx) {
+          pillRef.current.classList.remove('liquid-glass-pill-active');
+        }
+      }
+
+      if (nextIdx !== idx) {
+        triggerHardwareVibe();
+        setIsMorphing(true);
+        navigate(navItems[nextIdx].to);
+      }
+    };
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true });
+
+    return () => {
+      if (swipeRafRef.current) cancelAnimationFrame(swipeRafRef.current);
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchEnd);
+    };
+  }, [mobileOpen, navigate, tabPanels]);
 
   const handleRefresh = async () => {
     if (refreshing) return;
@@ -326,7 +383,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
   );
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] flex overflow-x-clip w-full">
+    <div className="h-[100dvh] overflow-hidden lg:h-auto lg:min-h-screen lg:overflow-visible bg-[#FAFAFA] flex w-full">
       <IosHapticBridge />
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
@@ -355,7 +412,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
       </div>
 
       {/* Main Content */}
-      <div className={`flex-1 flex flex-col min-w-0 ${mobileOpen ? 'pointer-events-none select-none' : ''}`}>
+      <div className={`flex-1 flex flex-col min-w-0 min-h-0 h-full lg:h-auto ${mobileOpen ? 'pointer-events-none select-none' : ''}`}>
         <header
           style={{ top: 'max(0.75rem, env(safe-area-inset-top, 0.75rem))' }}
           className="liquid-glass-bar fixed inset-x-0 lg:sticky lg:inset-x-auto lg:mt-2 z-30 mx-3 sm:mx-6 rounded-full px-3.5 sm:px-6 py-2 flex items-center justify-between gap-4"
@@ -387,52 +444,33 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
         <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.75rem)] lg:hidden shrink-0" />
         <PullToRefresh onRefresh={handleRefresh}>
           <main
-            onTouchStart={handleMainTouchStart}
-            onTouchMove={handleMainTouchMove}
-            onTouchEnd={handleMainTouchEnd}
-            onTouchCancel={handleMainTouchEnd}
-            className="flex-1 px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto overflow-x-clip"
+            ref={mainRef}
+            className="flex-1 min-h-0 w-full overflow-hidden lg:overflow-visible"
           >
             {tabPanels ? (
-              <div className="relative overflow-x-clip">
-                <div
-                  key={pageDragX !== 0 ? 'dragging-current' : location.pathname}
-                  style={
-                    pageDragX !== 0
-                      ? { transform: `translate3d(${pageDragX}px, 0, 0)`, transition: 'none' }
-                      : undefined
-                  }
-                  className={pageDragX !== 0 ? '' : slideClass}
-                >
-                  {tabPanels[activeIndex] || <Outlet />}
-                </div>
-
-                {pageDragX < -4 && activeIndex < navItems.length - 1 && (
+              <div
+                ref={trackRef}
+                style={{
+                  transform: `translate3d(-${activeIndex * 100}%, 0, 0)`,
+                  transition: 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+                className="crm-tab-track flex h-full w-full lg:block will-change-transform"
+              >
+                {tabPanels.map((panel, idx) => (
                   <div
-                    aria-hidden="true"
-                    style={{
-                      transform: `translate3d(calc(100% + ${pageDragX}px + 16px), 0, 0)`,
-                    }}
-                    className="absolute inset-x-0 top-0 pointer-events-none"
+                    key={navItems[idx]?.to || idx}
+                    className={`w-full h-full shrink-0 overflow-y-auto overscroll-y-contain px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:h-auto lg:overflow-visible lg:py-6 lg:pb-8 ${
+                      idx !== activeIndex ? 'lg:hidden' : ''
+                    }`}
                   >
-                    {tabPanels[activeIndex + 1]}
+                    <div className="max-w-7xl w-full mx-auto">
+                      {panel}
+                    </div>
                   </div>
-                )}
-
-                {pageDragX > 4 && activeIndex > 0 && (
-                  <div
-                    aria-hidden="true"
-                    style={{
-                      transform: `translate3d(calc(-100% + ${pageDragX}px - 16px), 0, 0)`,
-                    }}
-                    className="absolute inset-x-0 top-0 pointer-events-none"
-                  >
-                    {tabPanels[activeIndex - 1]}
-                  </div>
-                )}
+                ))}
               </div>
             ) : (
-              <div key={location.pathname} className={slideClass}>
+              <div key={location.pathname} className={`px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto ${slideClass}`}>
                 <Outlet />
               </div>
             )}
@@ -449,6 +487,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
           className="mobile-bottom-nav liquid-glass-bar lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full px-1.5 py-1.5 grid grid-cols-5 gap-0.5 touch-none select-none"
         >
           <div
+            ref={pillRef}
             aria-hidden="true"
             style={{
               width: 'calc((100% - 0.75rem) / 5)',
