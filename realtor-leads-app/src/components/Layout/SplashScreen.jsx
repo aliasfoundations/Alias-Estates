@@ -6,14 +6,14 @@ export default function SplashScreen({ isAdmin = false, ready = true }) {
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    const t = setTimeout(() => setMinTimePassed(true), 550);
+    const t = setTimeout(() => setMinTimePassed(true), 380);
     return () => clearTimeout(t);
   }, []);
 
   useEffect(() => {
     if (minTimePassed && ready && !fading) {
       setFading(true);
-      const t = setTimeout(() => setHidden(true), 320);
+      const t = setTimeout(() => setHidden(true), 280);
       return () => clearTimeout(t);
     }
   }, [minTimePassed, ready, fading]);

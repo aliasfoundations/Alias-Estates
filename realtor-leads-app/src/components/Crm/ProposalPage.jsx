@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { CheckCircle2, FileText, FileCheck, Receipt, Printer, Download, Eye, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import DocumentTemplateView from './DocumentTemplateView';
-import PdfCanvasViewer from './PdfCanvasViewer';
+
+const PdfCanvasViewer = lazy(() => import('./PdfCanvasViewer'));
 
 const DOC_TABS = [
   { key: 'PROPOSAL', label: 'Proposal', icon: FileText },
@@ -312,7 +313,9 @@ export default function ProposalPage({ documents = [], onUpdateDocStatus }) {
               </button>
             </div>
           </div>
-          <PdfCanvasViewer src={viewerDoc.src} />
+          <Suspense fallback={<div className="flex-1 flex items-center justify-center text-sm text-neutral-400">Loading PDF viewer...</div>}>
+            <PdfCanvasViewer src={viewerDoc.src} />
+          </Suspense>
         </div>
       )}
     </div>

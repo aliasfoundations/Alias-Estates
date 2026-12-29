@@ -1,21 +1,22 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { MessageSquare, X } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { api, createCrmEventSource } from './lib/apiClient';
 import { playNotificationChime } from './lib/notificationSound';
 import LoginPage from './components/Auth/LoginPage';
-import ForgotPasswordPage from './components/Auth/ForgotPasswordPage';
-import ResetPasswordPage from './components/Auth/ResetPasswordPage';
 import AppShell from './components/Layout/AppShell';
 import DashboardPage from './components/Leads/DashboardPage';
-import ContentCalendarPage from './components/Crm/ContentCalendarPage';
-import ProposalPage from './components/Crm/ProposalPage';
-import ContentForYouPage from './components/Crm/ContentForYouPage';
 import ContentRequestModal from './components/Crm/ContentRequestModal';
-import InboxPage from './components/Crm/InboxPage';
-import ProfileSettings from './components/Settings/ProfileSettings';
 import SplashScreen from './components/Layout/SplashScreen';
+
+const ForgotPasswordPage = lazy(() => import('./components/Auth/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./components/Auth/ResetPasswordPage'));
+const ContentCalendarPage = lazy(() => import('./components/Crm/ContentCalendarPage'));
+const ProposalPage = lazy(() => import('./components/Crm/ProposalPage'));
+const ContentForYouPage = lazy(() => import('./components/Crm/ContentForYouPage'));
+const InboxPage = lazy(() => import('./components/Crm/InboxPage'));
+const ProfileSettings = lazy(() => import('./components/Settings/ProfileSettings'));
 
 function ProtectedClientApp() {
   const { realtor, loading } = useAuth();
@@ -251,13 +252,15 @@ function ClientWithSplash() {
     <>
       <SplashScreen isAdmin={false} ready={!loading} />
       <BrowserRouter basename="/crm">
-        <Routes>
-          <Route path="/login" element={<LoginPage mode="client" />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/app/*" element={<ProtectedClientApp />} />
-          <Route path="*" element={<Navigate to="/app" replace />} />
-        </Routes>
+        <Suspense fallback={<div className="min-h-screen bg-[#FAFAFA]" />}>
+          <Routes>
+            <Route path="/login" element={<LoginPage mode="client" />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/app/*" element={<ProtectedClientApp />} />
+            <Route path="*" element={<Navigate to="/app" replace />} />
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </>
   );

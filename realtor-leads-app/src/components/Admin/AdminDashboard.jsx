@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Users,
@@ -42,8 +42,9 @@ import InboxPage from '../Crm/InboxPage';
 import ProfileSettings from '../Settings/ProfileSettings';
 import DocumentTemplateView, { getDefaultDocTemplate } from '../Crm/DocumentTemplateView';
 import PullToRefresh from '../Layout/PullToRefresh';
-import PdfCanvasViewer from '../Crm/PdfCanvasViewer';
 import ReelsMetricsChart from '../Crm/ReelsMetricsChart';
+
+const PdfCanvasViewer = lazy(() => import('../Crm/PdfCanvasViewer'));
 
 const TABS = [
   { key: 'info', label: 'Client Info & Socials', icon: Users },
@@ -2469,7 +2470,9 @@ export default function AdminDashboard() {
               </button>
             </div>
           </div>
-          <PdfCanvasViewer src={viewerDoc.src} />
+          <Suspense fallback={<div className="flex-1 flex items-center justify-center text-sm text-neutral-400">Loading PDF viewer...</div>}>
+            <PdfCanvasViewer src={viewerDoc.src} />
+          </Suspense>
         </div>
       )}
     </div>
