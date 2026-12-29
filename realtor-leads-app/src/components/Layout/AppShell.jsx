@@ -11,6 +11,7 @@ import {
   X,
   MapPin,
   RefreshCw,
+  Bell,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { IosHapticBridge, triggerHaptic } from '../../lib/haptics';
@@ -53,6 +54,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
       item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
     )
   );
+  const isStandalonePage = location.pathname.startsWith('/app/notifications');
   const tabAnimRef = useRef({ idx: activeIndex, cls: 'tab-enter' });
   if (tabAnimRef.current.idx !== activeIndex) {
     tabAnimRef.current = {
@@ -276,26 +278,43 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
                 }`
               }
             >
-              {({ isActive }) => (
-                <>
-                  <span className="flex items-center gap-3">
-                    <Icon className="w-4 h-4 shrink-0" />
-                    {item.label}
-                  </span>
-                  {item.to === '/app/inbox' && unreadCount > 0 && (
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                        isActive ? 'bg-white text-[#FF184C]' : 'bg-[#FF184C] text-white'
-                      }`}
-                    >
-                      {unreadCount}
-                    </span>
-                  )}
-                </>
-              )}
+              <span className="flex items-center gap-3">
+                <Icon className="w-4 h-4 shrink-0" />
+                {item.label}
+              </span>
             </NavLink>
           );
         })}
+
+        <NavLink
+          to="/app/notifications"
+          onClick={() => setMobileOpen(false)}
+          className={({ isActive }) =>
+            `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+              isActive
+                ? 'bg-[#FF184C] text-white shadow-sm'
+                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+            }`
+          }
+        >
+          {({ isActive }) => (
+            <>
+              <span className="flex items-center gap-3">
+                <Bell className="w-4 h-4 shrink-0" />
+                Notifications
+              </span>
+              {unreadCount > 0 && (
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                    isActive ? 'bg-white text-[#FF184C]' : 'bg-[#FF184C] text-white'
+                  }`}
+                >
+                  {unreadCount}
+                </span>
+              )}
+            </>
+          )}
+        </NavLink>
       </nav>
 
       <div className="p-4 border-t border-gray-100 space-y-3">
@@ -382,9 +401,29 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
             />
           </div>
 
-          <span className="font-kyrilla text-sm text-gray-500 pr-2">
-            Vantage
-          </span>
+          <div className="flex items-center gap-2.5">
+            <span className="font-kyrilla text-sm text-gray-500">
+              Vantage
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHardwareVibe();
+                navigate(isStandalonePage ? '/app' : '/app/notifications');
+              }}
+              aria-label="Notifications"
+              className={`liquid-glass-pill relative p-2 rounded-full transition active:scale-95 cursor-pointer ${
+                isStandalonePage ? 'text-[#FF184C] liquid-glass-pill-active' : 'text-gray-700'
+              }`}
+            >
+              <Bell className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#FF184C] text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
+            </button>
+          </div>
         </header>
 
         <div className="h-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.75rem)] lg:hidden shrink-0" />
@@ -393,7 +432,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
             ref={mainRef}
             className="flex-1 min-h-0 w-full overflow-hidden lg:overflow-visible"
           >
-            {tabPanels ? (
+            {tabPanels && !isStandalonePage ? (
               <div
                 ref={trackRef}
                 style={{ WebkitOverflowScrolling: 'touch' }}
@@ -413,7 +452,7 @@ export default function AppShell({ onOpenAddLead, onRefresh, unreadCount = 0, ta
                 ))}
               </div>
             ) : (
-              <div key={location.pathname} className={`px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto ${slideClass}`}>
+              <div key={location.pathname} className={`h-full overflow-y-auto overscroll-y-contain lg:h-auto lg:overflow-visible px-4 sm:px-8 pt-2 pb-[calc(max(0.75rem,env(safe-area-inset-bottom,0px))+5.5rem)] lg:py-6 lg:pb-8 max-w-7xl w-full mx-auto ${slideClass}`}>
                 <Outlet />
               </div>
             )}

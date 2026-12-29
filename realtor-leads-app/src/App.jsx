@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { MessageSquare, X } from 'lucide-react';
+import { Bell, X } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { api, createCrmEventSource } from './lib/apiClient';
 import { playNotificationChime } from './lib/notificationSound';
@@ -15,6 +15,7 @@ const ResetPasswordPage = lazy(() => import('./components/Auth/ResetPasswordPage
 const ContentCalendarPage = lazy(() => import('./components/Crm/ContentCalendarPage'));
 const ProposalPage = lazy(() => import('./components/Crm/ProposalPage'));
 const ContentForYouPage = lazy(() => import('./components/Crm/ContentForYouPage'));
+const NotificationsPage = lazy(() => import('./components/Crm/NotificationsPage'));
 const ProfileSettings = lazy(() => import('./components/Settings/ProfileSettings'));
 
 function ProtectedClientApp() {
@@ -108,14 +109,49 @@ function ProtectedClientApp() {
     setMessages((prev) => [...prev, res.message]);
   };
 
-  const handleMarkMessagesRead = useCallback(async () => {
+  const lastSeenKey = realtor?.id ? `alias_notif_last_seen_${realtor.id}` : null;
+  const [lastSeenAt, setLastSeenAt] = useState(() => {
+    try {
+      const saved = lastSeenKey ? localStorage.getItem(lastSeenKey) : null;
+      return saved ? Number(saved) || 0 : 0;
+    } catch {
+      return 0;
+    }
+  });
+
+  useEffect(() => {
+    if (!lastSeenKey) return;
+    try {
+      const saved = localStorage.getItem(lastSeenKey);
+      if (saved) setLastSeenAt(Number(saved) || 0);
+    } catch {}
+  }, [lastSeenKey]);
+
+  const handleMarkNotificationsRead = useCallback(async () => {
+    const now = Date.now();
+    setLastSeenAt(now);
+    if (lastSeenKey) {
+      try {
+        localStorage.setItem(lastSeenKey, String(now));
+      } catch {}
+    }
     await api.crm.markMessagesRead().catch(() => {});
     setMessages((prev) =>
       prev.map((m) => (m.sender_role === 'ADMIN' ? { ...m, is_read: 1 } : m))
     );
-  }, []);
+  }, [lastSeenKey]);
 
-  const unreadCount = messages.filter((m) => m.sender_role === 'ADMIN' && !m.is_read).length;
+  const unreadMsgCount = messages.filter((m) => m.sender_role === 'ADMIN' && !m.is_read).length;
+  const unseenActivityCount = [
+    ...calendarPosts.map((p) => p.updated_at || p.created_at || p.scheduled_date),
+    ...contentItems.map((i) => i.updated_at || i.created_at || i.target_date),
+    ...documents.map((d) => d.updated_at || d.created_at),
+  ].filter((raw) => {
+    if (!raw || !lastSeenAt) return false;
+    const ts = new Date(raw).getTime();
+    return !Number.isNaN(ts) && ts > lastSeenAt;
+  }).length;
+  const unreadCount = unreadMsgCount + unseenActivityCount;
 
   if (loading) {
     return <div className="min-h-screen bg-[#FAFAFA]" />;
@@ -223,6 +259,19 @@ function ProtectedClientApp() {
             }
           />
           <Route path="settings" element={<ProfileSettings />} />
+          <Route
+            path="notifications"
+            element={
+              <NotificationsPage
+                messages={messages}
+                calendarPosts={calendarPosts}
+                contentItems={contentItems}
+                documents={documents}
+                lastSeenAt={lastSeenAt}
+                onMarkAllRead={handleMarkNotificationsRead}
+              />
+            }
+          />
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Route>
       </Routes>
@@ -232,6 +281,34 @@ function ProtectedClientApp() {
         onClose={() => setRequestOpen(false)}
         onCreate={handleCreateRequest}
       />
+
+      {liveToast && (
+        <div
+          onClick={() => {
+            setLiveToast(null);
+            navigate('/app/notifications');
+          }}
+          className="fixed top-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+4.25rem)] inset-x-4 sm:inset-x-auto sm:right-6 sm:w-88 z-50 liquid-glass-card rounded-2xl p-3.5 shadow-xl flex items-start gap-3 cursor-pointer modal-pop-in"
+        >
+          <div className="w-8 h-8 rounded-xl bg-[#FF184C]/10 text-[#FF184C] flex items-center justify-center shrink-0">
+            <Bell className="w-4 h-4" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-xs font-bold text-gray-900">{liveToast.sender}</div>
+            <p className="text-xs text-gray-600 line-clamp-2 mt-0.5">{liveToast.body.replace(/^\[NOTIFY:[^\]]+\]\s*/, '')}</p>
+          </div>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLiveToast(null);
+            }}
+            className="text-gray-400 hover:text-gray-700 p-0.5 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
     </>
   );
 }

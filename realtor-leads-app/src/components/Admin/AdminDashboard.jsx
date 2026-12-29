@@ -28,6 +28,8 @@ import {
   Download,
   BarChart3,
   Image as ImageIcon,
+  Bell,
+  Megaphone,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api, createCrmEventSource } from '../../lib/apiClient';
@@ -94,6 +96,12 @@ export default function AdminDashboard() {
   const [refreshingReels, setRefreshingReels] = useState(false);
   const [editingReelId, setEditingReelId] = useState(null);
   const [editingReelValues, setEditingReelValues] = useState({ views: '', shares: '' });
+  const [notifyTarget, setNotifyTarget] = useState('all'); // 'all' | 'single'
+  const [notifyClientId, setNotifyClientId] = useState('');
+  const [notifyTitle, setNotifyTitle] = useState('');
+  const [notifyBody, setNotifyBody] = useState('');
+  const [sendingNotify, setSendingNotify] = useState(false);
+  const [notifyHistory, setNotifyHistory] = useState([]);
 
   const cumulativeClientBreakdown = React.useMemo(() => {
     return clients
@@ -186,10 +194,12 @@ export default function AdminDashboard() {
   const activeBottomIdx =
     adminView === 'clients' || selectedId
       ? 1
-      : adminView === 'boards'
+      : adminView === 'notify'
       ? 2
-      : adminView === 'settings'
+      : adminView === 'boards'
       ? 3
+      : adminView === 'settings'
+      ? 4
       : 0;
   const tabAnimRef = useRef({ idx: activeBottomIdx, cls: 'tab-enter' });
   if (tabAnimRef.current.idx !== activeBottomIdx) {
@@ -206,7 +216,7 @@ export default function AdminDashboard() {
     return () => clearTimeout(t);
   }, [activeBottomIdx]);
 
-  const adminBottomViews = ['dashboard', 'clients', 'boards', 'settings'];
+  const adminBottomViews = ['dashboard', 'clients', 'notify', 'boards', 'settings'];
 
   const handleAdminNavPointerDown = (e) => {
     triggerHardwareVibe();
@@ -220,8 +230,8 @@ export default function AdminDashboard() {
     const rect = adminNavRef.current.getBoundingClientRect();
     const innerWidth = rect.width - 12;
     const relX = Math.max(0, Math.min(innerWidth, e.clientX - rect.left - 6));
-    const slotPct = ((relX / innerWidth) * 4 - 0.5) * 100;
-    setAdminDragPct(Math.max(0, Math.min(300, slotPct)));
+    const slotPct = ((relX / innerWidth) * 5 - 0.5) * 100;
+    setAdminDragPct(Math.max(0, Math.min(400, slotPct)));
   };
 
   const handleAdminNavPointerUp = (e) => {
@@ -231,12 +241,12 @@ export default function AdminDashboard() {
     if (wasMoved && adminNavRef.current) {
       const rect = adminNavRef.current.getBoundingClientRect();
       const relX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-      const targetIdx = Math.min(3, Math.max(0, Math.floor((relX / rect.width) * 4)));
+      const targetIdx = Math.min(4, Math.max(0, Math.floor((relX / rect.width) * 5)));
       setAdminDragPct(null);
       if (targetIdx !== activeBottomIdx) {
         setSelectedId(null);
         setAdminView(adminBottomViews[targetIdx]);
-        if (targetIdx === 1 || targetIdx === 2) loadClients();
+        if (targetIdx === 1 || targetIdx === 2 || targetIdx === 3) loadClients();
       }
     } else {
       setAdminDragPct(null);
@@ -518,9 +528,55 @@ export default function AdminDashboard() {
 
   const totalUnread = clients.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
 
+  const handleSendCustomNotification = async (e) => {
+    e.preventDefault();
+    if (!notifyBody.trim()) return;
+    const targetList =
+      notifyTarget === 'all'
+        ? clients
+        : clients.filter((c) => String(c.id) === String(notifyClientId || clients[0]?.id));
+    if (targetList.length === 0) {
+      flash('No clients selected');
+      return;
+    }
+
+    const title = notifyTitle.trim();
+    const body = notifyBody.trim();
+    const formatted = title ? `[NOTIFY:${title}]\n${body}` : body;
+
+    setSendingNotify(true);
+    try {
+      const results = await Promise.allSettled(
+        targetList.map((c) => api.admin.sendMessage(c.id, formatted))
+      );
+      const sentCount = results.filter((r) => r.status === 'fulfilled').length;
+      setNotifyHistory((prev) => [
+        {
+          id: Date.now(),
+          title: title || 'Notification from ALIAS Estates',
+          body,
+          targetLabel:
+            notifyTarget === 'all'
+              ? `All Clients (${sentCount})`
+              : targetList[0]?.full_name || 'Client',
+          sentAt: new Date().toISOString(),
+        },
+        ...prev,
+      ]);
+      setNotifyTitle('');
+      setNotifyBody('');
+      flash(`Notification sent to ${sentCount} ${sentCount === 1 ? 'client' : 'clients'}`);
+    } catch (err) {
+      flash(err.message || 'Failed to send notification');
+    } finally {
+      setSendingNotify(false);
+    }
+  };
+
   const adminNav = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'clients', label: 'Clients', icon: Users },
+    { id: 'notify', label: 'Notify', icon: Bell },
     { id: 'docs', label: 'Client Docs', icon: FileText },
     { id: 'boards', label: 'Strategy Boards', icon: PenTool },
     { id: 'settings', label: 'Settings', icon: Settings },
@@ -557,7 +613,7 @@ export default function AdminDashboard() {
                 setSelectedId(null);
                 setAdminView(item.id);
                 setMobileOpen(false);
-                if (item.id === 'boards' || item.id === 'clients' || item.id === 'inbox') {
+                if (item.id === 'boards' || item.id === 'clients' || item.id === 'inbox' || item.id === 'notify') {
                   loadClients();
                 } else if (item.id === 'docs') {
                   loadAllClientDocs();
@@ -710,6 +766,168 @@ export default function AdminDashboard() {
         <div key={`${adminView}-${selectedId || 'root'}-${activeTab}`} className={`${slideClass} space-y-4 sm:space-y-6`}>
         {!selectedId && adminView === 'settings' ? (
           <ProfileSettings isAdmin />
+        ) : !selectedId && adminView === 'notify' ? (
+          <div className="space-y-6 max-w-3xl">
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900">
+                Notify <span className="font-playfair-accent">Clients</span>
+              </h1>
+              <p className="mt-1 text-sm text-gray-500">
+                Send custom announcements, post alerts, or updates directly to client notification feeds.
+              </p>
+            </div>
+
+            <form
+              onSubmit={handleSendCustomNotification}
+              className="liquid-glass-card rounded-3xl p-5 sm:p-6 space-y-4"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNotifyTarget('all')}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${
+                    notifyTarget === 'all'
+                      ? 'bg-[#FF184C] text-white shadow-xs'
+                      : 'bg-white border border-gray-200 text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  All Clients ({clients.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNotifyTarget('single');
+                    if (!notifyClientId && clients[0]?.id) setNotifyClientId(String(clients[0].id));
+                  }}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${
+                    notifyTarget === 'single'
+                      ? 'bg-[#FF184C] text-white shadow-xs'
+                      : 'bg-white border border-gray-200 text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  Specific Client
+                </button>
+              </div>
+
+              {notifyTarget === 'single' && (
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">Select Client</label>
+                  <select
+                    value={notifyClientId || clients[0]?.id || ''}
+                    onChange={(e) => setNotifyClientId(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-[#FF184C]"
+                  >
+                    {clients.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.full_name} {c.city_market ? `— ${c.city_market}` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-2">
+                  Quick Templates
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    {
+                      title: 'New Reel Posted',
+                      body: 'Your latest reel is live! Check your Content Calendar & metrics.',
+                    },
+                    {
+                      title: 'Content Calendar Updated',
+                      body: 'We added new upcoming posts to your Content Calendar for review.',
+                    },
+                    {
+                      title: 'New Content Ready',
+                      body: 'Fresh hooks and scripts are ready in your Content For You tab.',
+                    },
+                    {
+                      title: 'Document Ready',
+                      body: 'Please check your Proposal & Docs tab for a new update.',
+                    },
+                  ].map((tpl) => (
+                    <button
+                      key={tpl.title}
+                      type="button"
+                      onClick={() => {
+                        setNotifyTitle(tpl.title);
+                        setNotifyBody(tpl.body);
+                      }}
+                      className="px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 hover:bg-[#FF184C]/10 hover:text-[#FF184C] text-gray-700 transition cursor-pointer"
+                    >
+                      {tpl.title}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">
+                  Notification Title (optional)
+                </label>
+                <input
+                  type="text"
+                  value={notifyTitle}
+                  onChange={(e) => setNotifyTitle(e.target.value)}
+                  placeholder="e.g., New Reel Posted or Schedule Update"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-[#FF184C]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Message</label>
+                <textarea
+                  rows={4}
+                  required
+                  value={notifyBody}
+                  onChange={(e) => setNotifyBody(e.target.value)}
+                  placeholder="Write the notification message clients will see..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:border-[#FF184C]"
+                />
+              </div>
+
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  disabled={sendingNotify || !notifyBody.trim()}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-[#FF184C] hover:bg-[#E01442] text-white shadow-sm disabled:opacity-40 transition cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  {sendingNotify ? 'Sending...' : 'Send Notification'}
+                </button>
+              </div>
+            </form>
+
+            {notifyHistory.length > 0 && (
+              <div className="space-y-2.5">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                  Sent This Session
+                </h2>
+                {notifyHistory.map((item) => (
+                  <div
+                    key={item.id}
+                    className="liquid-glass-card rounded-2xl p-4 flex items-start gap-3"
+                  >
+                    <div className="w-8 h-8 rounded-xl bg-[#FF184C]/10 text-[#FF184C] flex items-center justify-center shrink-0">
+                      <Megaphone className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-gray-900">{item.title}</span>
+                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600">
+                          {item.targetLabel}
+                        </span>
+                      </div>
+                      <p className="text-xs text-gray-600 mt-1 whitespace-pre-line">{item.body}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         ) : !selectedId && adminView === 'docs' ? (
           <div className="space-y-6 max-w-4xl">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -2220,12 +2438,12 @@ export default function AdminDashboard() {
           onPointerMove={handleAdminNavPointerMove}
           onPointerUp={handleAdminNavPointerUp}
           onPointerCancel={handleAdminNavPointerUp}
-          className="mobile-bottom-nav liquid-glass-bar lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full px-1.5 py-1.5 grid grid-cols-4 gap-0.5 touch-none select-none"
+          className="mobile-bottom-nav liquid-glass-bar lg:hidden fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] inset-x-2 z-30 mx-auto max-w-lg rounded-full px-1.5 py-1.5 grid grid-cols-5 gap-0.5 touch-none select-none"
         >
           <div
             aria-hidden="true"
             style={{
-              width: 'calc((100% - 0.75rem) / 4)',
+              width: 'calc((100% - 0.75rem) / 5)',
               transform: `translate3d(${adminDragPct !== null ? adminDragPct : activeBottomIdx * 100}%, 0, 0) scale(${
                 adminDragPct !== null || adminMorphing ? '1.22, 1.14' : '1, 1'
               })`,
@@ -2246,13 +2464,13 @@ export default function AdminDashboard() {
               setSelectedId(null);
               setAdminView('dashboard');
             }}
-            className={`relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition-colors duration-200 active:scale-95 cursor-pointer ${
+            className={`relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-medium transition-colors duration-200 active:scale-95 cursor-pointer ${
               activeBottomIdx === 0
                 ? 'text-[#FF184C] font-semibold'
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            <LayoutDashboard className="w-4.5 h-4.5 mb-0.5" />
+            <LayoutDashboard className="w-4 h-4 mb-0.5" />
             <span>Home</span>
           </button>
 
@@ -2265,14 +2483,33 @@ export default function AdminDashboard() {
               setAdminView('clients');
               loadClients();
             }}
-            className={`relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition-colors duration-200 active:scale-95 cursor-pointer ${
+            className={`relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-medium transition-colors duration-200 active:scale-95 cursor-pointer ${
               activeBottomIdx === 1
                 ? 'text-[#FF184C] font-semibold'
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            <Users className="w-4.5 h-4.5 mb-0.5" />
+            <Users className="w-4 h-4 mb-0.5" />
             <span>Clients</span>
+          </button>
+
+          <button
+            type="button"
+            onPointerDown={triggerHardwareVibe}
+            onClick={(e) => {
+              triggerTabVibe(e);
+              setSelectedId(null);
+              setAdminView('notify');
+              loadClients();
+            }}
+            className={`relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-medium transition-colors duration-200 active:scale-95 cursor-pointer ${
+              activeBottomIdx === 2
+                ? 'text-[#FF184C] font-semibold'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            <Bell className="w-4 h-4 mb-0.5" />
+            <span>Notify</span>
           </button>
 
           <button
@@ -2284,13 +2521,13 @@ export default function AdminDashboard() {
               setAdminView('boards');
               loadClients();
             }}
-            className={`relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[11px] font-medium transition-colors duration-200 active:scale-95 cursor-pointer ${
-              activeBottomIdx === 2
+            className={`relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-medium transition-colors duration-200 active:scale-95 cursor-pointer ${
+              activeBottomIdx === 3
                 ? 'text-[#FF184C] font-semibold'
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            <PenTool className="w-4.5 h-4.5 mb-0.5" />
+            <PenTool className="w-4 h-4 mb-0.5" />
             <span>Boards</span>
           </button>
 
@@ -2303,7 +2540,7 @@ export default function AdminDashboard() {
               setAdminView('settings');
             }}
             className={`relative z-10 flex flex-col items-center justify-center py-1.5 rounded-full text-[10px] font-medium transition-colors duration-200 active:scale-95 cursor-pointer ${
-              activeBottomIdx === 3
+              activeBottomIdx === 4
                 ? 'text-[#FF184C] font-semibold'
                 : 'text-gray-600 hover:text-gray-900'
             }`}
