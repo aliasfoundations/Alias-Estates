@@ -65,8 +65,10 @@ function ProtectedClientApp() {
       } catch {}
     };
     const fallback = setInterval(() => {
-      if (document.visibilityState === 'visible') fetchOverview();
-    }, 30000);
+      if (document.visibilityState === 'visible' && es.readyState !== EventSource.OPEN) {
+        fetchOverview();
+      }
+    }, 300000);
     return () => {
       es.close();
       clearInterval(fallback);

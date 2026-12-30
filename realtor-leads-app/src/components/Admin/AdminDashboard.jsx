@@ -496,16 +496,16 @@ export default function AdminDashboard() {
       } catch {}
     };
     const fallback = setInterval(() => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && es.readyState !== EventSource.OPEN) {
         loadClients();
         if (selectedId) loadClientBundle(selectedId);
       }
-    }, 30000);
+    }, 300000);
     return () => {
       es.close();
       clearInterval(fallback);
     };
-  }, [loadClients, loadClientBundle, selectedId, adminView, inboxClientId]);
+  }, [loadClients, loadClientBundle, selectedId]);
 
   const handleLogout = async () => {
     await logout();
