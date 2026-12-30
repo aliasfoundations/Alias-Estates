@@ -4,7 +4,7 @@ import { triggerHaptic } from '../../lib/haptics';
 
 const THRESHOLD = 56;
 const MAX_PULL = 96;
-const DEADZONE = 3;
+const DEADZONE = 5;
 
 export default function PullToRefresh({ onRefresh, children }) {
   const [refreshing, setRefreshing] = useState(false);
@@ -25,22 +25,29 @@ export default function PullToRefresh({ onRefresh, children }) {
   const applyTransform = (y, animate) => {
     if (contentRef.current) {
       contentRef.current.style.transition = animate
-        ? 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1)'
+        ? 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)'
         : 'none';
       contentRef.current.style.transform = y > 0 ? `translate3d(0, ${y.toFixed(1)}px, 0)` : 'translate3d(0, 0, 0)';
     }
     if (indicatorRef.current) {
       const progress = Math.min(1, y / THRESHOLD);
       indicatorRef.current.style.transition = animate
-        ? 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease'
+        ? 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease'
         : 'none';
-      indicatorRef.current.style.opacity = y > 6 ? String(Math.min(1, progress * 1.15)) : '0';
+      indicatorRef.current.style.opacity = y > 4 ? String(Math.min(1, progress * 1.15)) : '0';
       indicatorRef.current.style.transform = `translate3d(-50%, ${(y * 0.5 - 18).toFixed(1)}px, 0) scale(${(0.72 + progress * 0.28).toFixed(3)})`;
     }
     if (iconRef.current && !refreshingRef.current) {
       iconRef.current.style.transform = `rotate(${Math.round(y * 3.6)}deg)`;
     }
   };
+
+  useEffect(() => {
+    if (indicatorRef.current) {
+      indicatorRef.current.style.opacity = '0';
+      indicatorRef.current.style.transform = 'translate3d(-50%, -18px, 0) scale(0.72)';
+    }
+  }, []);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -80,14 +87,22 @@ export default function PullToRefresh({ onRefresh, children }) {
       const dy = e.touches[0].clientY - startYRef.current;
 
       if (!pullActiveRef.current) {
-        if (dy < 0 || Math.abs(dx) > Math.abs(dy) * 0.85 || findScrollTop(e.target) > 1) {
+        if (dy < -2 || findScrollTop(e.target) > 1) {
           pullingRef.current = false;
           startYRef.current = null;
           startXRef.current = null;
           return;
         }
-        if (e.cancelable) e.preventDefault();
-        if (dy < DEADZONE) return;
+        // Wait until gesture moves past deadzone before locking vertical vs horizontal
+        if (Math.abs(dx) < DEADZONE && dy < DEADZONE) {
+          return;
+        }
+        if (Math.abs(dx) > Math.abs(dy) * 0.85 || dy < DEADZONE) {
+          pullingRef.current = false;
+          startYRef.current = null;
+          startXRef.current = null;
+          return;
+        }
         pullActiveRef.current = true;
       }
 
@@ -119,18 +134,22 @@ export default function PullToRefresh({ onRefresh, children }) {
       if (pullYRef.current >= THRESHOLD && !refreshingRef.current) {
         refreshingRef.current = true;
         setRefreshing(true);
-        pullYRef.current = 56;
-        applyTransform(56, true);
+        pullYRef.current = THRESHOLD;
+        applyTransform(THRESHOLD, true);
+        const minSpin = new Promise((r) => setTimeout(r, 420));
+        const timeout = new Promise((r) => setTimeout(r, 4000));
+        const refreshTask = onRefreshRef.current
+          ? Promise.resolve(onRefreshRef.current()).catch(() => {})
+          : Promise.resolve(window.location.reload());
         try {
-          if (onRefreshRef.current) await onRefreshRef.current();
-          else window.location.reload();
+          await Promise.all([minSpin, Promise.race([refreshTask, timeout])]);
         } finally {
+          pullYRef.current = 0;
+          applyTransform(0, true);
           setTimeout(() => {
             refreshingRef.current = false;
             setRefreshing(false);
-            pullYRef.current = 0;
-            applyTransform(0, true);
-          }, 260);
+          }, 320);
         }
       } else {
         pullYRef.current = 0;
@@ -159,8 +178,6 @@ export default function PullToRefresh({ onRefresh, children }) {
       <div
         ref={indicatorRef}
         style={{
-          opacity: 0,
-          transform: 'translate3d(-50%, 0px, 0) scale(0.72)',
           willChange: 'transform, opacity',
         }}
         className="pointer-events-none fixed left-1/2 top-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.75rem)] z-20"
