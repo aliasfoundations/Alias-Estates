@@ -42,6 +42,7 @@ import {
   parseCalendarMedia,
   serializeCalendarMedia,
 } from '../../lib/calendarMedia';
+import { uploadDataUrlToHostinger } from '../../lib/hostingerStorage';
 import ProfileSettings from '../Settings/ProfileSettings';
 import DocumentTemplateView, { getDefaultDocTemplate } from '../Crm/DocumentTemplateView';
 import PullToRefresh from '../Layout/PullToRefresh';
@@ -1909,8 +1910,13 @@ export default function AdminDashboard() {
                           if (!file) return;
                           try {
                             const compressed = await compressCalendarThumbnail(file);
-                            setNewPost((prev) => ({ ...prev, previewImage: compressed }));
-                            showToast(`Display image optimized (${Math.round((compressed.length * 0.75) / 1024 * 10) / 10} KB).`);
+                            const storedUrl = await uploadDataUrlToHostinger(compressed, {
+                              folder: 'calendar',
+                              ownerId: selectedId || 'shared',
+                              filename: file.name || 'display.jpg',
+                            });
+                            setNewPost((prev) => ({ ...prev, previewImage: storedUrl }));
+                            showToast('Display image saved to Hostinger.');
                           } catch (err) {
                             showToast(err.message || 'Could not optimize image.');
                           }
@@ -1988,11 +1994,16 @@ export default function AdminDashboard() {
                               if (!file) return;
                               try {
                                 const compressed = await compressCalendarThumbnail(file);
+                                const storedUrl = await uploadDataUrlToHostinger(compressed, {
+                                  folder: 'calendar',
+                                  ownerId: selectedId || 'shared',
+                                  filename: file.name || 'display.jpg',
+                                });
                                 await api.admin.updateCalendarPost(p.id, {
-                                  image: serializeCalendarMedia(media.driveUrl, compressed),
+                                  image: serializeCalendarMedia(media.driveUrl, storedUrl),
                                 });
                                 await loadClientBundle(selectedId);
-                                showToast('Display image saved.');
+                                showToast('Display image saved to Hostinger.');
                               } catch (err) {
                                 showToast(err.message || 'Failed to update image.');
                               }

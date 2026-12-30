@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Check, Camera, Trash2, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { uploadDataUrlToHostinger } from '../../lib/hostingerStorage';
 import AvatarCropModal from './AvatarCropModal';
 
 export default function ProfileSettings({ isAdmin = false }) {
@@ -67,8 +68,13 @@ export default function ProfileSettings({ isAdmin = false }) {
     setSavingAvatar(true);
     setError('');
     try {
-      setForm((prev) => ({ ...prev, avatar_url: dataUrl }));
-      await updateProfile({ avatar_url: dataUrl });
+      const storedUrl = await uploadDataUrlToHostinger(dataUrl, {
+        folder: 'avatars',
+        ownerId: realtor?.id || 'user',
+        filename: 'avatar.jpg',
+      });
+      setForm((prev) => ({ ...prev, avatar_url: storedUrl }));
+      await updateProfile({ avatar_url: storedUrl });
       setCropSrc('');
       setSavedMsg('Profile picture updated.');
     } catch (err) {
