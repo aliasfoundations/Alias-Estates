@@ -4,7 +4,7 @@ import { triggerHaptic } from '../../lib/haptics';
 
 const THRESHOLD = 56;
 const MAX_PULL = 96;
-const DEADZONE = 10;
+const DEADZONE = 3;
 
 export default function PullToRefresh({ onRefresh, children }) {
   const [refreshing, setRefreshing] = useState(false);
@@ -35,7 +35,7 @@ export default function PullToRefresh({ onRefresh, children }) {
         ? 'transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease'
         : 'none';
       indicatorRef.current.style.opacity = y > 6 ? String(Math.min(1, progress * 1.15)) : '0';
-      indicatorRef.current.style.transform = `translate3d(-50%, ${Math.max(0, y * 0.55).toFixed(1)}px, 0) scale(${(0.72 + progress * 0.28).toFixed(3)})`;
+      indicatorRef.current.style.transform = `translate3d(-50%, ${(y * 0.5 - 18).toFixed(1)}px, 0) scale(${(0.72 + progress * 0.28).toFixed(3)})`;
     }
     if (iconRef.current && !refreshingRef.current) {
       iconRef.current.style.transform = `rotate(${Math.round(y * 3.6)}deg)`;
@@ -86,6 +86,7 @@ export default function PullToRefresh({ onRefresh, children }) {
           startXRef.current = null;
           return;
         }
+        if (e.cancelable) e.preventDefault();
         if (dy < DEADZONE) return;
         pullActiveRef.current = true;
       }
@@ -118,8 +119,8 @@ export default function PullToRefresh({ onRefresh, children }) {
       if (pullYRef.current >= THRESHOLD && !refreshingRef.current) {
         refreshingRef.current = true;
         setRefreshing(true);
-        pullYRef.current = 52;
-        applyTransform(52, true);
+        pullYRef.current = 56;
+        applyTransform(56, true);
         try {
           if (onRefreshRef.current) await onRefreshRef.current();
           else window.location.reload();
@@ -162,7 +163,7 @@ export default function PullToRefresh({ onRefresh, children }) {
           transform: 'translate3d(-50%, 0px, 0) scale(0.72)',
           willChange: 'transform, opacity',
         }}
-        className="pointer-events-none fixed left-1/2 top-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.85rem)] z-20"
+        className="pointer-events-none fixed left-1/2 top-[calc(max(0.75rem,env(safe-area-inset-top,0.75rem))+3.75rem)] z-20"
       >
         <div className="w-9 h-9 rounded-full bg-white/95 backdrop-blur-md border border-gray-200/90 shadow-md flex items-center justify-center">
           <span ref={iconRef} className="inline-flex">
