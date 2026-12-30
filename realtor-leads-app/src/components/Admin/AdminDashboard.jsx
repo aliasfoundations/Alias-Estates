@@ -2620,15 +2620,32 @@ export default function AdminDashboard() {
                           type="file"
                           accept="application/pdf"
                           className="hidden"
-                          onChange={(e) => {
+                          onChange={async (e) => {
                             const file = e.target.files?.[0];
                             e.target.value = '';
                             if (!file) return;
-                            const reader = new FileReader();
-                            reader.onload = async () => {
+                            const cleanTitle = file.name.replace(/\.pdf$/i, '');
+                            const defaultStatus = docSubTab === 'INVOICE' ? 'Unpaid' : 'Pending';
+                            try {
+                              let uploadedUrl = '';
                               try {
-                                const cleanTitle = file.name.replace(/\.pdf$/i, '');
-                                const defaultStatus = docSubTab === 'INVOICE' ? 'Unpaid' : 'Pending';
+                                const fd = new FormData();
+                                fd.append('file', file);
+                                fd.append('clientId', String(selectedId || 'general'));
+                                fd.append('docType', String(docSubTab || 'doc'));
+                                const upRes = await fetch('https://aliasestates.site/crm-upload-doc.php', {
+                                  method: 'POST',
+                                  body: fd,
+                                });
+                                if (upRes.ok) {
+                                  const upData = await upRes.json();
+                                  if (upData?.ok && upData?.url) uploadedUrl = upData.url;
+                                }
+                              } catch {
+                                // Fallback to base64 if PHP host is unreachable (e.g. localhost)
+                              }
+
+                              if (uploadedUrl) {
                                 await api.admin.saveDocument(selectedId, docSubTab, {
                                   title: cleanTitle,
                                   status: defaultStatus,
@@ -2636,17 +2653,37 @@ export default function AdminDashboard() {
                                   due_date: '',
                                   summary: `${docSubTab} PDF document`,
                                   details: {
-                                    pdfDataUrl: reader.result,
+                                    pdfUrl: uploadedUrl,
                                     pdfFileName: file.name,
                                   },
                                 });
                                 await loadClientBundle(selectedId);
-                                showToast(`${file.name} uploaded to client's dashboard.`);
-                              } catch (err) {
-                                showToast(err.message || `Failed to upload ${file.name}`);
+                                showToast(`${file.name} uploaded to Hostinger & synced.`);
+                                return;
                               }
-                            };
-                            reader.readAsDataURL(file);
+
+                              const dataUrl = await new Promise((resolve, reject) => {
+                                const reader = new FileReader();
+                                reader.onload = () => resolve(reader.result);
+                                reader.onerror = () => reject(new Error('Failed to read PDF'));
+                                reader.readAsDataURL(file);
+                              });
+                              await api.admin.saveDocument(selectedId, docSubTab, {
+                                title: cleanTitle,
+                                status: defaultStatus,
+                                amount: '',
+                                due_date: '',
+                                summary: `${docSubTab} PDF document`,
+                                details: {
+                                  pdfDataUrl: dataUrl,
+                                  pdfFileName: file.name,
+                                },
+                              });
+                              await loadClientBundle(selectedId);
+                              showToast(`${file.name} uploaded to client's dashboard.`);
+                            } catch (err) {
+                              showToast(err.message || `Failed to upload ${file.name}`);
+                            }
                           }}
                         />
                       </label>
