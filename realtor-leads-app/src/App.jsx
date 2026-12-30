@@ -53,15 +53,21 @@ function ProtectedClientApp() {
       try {
         const evt = JSON.parse(ev.data);
         if (evt.type === 'connected') return;
-        fetchOverview();
-        if (evt.type === 'new_message' && evt.senderRole === 'ADMIN' && evt.message) {
-          playNotificationChime();
-          setLiveToast({
-            sender: evt.message.sender_name || 'ALIAS Estates',
-            body: evt.message.body,
-          });
-          setTimeout(() => setLiveToast(null), 6000);
+        if (evt.type === 'new_message' && evt.message) {
+          setMessages((prev) =>
+            prev.some((m) => m.id === evt.message.id) ? prev : [...prev, evt.message]
+          );
+          if (evt.senderRole === 'ADMIN') {
+            playNotificationChime();
+            setLiveToast({
+              sender: evt.message.sender_name || 'ALIAS Estates',
+              body: evt.message.body,
+            });
+            setTimeout(() => setLiveToast(null), 6000);
+          }
+          return;
         }
+        fetchOverview();
       } catch {}
     };
     const fallback = setInterval(() => {
