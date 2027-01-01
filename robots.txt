@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /crm
 Disallow: /crm-admin
+Disallow: /ae-remit-7f3q
