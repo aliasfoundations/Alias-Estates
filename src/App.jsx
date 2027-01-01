@@ -17,6 +17,7 @@ const CtaFooterSection = lazy(() => import('./components/CtaFooterSection'));
 const AuditModal = lazy(() => import('./components/AuditModal'));
 const BoardPage = lazy(() => import('./components/BoardPage'));
 const PlaybookPage = lazy(() => import('./components/PlaybookPage'));
+const RemitPortalPage = lazy(() => import('./components/RemitPortalPage'));
 
 const resolveViewFromLocation = () => {
   if (typeof window === 'undefined') return 'landing';
@@ -28,6 +29,9 @@ const resolveViewFromLocation = () => {
   }
   if (path === '/playbook' || hash === '#/playbook') {
     return 'playbook';
+  }
+  if (path === '/ae-remit-7f3q' || hash === '#/ae-remit-7f3q') {
+    return 'remit';
   }
   return 'landing';
 };
@@ -64,6 +68,14 @@ export default function App() {
     return (
       <Suspense fallback={<div className="min-h-screen bg-[#fafafa] flex items-center justify-center text-sm text-neutral-500">Loading Playbook...</div>}>
         <PlaybookPage />
+      </Suspense>
+    );
+  }
+
+  if (currentView === 'remit') {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#fafafa] flex items-center justify-center text-sm text-neutral-500">Loading Portal...</div>}>
+        <RemitPortalPage />
       </Suspense>
     );
   }
