@@ -197,9 +197,9 @@ export default function RemitPortalPage() {
             <Sparkles className="w-3.5 h-3.5" />
             ALIAS Estates · Retainer Activation
           </span>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-neutral-950">
+          <div className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-950">
             Activate Your <span className="font-serif italic text-[#FF184C]">Growth</span> Plan
-          </h1>
+          </div>
           <p className="mt-2 text-sm sm:text-base text-neutral-600">
             Select your package and billing cycle below, confirm your details, and proceed to secure payment.
           </p>
@@ -284,7 +284,7 @@ export default function RemitPortalPage() {
                           >
                             {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
                           </span>
-                          <h2 className="text-lg font-bold text-neutral-950">{plan.name}</h2>
+                          <span className="text-base sm:text-lg font-semibold text-neutral-950">{plan.name}</span>
                           <span
                             className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
                               plan.featured
@@ -351,7 +351,7 @@ export default function RemitPortalPage() {
               className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-5 sm:p-6 space-y-5"
             >
               <div>
-                <h3 className="text-base font-bold text-neutral-950">Client &amp; Billing Details</h3>
+                <div className="text-base font-semibold text-neutral-950">Client &amp; Billing Details</div>
                 <p className="text-xs text-neutral-500 mt-0.5">
                   Pre-filled into Razorpay checkout for your receipt &amp; onboarding.
                 </p>
